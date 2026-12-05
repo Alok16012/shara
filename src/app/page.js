@@ -1,0 +1,1045 @@
+'use client';
+
+import { useEffect, useState, useCallback } from 'react';
+import Link from 'next/link';
+
+const FAQS = [
+  {
+    q: 'What is Sara777 and what does it provide for Satta Matka players?',
+    a: 'Sara777-Model provides live Matka market schedules, instant Open/Close result updates, historical Jodi & Pana charts, Starline & Jackpot draws, and a 220-panna verified betting & settlement engine.',
+  },
+  {
+    q: 'How does the system verify a Satta Matka result before publishing?',
+    a: 'Every result is validated against the 220-panna master table (120 SP, 90 DP, 10 TP) with automatic Ank & Jodi preview and atomic two-phase settlement.',
+  },
+  {
+    q: 'What is the difference between a Jodi Chart and a Pana Chart?',
+    a: 'A Jodi Chart shows the 2-digit Open+Close Ank combination per day, while a Pana Chart displays the vertical 3-digit Open Panna, center Jodi, and 3-digit Close Panna.',
+  },
+  {
+    q: 'How do Auto UPI and Manual QR deposits work?',
+    a: 'Auto UPI Intent credits your deposit balance immediately on confirmation. Manual QR deposits require transferring to the active Admin UPI ID and submitting the 12-digit UTR number for verification.',
+  },
+  {
+    q: 'Can an incorrect result declaration be rolled back?',
+    a: 'Yes. Super Admin can trigger Revert Session Result in /admin, which reverses WIN credits, resets affected bids to PENDING, and logs the action in the immutable audit log.',
+  },
+];
+
+const GAME_RATE_CARDS = [
+  { name: 'SINGLE DIGIT', rate: '₹1 KA ₹9.5' },
+  { name: 'JODI DIGIT', rate: '₹1 KA ₹95' },
+  { name: 'SINGLE PANA', rate: '₹1 KA ₹150' },
+  { name: 'DOUBLE PANA', rate: '₹1 KA ₹300' },
+  { name: 'TRIPLE PANA', rate: '₹1 KA ₹900' },
+  { name: 'RED BRACKETS', rate: '₹1 KA ₹95' },
+  { name: 'HALF SANGAM A', rate: '₹1 KA ₹1000' },
+  { name: 'HALF SANGAM B', rate: '₹1 KA ₹1000' },
+  { name: 'FULL SANGAM DIGITS', rate: '₹1 KA ₹10000' },
+];
+
+export default function HomePage() {
+  const [token, setToken] = useState('');
+  const [bootstrap, setBootstrap] = useState(null);
+  const [markets, setMarkets] = useState([]);
+  const [starline, setStarline] = useState([]);
+  const [jackpot, setJackpot] = useState([]);
+  const [view, setView] = useState('home'); // 'home' | 'charts' | 'chart-detail' | 'wallet'
+  const [dark, setDark] = useState(false);
+  const [clock, setClock] = useState('--:--:--');
+  const [toast, setToast] = useState(null);
+  const [openFaq, setOpenFaq] = useState({});
+
+  // Filters
+  const [search, setSearch] = useState('');
+  const [catFilter, setCatFilter] = useState('ALL');
+  const [statusFilter, setStatusFilter] = useState('ALL');
+
+  // Charts
+  const [chartSlug, setChartSlug] = useState('kalyan');
+  const [chartMode, setChartMode] = useState('jodi');
+  const [chartWeeks, setChartWeeks] = useState([]);
+
+  // Auth Modal
+  const [authModal, setAuthModal] = useState(false);
+  const [authTab, setAuthTab] = useState('login');
+  const [loginMobile, setLoginMobile] = useState('9876543210');
+  const [loginMpin, setLoginMpin] = useState('1234');
+  const [regName, setRegName] = useState('');
+  const [regMobile, setRegMobile] = useState('');
+  const [regMpin, setRegMpin] = useState('');
+  const [pendingPlaySlug, setPendingPlaySlug] = useState(null);
+
+  // Play Modal
+  const [playModal, setPlayModal] = useState(false);
+  const [playMarket, setPlayMarket] = useState('kalyan');
+  const [playSession, setPlaySession] = useState('OPEN');
+  const [playBetType, setPlayBetType] = useState('SINGLE_DIGIT');
+  const [playPick, setPlayPick] = useState('');
+  const [playStake, setPlayStake] = useState(100);
+  const [pannaSuggestions, setPannaSuggestions] = useState([]);
+  const [helperTool, setHelperTool] = useState('NONE');
+  const [helperInput, setHelperInput] = useState('');
+  const [generatedPicks, setGeneratedPicks] = useState([]);
+
+  // Wallet & Bids
+  const [walletData, setWalletData] = useState(null);
+  const [myBids, setMyBids] = useState([]);
+  const [bidsFilter, setBidsFilter] = useState('ALL');
+  const [depMethod, setDepMethod] = useState('UPI_AUTO');
+  const [depAmount, setDepAmount] = useState(1000);
+  const [depUtr, setDepUtr] = useState('');
+  const [wdMethod, setWdMethod] = useState('UPI');
+  const [wdAmount, setWdAmount] = useState(500);
+  const [accUpi, setAccUpi] = useState('');
+  const [accNo, setAccNo] = useState('');
+
+  const notify = useCallback((msg, isError = false) => {
+    setToast({ msg, isError });
+    setTimeout(() => setToast(null), 3200);
+  }, []);
+
+  const apiFetch = useCallback(
+    async (url, options = {}, overrideToken) => {
+      const activeTok = overrideToken !== undefined ? overrideToken : token;
+      const headers = { ...(options.headers || {}) };
+      if (activeTok) headers['x-player-token'] = activeTok;
+      const res = await fetch(url, { ...options, headers });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+      return data;
+    },
+    [token]
+  );
+
+  const loadAll = useCallback(
+    async (overrideTok) => {
+      const [b, m, sl, jp] = await Promise.all([
+        apiFetch('/api/v1/bootstrap', {}, overrideTok),
+        apiFetch('/api/v1/markets', {}, overrideTok),
+        apiFetch('/api/v1/starline', {}, overrideTok),
+        apiFetch('/api/v1/jackpot', {}, overrideTok),
+      ]);
+      setBootstrap(b);
+      setMarkets(m.markets);
+      setStarline(sl.slots);
+      setJackpot(jp.slots);
+    },
+    [apiFetch]
+  );
+
+  useEffect(() => {
+    const saved = localStorage.getItem('sara_player_token') || '';
+    setToken(saved);
+    loadAll(saved);
+    const t = setInterval(() => setClock(new Date().toLocaleTimeString('en-IN')), 1000);
+    setClock(new Date().toLocaleTimeString('en-IN'));
+    return () => clearInterval(t);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    document.body.classList.toggle('dark', dark);
+  }, [dark]);
+
+  const loadChartDetail = useCallback(
+    async (slug, mode) => {
+      setChartSlug(slug);
+      setChartMode(mode);
+      if (mode !== 'starline') {
+        const d = await apiFetch(`/api/v1/charts/${encodeURIComponent(slug)}`);
+        setChartWeeks(d.weeks);
+      }
+      setView('chart-detail');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    },
+    [apiFetch]
+  );
+
+  const refreshWallet = useCallback(
+    async (overrideTok) => {
+      try {
+        const [w, b] = await Promise.all([
+          apiFetch('/api/v1/wallet', {}, overrideTok),
+          apiFetch('/api/v1/bets', {}, overrideTok),
+        ]);
+        setWalletData(w);
+        setMyBids(b.bets);
+        setAccUpi(w.user?.bank?.upiId || '');
+        setAccNo(w.user?.bank?.accountNo || '');
+      } catch (err) {
+        notify(err.message, true);
+      }
+    },
+    [apiFetch, notify]
+  );
+
+  const openPlay = (slug) => {
+    if (!bootstrap?.user) {
+      setPendingPlaySlug(slug || 'kalyan');
+      setAuthModal(true);
+      notify('Please login or register to place a bet');
+      return;
+    }
+    const target = slug || 'kalyan';
+    setPlayMarket(target);
+    const m = markets.find((x) => x.slug === target);
+    if (m?.windowState === 'OPEN_CLOSED') setPlaySession('CLOSE');
+    setPlayModal(true);
+  };
+
+  const handleAuthSuccess = async (res, msg) => {
+    setToken(res.token);
+    localStorage.setItem('sara_player_token', res.token);
+    setAuthModal(false);
+    await loadAll(res.token);
+    notify(msg);
+    if (pendingPlaySlug) {
+      const slug = pendingPlaySlug;
+      setPendingPlaySlug(null);
+      setPlayMarket(slug);
+      setPlayModal(true);
+    }
+  };
+
+  useEffect(() => {
+    if (!['SP', 'DP', 'TP'].includes(playBetType)) {
+      setPannaSuggestions([]);
+      return;
+    }
+    apiFetch(`/api/v1/pannas/suggest?type=${playBetType}&q=${encodeURIComponent(playPick)}`)
+      .then((d) => setPannaSuggestions(d.matches.slice(0, 10)))
+      .catch(() => {});
+  }, [playBetType, playPick, apiFetch]);
+
+  const filteredMarkets = markets.filter((m) => {
+    if (catFilter !== 'ALL' && m.category !== catFilter) return false;
+    if (statusFilter !== 'ALL' && m.windowState !== statusFilter) return false;
+    if (search && !m.name.toLowerCase().includes(search.trim().toLowerCase())) return false;
+    return true;
+  });
+
+  const activeRate = bootstrap?.gameRates?.[playBetType] || { stakeUnit: 10, winUnit: 95 };
+  const pickCount = generatedPicks.length > 0 ? generatedPicks.length : 1;
+  const totalDeduction = (Number(playStake) || 0) * pickCount;
+  const potentialWin = Math.round(((Number(playStake) || 0) * activeRate.winUnit) / activeRate.stakeUnit);
+
+  return (
+    <>
+      <header className="topbar">
+        <div className="container topbar-inner">
+          <a
+            href="#top"
+            className="brand"
+            onClick={(e) => {
+              e.preventDefault();
+              setView('home');
+            }}
+          >
+            <span className="brand-badge">S</span>
+            <span className="brand-text">SARA777</span>
+          </a>
+
+          <nav className="main-nav">
+            <button className={`nav-item ${view === 'home' ? 'active' : ''}`} onClick={() => setView('home')} type="button">
+              Home
+            </button>
+            <button
+              className={`nav-item ${view === 'charts' || view === 'chart-detail' ? 'active' : ''}`}
+              onClick={() => setView('charts')}
+              type="button"
+            >
+              Charts
+            </button>
+
+            <div className="nav-dropdown">
+              <button className="nav-item" type="button">Jodi Charts</button>
+              <div className="dropdown-menu">
+                {markets.map((m) => (
+                  <button key={m.slug} className="dd-link" onClick={() => loadChartDetail(m.slug, 'jodi')} type="button">
+                    {m.name}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="nav-dropdown">
+              <button className="nav-item" type="button">Pana Charts</button>
+              <div className="dropdown-menu">
+                {markets.map((m) => (
+                  <button key={m.slug} className="dd-link" onClick={() => loadChartDetail(m.slug, 'panel')} type="button">
+                    {m.name}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="nav-dropdown">
+              <button className="nav-item" type="button">King Starline Charts</button>
+              <div className="dropdown-menu">
+                <button className="dd-link" onClick={() => loadChartDetail(chartSlug, 'starline')} type="button">
+                  ALL KING STARLINE
+                </button>
+                {starline.map((s) => (
+                  <button key={s.time} className="dd-link" onClick={() => loadChartDetail(chartSlug, 'starline')} type="button">
+                    {s.time}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <Link className="nav-item" href="/admin" style={{ textDecoration: 'none' }}>
+              Admin Panel
+            </Link>
+          </nav>
+
+          <div className="topbar-actions">
+            {bootstrap?.user && bootstrap?.wallet ? (
+              <button
+                className="wallet-pill"
+                onClick={() => {
+                  setView('wallet');
+                  refreshWallet();
+                }}
+                type="button"
+              >
+                <span>{bootstrap.user.username.split(' ')[0]}</span>
+                <strong>₹{bootstrap.wallet.totalBalance.toLocaleString('en-IN')}</strong>
+                <span className="plus-dot">+</span>
+              </button>
+            ) : (
+              <button className="btn-amber-pill" onClick={() => setAuthModal(true)} type="button">
+                Login / Register
+              </button>
+            )}
+            <button className="icon-circle" onClick={() => setDark((d) => !d)} type="button" title="Toggle Dark/Light Mode">
+              {dark ? '☀️' : '🌙'}
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {toast && (
+        <div className="toast" style={{ borderColor: toast.isError ? '#dc2626' : '#f59e0b' }}>
+          {toast.msg}
+        </div>
+      )}
+
+      <main id="top" className="main-shell">
+        {view === 'home' && (
+          <section className="view-section active">
+            <div className="hero-wrap">
+              <div className="container hero-grid">
+                <div>
+                  <div className="welcome-line"><span />WELCOME TO<span /></div>
+                  <h1 className="hero-title">SARA777</h1>
+                  <p className="hero-sub">Play Big. <span>Win Big.</span></p>
+                  <p className="hero-hindi">नए आरंभ में आपका स्वागत है ✨</p>
+                  <div className="hero-cta-row">
+                    <button className="btn-amber-pill" onClick={() => openPlay('kalyan')} type="button">
+                      ▶ PLAY NOW (3-TAP)
+                    </button>
+                    <button
+                      className="btn-soft-pill"
+                      onClick={() => {
+                        if (!bootstrap?.user) setAuthModal(true);
+                        else {
+                          setView('wallet');
+                          refreshWallet();
+                        }
+                      }}
+                      type="button"
+                    >
+                      ₹ MY ACCOUNT &amp; WALLET
+                    </button>
+                  </div>
+                </div>
+                <div className="namaste-card">
+                  <div className="namaste-badge">🙏</div>
+                  <strong>Trusted Live Matka Portal (Next.js)</strong>
+                  <p>220-Panna Verified Engine · Instant Auto-UPI · 5s Settlement</p>
+                  <div className="clock-chip"><span className="live-dot" /> IST {clock}</div>
+                </div>
+              </div>
+            </div>
+
+            <div className="container section-stack">
+              <div className="trust-grid">
+                <div className="trust-card"><div className="trust-icon">☆</div><strong>5 Star Rated</strong><span>Players&apos; Top Choice</span></div>
+                <div className="trust-card"><div className="trust-icon">▭</div><strong>Fast Withdrawal</strong><span>No Delay Payments</span></div>
+                <div className="trust-card"><div className="trust-icon">🎧</div><strong>24/7 Live Help</strong><span>Dedicated VIP Care</span></div>
+                <div className="trust-card"><div className="trust-icon">🛡</div><strong>100% Safe &amp; Secure</strong><span>Fully Protected System</span></div>
+              </div>
+
+              <div className="contact-strip">
+                <a href="tel:+919876500777" className="contact-btn call">📞 CALL NOW</a>
+                <button
+                  className="contact-btn wa"
+                  style={{ border: 'none', cursor: 'pointer' }}
+                  onClick={() => notify(`WhatsApp Support: ${bootstrap?.settings?.whatsappSupport || '+91-98765-00777'}`)}
+                  type="button"
+                >
+                  💬 WHATSAPP
+                </button>
+              </div>
+
+              <div className="centered-head">
+                <span className="amber-pill-badge">🏆 Winners 🏆</span>
+                <h2>• Today&apos;s Top Winners •</h2>
+              </div>
+              <div className="winners-row">
+                {[
+                  ['1', 'Ashish Tripathi', '₹99,123'],
+                  ['2', 'Vikrant Rana', '₹98,888'],
+                  ['3', 'Aditya Thakur', '₹97,478'],
+                  ['4', 'Balaji Subramanian', '₹84,262'],
+                  ['5', 'Abhijit Bhattacharya', '₹81,382'],
+                ].map(([rank, name, amt]) => (
+                  <div key={rank} className="winner-card">
+                    <span>👑 {rank}</span>
+                    <strong>{name}</strong>
+                    <b>{amt}</b>
+                  </div>
+                ))}
+              </div>
+
+              <div className="centered-head">
+                <span className="amber-pill-badge">₹ Games Rates ₹</span>
+              </div>
+              <div className="rates-grid">
+                {GAME_RATE_CARDS.map((c) => (
+                  <div key={c.name} className="rate-card">
+                    <div className="rate-inf">∞</div>
+                    <strong>{c.name}</strong>
+                    <span className="rate-pill">{c.rate}</span>
+                  </div>
+                ))}
+              </div>
+
+              <div className="timetable-card">
+                <div className="timetable-title">✦ TIME TABLE ✦</div>
+                <table className="timetable-table">
+                  <thead>
+                    <tr>
+                      <th>MARKET</th>
+                      <th className="col-open">OPEN</th>
+                      <th className="col-close">CLOSE</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {markets.map((m) => (
+                      <tr key={m.slug}>
+                        <td><strong>{m.name}</strong></td>
+                        <td className="col-open">{m.openTime}</td>
+                        <td className="col-close">{m.closeTime}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              <div className="filter-bar">
+                <input value={search} onChange={(e) => setSearch(e.target.value)} type="search" placeholder="Search market..." />
+                <select value={catFilter} onChange={(e) => setCatFilter(e.target.value)}>
+                  <option value="ALL">All Markets</option>
+                  <option value="DAY">Day Markets</option>
+                  <option value="NIGHT">Night Markets</option>
+                </select>
+                <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
+                  <option value="ALL">All Statuses</option>
+                  <option value="OPEN_RUNNING">Running for open</option>
+                  <option value="OPEN_CLOSED">Running for close</option>
+                  <option value="MARKET_CLOSED">Closed</option>
+                </select>
+              </div>
+
+              <div className="sara-cards-grid">
+                {filteredMarkets.map((m) => {
+                  const canPlay = m.windowState !== 'MARKET_CLOSED';
+                  return (
+                    <article key={m.slug} className="sara-card">
+                      <div className="sara-card-top">
+                        <div>
+                          <div className="sara-name">{m.name} ⓘ</div>
+                          <div className="sara-result">{m.openPanna}-{m.jodi}-{m.closePanna}</div>
+                        </div>
+                        <div style={{ textAlign: 'right' }}>
+                          <div className={`sara-status ${m.windowState === 'OPEN_CLOSED' ? 'close' : m.windowState === 'MARKET_CLOSED' ? 'closed' : ''}`}>
+                            {m.windowState === 'OPEN_RUNNING' ? 'Running for open' : m.windowState === 'OPEN_CLOSED' ? 'Running for close' : 'Closed'}
+                          </div>
+                          <button className="play-pill" disabled={!canPlay} onClick={() => openPlay(m.slug)} type="button">
+                            ▶ {canPlay ? 'Play' : 'Closed'}
+                          </button>
+                        </div>
+                      </div>
+                      <div className="sara-card-bottom">
+                        <button className="chart-pill-btn" onClick={() => loadChartDetail(m.slug, 'jodi')} type="button">Jodi Chart</button>
+                        <button className="chart-pill-btn" onClick={() => loadChartDetail(m.slug, 'panel')} type="button">Pana Chart</button>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+
+              <div className="centered-head"><span className="amber-pill-badge">☆ Starline Games ☆</span></div>
+              <div className="sara-cards-grid">
+                {starline.map((s) => (
+                  <div key={s.time} className="sara-card">
+                    <div className="sara-card-top">
+                      <div><div className="sara-name">{s.time} ⓘ</div><div className="sara-result">{s.panna}-{s.digit}</div></div>
+                      <div style={{ textAlign: 'right' }}>
+                        <div className={`sara-status ${s.status === 'DECLARED' ? 'closed' : ''}`}>{s.status === 'DECLARED' ? 'Declared' : 'Running for open'}</div>
+                        <button className="play-pill" onClick={() => openPlay('kalyan')} type="button">▶ Play</button>
+                      </div>
+                    </div>
+                    <div className="sara-card-bottom">
+                      <button className="chart-pill-btn" onClick={() => loadChartDetail(chartSlug, 'starline')} type="button">Starline Chart</button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <div className="centered-head"><span className="amber-pill-badge">777 Jackpot Games 777</span></div>
+              <div className="sara-cards-grid">
+                {jackpot.map((j) => (
+                  <div key={j.time} className="sara-card">
+                    <div className="sara-card-top">
+                      <div><div className="sara-name">{j.time} ⓘ</div><div className="sara-result">{j.jodi}</div></div>
+                      <div style={{ textAlign: 'right' }}>
+                        <div className={`sara-status ${j.status === 'DECLARED' ? 'closed' : ''}`}>{j.status === 'DECLARED' ? 'Declared' : 'Running for open'}</div>
+                        <button className="play-pill" onClick={() => openPlay('kalyan')} type="button">▶ Play</button>
+                      </div>
+                    </div>
+                    <div className="sara-card-bottom">
+                      <button className="chart-pill-btn" onClick={() => loadChartDetail(chartSlug, 'starline')} type="button">Jackpot Chart</button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <div className="faq-section">
+                <h2 className="faq-title">Frequently Asked Questions</h2>
+                <div className="faq-list">
+                  {FAQS.map((f, i) => (
+                    <div key={i} className="faq-item">
+                      <button className="faq-q" onClick={() => setOpenFaq((p) => ({ ...p, [i]: !p[i] }))} type="button">
+                        {f.q}<span>{openFaq[i] ? '−' : '+'}</span>
+                      </button>
+                      {openFaq[i] && <div className="faq-a">{f.a}</div>}
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <h2 className="records-title">Satta Matka Records</h2>
+                <div className="records-grid">
+                  <div className="rec-col"><div className="rec-head">Jodi Charts</div><div className="rec-list">{markets.map((m) => <button key={m.slug} className="rec-item" onClick={() => loadChartDetail(m.slug, 'jodi')} type="button">{m.name}</button>)}</div></div>
+                  <div className="rec-col"><div className="rec-head">Pana Charts</div><div className="rec-list">{markets.map((m) => <button key={m.slug} className="rec-item" onClick={() => loadChartDetail(m.slug, 'panel')} type="button">{m.name}</button>)}</div></div>
+                  <div className="rec-col"><div className="rec-head">King Starline Charts</div><div className="rec-list"><button className="rec-item" onClick={() => loadChartDetail(chartSlug, 'starline')} type="button">ALL KING STARLINE</button>{starline.map((s) => <button key={s.time} className="rec-item" onClick={() => loadChartDetail(chartSlug, 'starline')} type="button">{s.time}</button>)}</div></div>
+                  <div className="rec-col"><div className="rec-head">King Jackpot Charts</div><div className="rec-list"><button className="rec-item" onClick={() => loadChartDetail(chartSlug, 'starline')} type="button">ALL KING JACKPOT</button>{jackpot.map((j) => <button key={j.time} className="rec-item" onClick={() => loadChartDetail(chartSlug, 'starline')} type="button">{j.time}</button>)}</div></div>
+                </div>
+              </div>
+            </div>
+          </section>
+        )}
+
+        {view === 'charts' && (
+          <section className="view-section active">
+            <div className="container section-stack">
+              <div className="centered-head"><h2>All Satta Matka Chart</h2></div>
+              <div className="records-grid">
+                <div className="rec-col"><div className="rec-head">Jodi Charts</div><div className="rec-list">{markets.map((m) => <button key={m.slug} className="rec-item" onClick={() => loadChartDetail(m.slug, 'jodi')} type="button">{m.name}</button>)}</div></div>
+                <div className="rec-col"><div className="rec-head">Pana Charts</div><div className="rec-list">{markets.map((m) => <button key={m.slug} className="rec-item" onClick={() => loadChartDetail(m.slug, 'panel')} type="button">{m.name}</button>)}</div></div>
+                <div className="rec-col"><div className="rec-head">Starline Charts</div><div className="rec-list"><button className="rec-item" onClick={() => loadChartDetail(chartSlug, 'starline')} type="button">ALL KING STARLINE</button>{starline.map((s) => <button key={s.time} className="rec-item" onClick={() => loadChartDetail(chartSlug, 'starline')} type="button">{s.time}</button>)}</div></div>
+                <div className="rec-col"><div className="rec-head">Jackpot Charts</div><div className="rec-list"><button className="rec-item" onClick={() => loadChartDetail(chartSlug, 'starline')} type="button">ALL KING JACKPOT</button>{jackpot.map((j) => <button key={j.time} className="rec-item" onClick={() => loadChartDetail(chartSlug, 'starline')} type="button">{j.time}</button>)}</div></div>
+              </div>
+              <div className="card">
+                <h3>All Satta Matka Chart | Jodi Chart | Pana Chart | King Starline &amp; Jackpot Chart</h3>
+                <p className="muted" style={{ fontSize: '13.5px', marginTop: 8 }}>
+                  Click any market or hourly slot above to inspect full weekly Monday–Sunday records, Red Bracket highlights, and Starline matrices.
+                </p>
+              </div>
+            </div>
+          </section>
+        )}
+
+        {view === 'chart-detail' && (
+          <section className="view-section active">
+            <div className="container section-stack">
+              <div className="section-head">
+                <div>
+                  <h2>
+                    {chartMode === 'starline'
+                      ? 'King Starline & Jackpot Matrix'
+                      : `${markets.find((m) => m.slug === chartSlug)?.name || chartSlug.toUpperCase()} — ${chartMode === 'panel' ? 'Pana Chart' : 'Jodi Chart'}`}
+                  </h2>
+                  <p className="muted">Historical records with Red Bracket highlights</p>
+                </div>
+                <div className="chart-controls">
+                  <select value={chartSlug} onChange={(e) => loadChartDetail(e.target.value, chartMode === 'starline' ? 'jodi' : chartMode)}>
+                    {markets.map((m) => <option key={m.slug} value={m.slug}>{m.name}</option>)}
+                  </select>
+                  <div className="seg-group">
+                    <button className={`seg-btn ${chartMode === 'jodi' ? 'active' : ''}`} onClick={() => loadChartDetail(chartSlug, 'jodi')} type="button">Jodi Chart</button>
+                    <button className={`seg-btn ${chartMode === 'panel' ? 'active' : ''}`} onClick={() => loadChartDetail(chartSlug, 'panel')} type="button">Pana Chart</button>
+                    <button className={`seg-btn ${chartMode === 'starline' ? 'active' : ''}`} onClick={() => loadChartDetail(chartSlug, 'starline')} type="button">Starline Matrix</button>
+                  </div>
+                </div>
+              </div>
+
+              <div className="card table-wrap">
+                <table className="chart-table">
+                  <thead>
+                    {chartMode === 'starline' ? (
+                      <tr><th>Date</th>{starline.map((s) => <th key={s.time}>{s.time}</th>)}</tr>
+                    ) : (
+                      <tr><th>Week</th><th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th><th>Sat</th><th>Sun</th></tr>
+                    )}
+                  </thead>
+                  <tbody>
+                    {chartMode === 'starline'
+                      ? [25, 26, 27, 28, 29, 30].map((d) => (
+                          <tr key={d}>
+                            <td className="week-cell">{d}/11/2026</td>
+                            {starline.map((s, idx) => {
+                              const p = s.panna === '***' ? `${120 + ((d * 7 + idx * 13) % 700)}` : s.panna;
+                              const ank = p.split('').reduce((a, c) => a + Number(c), 0) % 10;
+                              return (
+                                <td key={s.time}>
+                                  <div className={`star-cell ${(d + idx) % 4 === 0 ? 'red' : ''}`}>
+                                    <span>{p}</span><span>{ank}</span>
+                                  </div>
+                                </td>
+                              );
+                            })}
+                          </tr>
+                        ))
+                      : chartWeeks.map((row) => (
+                          <tr key={row.weekRange}>
+                            <td className="week-cell">{row.weekRange}</td>
+                            {row.entries.map((e) => (
+                              <td key={e.day}>
+                                {chartMode === 'jodi' ? (
+                                  <span className={`jodi-val ${e.isRed ? 'jodi-red' : ''}`}>{e.jodi}</span>
+                                ) : (
+                                  <div className="panel-cell">
+                                    <div className="panna-col">{e.openPanna.split('').map((d, i) => <span key={i}>{d}</span>)}</div>
+                                    <span className={`jodi-val ${e.isRed ? 'jodi-red' : ''}`}>{e.jodi}</span>
+                                    <div className="panna-col">{e.closePanna.split('').map((d, i) => <span key={i}>{d}</span>)}</div>
+                                  </div>
+                                )}
+                              </td>
+                            ))}
+                          </tr>
+                        ))}
+                  </tbody>
+                </table>
+              </div>
+
+              <div className="chart-footer-btns">
+                <button className="btn-amber-pill" onClick={() => setView('charts')} type="button">&larr; BACK</button>
+                <a href="#top" className="btn-amber-pill">&uarr; GO TO TOP</a>
+              </div>
+            </div>
+          </section>
+        )}
+
+        {view === 'wallet' && walletData && (
+          <section className="view-section active">
+            <div className="container section-stack">
+              <div className="section-head">
+                <div>
+                  <h2>{walletData.user.username}</h2>
+                  <p className="muted">Player ID: {walletData.user.id} · Mobile: {walletData.user.mobile}</p>
+                </div>
+                <button
+                  className="btn-danger"
+                  onClick={async () => {
+                    await apiFetch('/api/v1/auth/logout', { method: 'POST' }).catch(() => {});
+                    setToken('');
+                    localStorage.removeItem('sara_player_token');
+                    await loadAll('');
+                    setView('home');
+                    notify('Logged out');
+                  }}
+                  type="button"
+                >
+                  Logout
+                </button>
+              </div>
+
+              <div className="kpi-row">
+                <div className="kpi-card gold"><span>Total Balance</span><strong>₹{walletData.wallet.totalBalance.toLocaleString('en-IN')}</strong></div>
+                <div className="kpi-card"><span>Main (Withdrawable)</span><strong>₹{walletData.wallet.mainBalance.toLocaleString('en-IN')}</strong></div>
+                <div className="kpi-card"><span>Deposit (1x Play-Through)</span><strong>₹{walletData.wallet.depositBalance.toLocaleString('en-IN')}</strong></div>
+                <div className="kpi-card"><span>Ledger Version</span><strong>v{walletData.wallet.version}</strong></div>
+              </div>
+
+              <div className="two-col">
+                <div className="card">
+                  <h3>Add Funds (Deposit)</h3>
+                  <form
+                    className="stack-form"
+                    onSubmit={async (e) => {
+                      e.preventDefault();
+                      try {
+                        const res = await apiFetch('/api/v1/wallet/deposit', {
+                          method: 'POST',
+                          headers: { 'Content-Type': 'application/json' },
+                          body: JSON.stringify({ method: depMethod, amount: Number(depAmount), utrNumber: depUtr }),
+                        });
+                        notify(res.deposit.status === 'APPROVED' ? `₹${depAmount} credited instantly!` : `Submitted (${res.deposit.id})`);
+                        await Promise.all([loadAll(), refreshWallet()]);
+                      } catch (err) {
+                        notify(err.message, true);
+                      }
+                    }}
+                  >
+                    <label>Method
+                      <select value={depMethod} onChange={(e) => setDepMethod(e.target.value)}>
+                        <option value="UPI_AUTO">Auto UPI Intent (Instant Credit)</option>
+                        <option value="MANUAL_QR">Manual QR / UPI (12-digit UTR)</option>
+                      </select>
+                    </label>
+                    <label>Amount (₹)<input type="number" min="500" step="100" value={depAmount} onChange={(e) => setDepAmount(e.target.value)} required /></label>
+                    {depMethod === 'MANUAL_QR' && (
+                      <label>12-Digit UTR (Admin UPI: <code>{bootstrap?.settings?.activeUpiId}</code>)
+                        <input type="text" maxLength={12} value={depUtr} onChange={(e) => setDepUtr(e.target.value)} placeholder="e.g. 433910299999" />
+                      </label>
+                    )}
+                    <button className="btn-amber-pill" type="submit">Submit Deposit</button>
+                  </form>
+                </div>
+
+                <div className="card">
+                  <h3>Withdraw Funds &amp; Bank/UPI</h3>
+                  <form
+                    className="stack-form"
+                    onSubmit={async (e) => {
+                      e.preventDefault();
+                      try {
+                        const res = await apiFetch('/api/v1/wallet/withdraw', {
+                          method: 'POST',
+                          headers: { 'Content-Type': 'application/json' },
+                          body: JSON.stringify({ method: wdMethod, amount: Number(wdAmount) }),
+                        });
+                        notify(`Withdrawal requested (${res.withdrawal.id})`);
+                        await Promise.all([loadAll(), refreshWallet()]);
+                      } catch (err) {
+                        notify(err.message, true);
+                      }
+                    }}
+                  >
+                    <label>Payout Method
+                      <select value={wdMethod} onChange={(e) => setWdMethod(e.target.value)}>
+                        <option value="UPI">Verified UPI ID</option>
+                        <option value="BANK">Saved Bank Account</option>
+                      </select>
+                    </label>
+                    <label>Amount (₹)<input type="number" min="500" step="100" value={wdAmount} onChange={(e) => setWdAmount(e.target.value)} required /></label>
+                    <button className="btn-soft-pill" type="submit">Request Withdrawal</button>
+                  </form>
+
+                  <form
+                    className="stack-form"
+                    style={{ marginTop: 16, paddingTop: 14, borderTop: '1px solid var(--border)' }}
+                    onSubmit={async (e) => {
+                      e.preventDefault();
+                      try {
+                        await apiFetch('/api/v1/account/bank', {
+                          method: 'PUT',
+                          headers: { 'Content-Type': 'application/json' },
+                          body: JSON.stringify({ upiId: accUpi, accountNo: accNo }),
+                        });
+                        notify('Payout details saved');
+                      } catch (err) {
+                        notify(err.message, true);
+                      }
+                    }}
+                  >
+                    <div className="form-row">
+                      <label>UPI ID <input value={accUpi} onChange={(e) => setAccUpi(e.target.value)} /></label>
+                      <label>Bank A/C <input value={accNo} onChange={(e) => setAccNo(e.target.value)} /></label>
+                    </div>
+                    <button className="btn-soft-pill" type="submit">Save Payout Details</button>
+                  </form>
+                </div>
+              </div>
+
+              <div className="two-col">
+                <div className="card">
+                  <div className="section-head compact">
+                    <h3>My Bids</h3>
+                    <select value={bidsFilter} onChange={(e) => setBidsFilter(e.target.value)} style={{ width: 'auto' }}>
+                      <option value="ALL">All</option><option value="PENDING">Pending</option><option value="WON">Won</option><option value="LOST">Lost</option>
+                    </select>
+                  </div>
+                  <div className="list-stack">
+                    {myBids
+                      .filter((b) => bidsFilter === 'ALL' || b.status === bidsFilter)
+                      .map((b) => (
+                        <div key={b.id} className="list-item">
+                          <div><strong>{b.marketName} · {b.betType} ({b.pick})</strong><div className="muted">{b.id} · {b.session} · Stake ₹{b.stake}</div></div>
+                          <div style={{ textAlign: 'right' }}><span className={`badge badge-${b.status}`}>{b.status}</span><div className="muted">{b.status === 'WON' ? `+₹${b.wonAmount}` : `Win ₹${b.potentialWin}`}</div></div>
+                        </div>
+                      ))}
+                  </div>
+                </div>
+
+                <div className="card">
+                  <div className="section-head compact"><h3>Passbook Ledger</h3><span className="muted">Append-only</span></div>
+                  <div className="list-stack">
+                    {walletData.ledger.slice(0, 25).map((l) => (
+                      <div key={l.id} className="list-item">
+                        <div><strong>{l.type}</strong><div className="muted">{l.note}</div></div>
+                        <div style={{ textAlign: 'right' }}><strong style={{ color: l.amount >= 0 ? '#16a34a' : '#dc2626' }}>{l.amount >= 0 ? '+' : ''}₹{l.amount}</strong><div className="muted">Bal ₹{l.balanceAfter}</div></div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        )}
+      </main>
+
+      {/* Auth Modal */}
+      {authModal && (
+        <div className="modal">
+          <div className="modal-backdrop" onClick={() => setAuthModal(false)} />
+          <div className="modal-sheet">
+            <div className="modal-head">
+              <div><span className="amber-pill-badge">PLAYER ACCOUNT</span><h3>Login or Create Account</h3></div>
+              <button className="icon-close" onClick={() => setAuthModal(false)} type="button">&times;</button>
+            </div>
+            <div className="modal-body">
+              <div className="seg-group" style={{ width: '100%' }}>
+                <button className={`seg-btn ${authTab === 'login' ? 'active' : ''}`} style={{ flex: 1 }} onClick={() => setAuthTab('login')} type="button">Login (MPIN)</button>
+                <button className={`seg-btn ${authTab === 'register' ? 'active' : ''}`} style={{ flex: 1 }} onClick={() => setAuthTab('register')} type="button">Register New Player</button>
+              </div>
+              {authTab === 'login' ? (
+                <form
+                  className="stack-form"
+                  onSubmit={async (e) => {
+                    e.preventDefault();
+                    try {
+                      const res = await apiFetch('/api/v1/auth/login', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ mobile: loginMobile, mpin: loginMpin }),
+                      });
+                      await handleAuthSuccess(res, `Welcome back, ${res.user.username}!`);
+                    } catch (err) {
+                      notify(err.message, true);
+                    }
+                  }}
+                >
+                  <label>10-Digit Mobile <input value={loginMobile} onChange={(e) => setLoginMobile(e.target.value)} maxLength={10} required /></label>
+                  <label>4-Digit MPIN <input type="password" value={loginMpin} onChange={(e) => setLoginMpin(e.target.value)} maxLength={4} required /></label>
+                  <button className="btn-amber-pill full-width" type="submit">Login to Play</button>
+                  <button
+                    className="btn-soft-pill full-width"
+                    onClick={async () => {
+                      const res = await apiFetch('/api/v1/auth/login', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ mobile: '9876543210', mpin: '1234' }),
+                      });
+                      await handleAuthSuccess(res, `Logged in as ${res.user.username}`);
+                    }}
+                    type="button"
+                  >
+                    1-Click Demo Login (Ashish · 9876543210)
+                  </button>
+                </form>
+              ) : (
+                <form
+                  className="stack-form"
+                  onSubmit={async (e) => {
+                    e.preventDefault();
+                    try {
+                      const res = await apiFetch('/api/v1/auth/register', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ username: regName, mobile: regMobile, mpin: regMpin }),
+                      });
+                      await handleAuthSuccess(res, 'Account created! ₹500 Welcome Bonus added.');
+                    } catch (err) {
+                      notify(err.message, true);
+                    }
+                  }}
+                >
+                  <label>Full Name <input value={regName} onChange={(e) => setRegName(e.target.value)} required /></label>
+                  <label>10-Digit Mobile <input value={regMobile} onChange={(e) => setRegMobile(e.target.value)} maxLength={10} required /></label>
+                  <label>Set 4-Digit MPIN <input type="password" value={regMpin} onChange={(e) => setRegMpin(e.target.value)} maxLength={4} required /></label>
+                  <button className="btn-amber-pill full-width" type="submit">Create Account (+₹500 Bonus)</button>
+                </form>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* 3-Tap Play Modal */}
+      {playModal && (
+        <div className="modal">
+          <div className="modal-backdrop" onClick={() => setPlayModal(false)} />
+          <div className="modal-sheet">
+            <div className="modal-head">
+              <div><span className="amber-pill-badge">3-TAP PLAY FLOW</span><h3>Place Bet</h3></div>
+              <button className="icon-close" onClick={() => setPlayModal(false)} type="button">&times;</button>
+            </div>
+            <div className="modal-body">
+              <div className="form-row">
+                <label>1. Market
+                  <select value={playMarket} onChange={(e) => setPlayMarket(e.target.value)}>
+                    {markets.map((m) => <option key={m.slug} value={m.slug}>{m.name}</option>)}
+                  </select>
+                </label>
+                <label>Session
+                  <select value={playSession} onChange={(e) => setPlaySession(e.target.value)}>
+                    <option value="OPEN" disabled={markets.find((m) => m.slug === playMarket)?.windowState === 'OPEN_CLOSED'}>OPEN</option>
+                    <option value="CLOSE">CLOSE</option>
+                  </select>
+                </label>
+              </div>
+              <label>2. Bet Type
+                <select value={playBetType} onChange={(e) => setPlayBetType(e.target.value)}>
+                  <option value="SINGLE_DIGIT">Single Digit (Ank) — 9.5x</option>
+                  <option value="JODI">Jodi Digit — 95x</option>
+                  <option value="RED_BRACKET">Red Bracket — 95x</option>
+                  <option value="SP">Single Panna (SP) — 140x</option>
+                  <option value="DP">Double Panna (DP) — 280x</option>
+                  <option value="TP">Triple Panna (TP) — 700x</option>
+                  <option value="HALF_SANGAM">Half Sangam — 1000x</option>
+                  <option value="FULL_SANGAM">Full Sangam — 10000x</option>
+                </select>
+              </label>
+
+              <div className="helper-box">
+                <div className="helper-head">
+                  <strong>Bulk / Helper Shortcuts</strong>
+                  <select value={helperTool} onChange={(e) => { setHelperTool(e.target.value); if (e.target.value === 'NONE') setGeneratedPicks([]); }}>
+                    <option value="NONE">Manual Single Pick</option>
+                    <option value="MOTOR">SP/DP Motor (4–10 digits)</option>
+                    <option value="BY_ANK">All Pannas by Ank (0–9)</option>
+                    <option value="ODD_EVEN">Odd / Even Single Digits</option>
+                    <option value="JODI_FAMILY">Jodi Family (8 Cut Combinations)</option>
+                    <option value="CYCLE_JODI">Cycle Jodi (All 2-Digit Pairs)</option>
+                  </select>
+                </div>
+                {helperTool !== 'NONE' && (
+                  <div className="helper-controls">
+                    <input value={helperInput} onChange={(e) => setHelperInput(e.target.value)} placeholder="e.g. 1234 or Ank 4 or ODD" />
+                    <button
+                      className="btn-soft-pill"
+                      onClick={async () => {
+                        try {
+                          const subtype = ['SP', 'DP', 'TP'].includes(playBetType) ? playBetType : 'SP';
+                          const res = await apiFetch('/api/v1/helpers/expand', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ tool: helperTool, input: helperInput, subtype }),
+                          });
+                          if (!res.picks.length) throw new Error('No valid picks generated');
+                          setGeneratedPicks(res.picks);
+                        } catch (err) {
+                          notify(err.message, true);
+                        }
+                      }}
+                      type="button"
+                    >
+                      Generate
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              {generatedPicks.length === 0 ? (
+                <div>
+                  <label>3. Enter Number / Panna
+                    <input value={playPick} onChange={(e) => setPlayPick(e.target.value)} placeholder="e.g. 4 or 130" />
+                  </label>
+                  <div className="chip-row">
+                    {pannaSuggestions.map((m) => (
+                      <button key={m.panna} className="pick-chip" onClick={() => setPlayPick(m.panna)} type="button">
+                        {m.panna} (Ank {m.ank})
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ) : (
+                <div>
+                  <div className="helper-head">
+                    <span>Generated Picks (<strong>{generatedPicks.length}</strong>)</span>
+                    <button className="text-btn" onClick={() => { setGeneratedPicks([]); setHelperTool('NONE'); }} type="button">Clear</button>
+                  </div>
+                  <div className="chip-row">{generatedPicks.map((p) => <span key={p} className="pick-chip">{p}</span>)}</div>
+                </div>
+              )}
+
+              <div>
+                <span className="field-label">Stake per Pick (₹)</span>
+                <div className="stake-chips">
+                  {[10, 50, 100, 500, 1000].map((s) => (
+                    <button key={s} className={`chip-btn ${Number(playStake) === s ? 'active' : ''}`} onClick={() => setPlayStake(s)} type="button">
+                      ₹{s}
+                    </button>
+                  ))}
+                </div>
+                <input type="number" min={10} max={10000} value={playStake} onChange={(e) => setPlayStake(e.target.value)} />
+              </div>
+
+              <div className="bet-summary">
+                <div><span>Total Deduction</span><strong>₹{totalDeduction.toLocaleString('en-IN')}</strong></div>
+                <div><span>Potential Win / Pick</span><strong>₹{potentialWin.toLocaleString('en-IN')}</strong></div>
+              </div>
+
+              <button
+                className="btn-amber-pill full-width"
+                onClick={async () => {
+                  try {
+                    const picks = generatedPicks.length ? generatedPicks : [playPick.trim()];
+                    const res = await apiFetch('/api/v1/bets', {
+                      method: 'POST',
+                      headers: { 'Content-Type': 'application/json' },
+                      body: JSON.stringify({ marketSlug: playMarket, session: playSession, betType: playBetType, picks, stake: Number(playStake) }),
+                    });
+                    setGeneratedPicks([]);
+                    setPlayModal(false);
+                    await loadAll();
+                    notify(`Placed ${res.bets.length} bet(s) · Total ₹${res.totalStake}`);
+                  } catch (err) {
+                    notify(err.message, true);
+                  }
+                }}
+                type="button"
+              >
+                Confirm &amp; Place Bet
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <nav className="mobile-nav">
+        <button className={`m-nav-btn ${view === 'home' ? 'active' : ''}`} onClick={() => setView('home')} type="button">Home</button>
+        <button className={`m-nav-btn ${view === 'charts' || view === 'chart-detail' ? 'active' : ''}`} onClick={() => setView('charts')} type="button">Charts</button>
+        <button
+          className={`m-nav-btn ${view === 'wallet' ? 'active' : ''}`}
+          onClick={() => {
+            if (!bootstrap?.user) setAuthModal(true);
+            else {
+              setView('wallet');
+              refreshWallet();
+            }
+          }}
+          type="button"
+        >
+          Account
+        </button>
+        <Link className="m-nav-btn" href="/admin" style={{ textAlign: 'center', textDecoration: 'none' }}>Admin</Link>
+      </nav>
+    </>
+  );
+}
