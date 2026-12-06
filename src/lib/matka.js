@@ -121,7 +121,6 @@ function computeWinAmount(stake, rate) {
   return Math.round((Number(stake) * Number(rate.winUnit)) / Number(rate.stakeUnit));
 }
 
-module.exports = {
 export {
   PANNA_MASTER,
   PANNA_MAP,

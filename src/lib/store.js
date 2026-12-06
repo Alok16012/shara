@@ -1,11 +1,8 @@
-const {
 import {
   MARKETS,
   STARLINE_SLOTS,
   JACKPOT_SLOTS,
   generateMarketCharts,
-} = require('../data/markets');
-const {
 } from './markets';
 import {
   DEFAULT_GAME_RATES,
@@ -14,7 +11,6 @@ import {
   isValidPanna,
   getPannaInfo,
   computeWinAmount,
-} = require('./matka');
 } from './matka';
 
 function uid(prefix) {
@@ -743,7 +739,6 @@ class PlatformStore {
   }
 }
 
-module.exports = { PlatformStore };
 function getStore() {
   if (!globalThis.__matkaStore) {
     globalThis.__matkaStore = new PlatformStore();

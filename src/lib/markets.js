@@ -312,7 +312,6 @@ function generateMarketCharts(slug, weeks = 12) {
   return rows;
 }
 
-module.exports = {
 export {
   MARKETS,
   STARLINE_SLOTS,
