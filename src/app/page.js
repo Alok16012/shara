@@ -71,6 +71,7 @@ export default function HomePage() {
   const [pendingPlaySlug, setPendingPlaySlug] = useState(null);
   const [apkModal, setApkModal] = useState(false);
   const [mobileMenu, setMobileMenu] = useState(false);
+  const [infoMarket, setInfoMarket] = useState(null);
 
   // Play Modal
   const [playModal, setPlayModal] = useState(false);
@@ -429,7 +430,18 @@ export default function HomePage() {
                     <article key={m.slug} className="sara-card">
                       <div className="sara-card-top">
                         <div>
-                          <div className="sara-name">{m.name} ⓘ</div>
+                          <div className="sara-name">
+                            {m.name}{' '}
+                            <button
+                              className="info-icon-btn"
+                              onClick={() => setInfoMarket(m)}
+                              type="button"
+                              title="View Bid & Result Timings"
+                              aria-label={`View timings for ${m.name}`}
+                            >
+                              ⓘ
+                            </button>
+                          </div>
                           <div className="sara-result">{m.openPanna}-{m.jodi}-{m.closePanna}</div>
                         </div>
                         <div style={{ textAlign: 'right' }}>
@@ -839,6 +851,99 @@ export default function HomePage() {
           </section>
         )}
       </main>
+
+      {/* Market Timing Info Modal */}
+      {infoMarket && (() => {
+        const add10Min = (timeStr) => {
+          const match = String(timeStr || '').match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
+          if (!match) return timeStr;
+          let h = Number(match[1]);
+          let m = Number(match[2]) + 10;
+          let ampm = match[3].toUpperCase();
+          if (m >= 60) {
+            m -= 60;
+            if (h === 11) ampm = ampm === 'AM' ? 'PM' : 'AM';
+            h = (h % 12) + 1;
+          }
+          return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')} ${ampm}`;
+        };
+        const now = new Date();
+        const dayName = now.toLocaleDateString('en-US', { weekday: 'long' });
+        const dateStr = now.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+        const statusText =
+          infoMarket.windowState === 'OPEN_RUNNING'
+            ? 'Running for open'
+            : infoMarket.windowState === 'OPEN_CLOSED'
+              ? 'Running for close'
+              : 'Closed';
+        const statusBg =
+          infoMarket.windowState === 'OPEN_RUNNING'
+            ? '#16a34a'
+            : infoMarket.windowState === 'OPEN_CLOSED'
+              ? '#d97706'
+              : '#6b7280';
+
+        return (
+          <div className="modal">
+            <div className="modal-backdrop" onClick={() => setInfoMarket(null)} />
+            <div className="modal-sheet info-modal-sheet">
+              <div className="sheet-handle" />
+              <div className="modal-head" style={{ justifyContent: 'center', position: 'relative' }}>
+                <h3 style={{ color: 'var(--amber)', fontWeight: 900, fontSize: 20 }}>{infoMarket.name}</h3>
+                <button
+                  className="icon-close"
+                  style={{ position: 'absolute', right: 0 }}
+                  onClick={() => setInfoMarket(null)}
+                  type="button"
+                >
+                  &times;
+                </button>
+              </div>
+
+              <div className="info-date-row">
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                  <div className="cal-box">📅</div>
+                  <div>
+                    <strong style={{ display: 'block', fontSize: 14 }}>{dayName}</strong>
+                    <span className="muted">{dateStr}</span>
+                  </div>
+                </div>
+                <span className="info-status-pill" style={{ background: statusBg }}>
+                  {statusText}
+                </span>
+              </div>
+
+              <div className="timing-box open">
+                <div className="timing-box-head">Open</div>
+                <div className="timing-row">
+                  <span>Open Bid Last Time</span>
+                  <strong>{infoMarket.openTime}</strong>
+                </div>
+                <div className="timing-row">
+                  <span>Open Result Time</span>
+                  <strong>{add10Min(infoMarket.openTime)}</strong>
+                </div>
+              </div>
+
+              <div className="timing-box close">
+                <div className="timing-box-head">Close</div>
+                <div className="timing-row">
+                  <span>Close Bid Last Time</span>
+                  <strong>{infoMarket.closeTime}</strong>
+                </div>
+                <div className="timing-row">
+                  <span>Close Result Time</span>
+                  <strong>{add10Min(infoMarket.closeTime)}</strong>
+                </div>
+              </div>
+
+              <button className="btn-amber-pill full-width" style={{ marginTop: 14, padding: '12px' }} onClick={() => setInfoMarket(null)} type="button">
+                OK
+              </button>
+            </div>
+          </div>
+        );
+      })()}
 
       {/* APK Download Modal */}
       {apkModal && (
