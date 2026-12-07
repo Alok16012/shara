@@ -956,7 +956,7 @@ export default function HomePage() {
             </div>
             <div className="modal-body">
               <div className="list-item">
-                <div><strong>SARA777 Official Android APK</strong><div className="muted">Version {bootstrap?.settings?.apkVersion || '2.0.4'} · Direct APK · 14.2 MB</div></div>
+                <div><strong>SARA777 Official Android APK</strong><div className="muted">Version {bootstrap?.settings?.apkVersion || '2.0.4'} · Direct APK · 7.5 KB</div></div>
                 <span className="badge badge-WON">VERIFIED</span>
               </div>
               <div className="preview-box">
@@ -964,16 +964,17 @@ export default function HomePage() {
                 2. Allow &quot;Install from Unknown Sources&quot; in Android Settings.<br />
                 3. Open SARA777 App &amp; login with Mobile + 4-Digit MPIN.
               </div>
-              <button
+              <a
                 className="btn-amber-pill full-width"
+                href="/sara777.apk"
+                download="sara777-v2.0.4.apk"
                 onClick={() => {
                   setApkModal(false);
-                  notify(`APK v${bootstrap?.settings?.apkVersion || '2.0.4'} download started! (Host your signed .apk file in /public/sara777.apk)`);
+                  notify(`Downloading sara777-v${bootstrap?.settings?.apkVersion || '2.0.4'}.apk...`);
                 }}
-                type="button"
               >
                 ⬇ Download sara777-v{bootstrap?.settings?.apkVersion || '2.0.4'}.apk
-              </button>
+              </a>
             </div>
           </div>
         </div>
