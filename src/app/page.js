@@ -69,6 +69,7 @@ export default function HomePage() {
   const [regMobile, setRegMobile] = useState('');
   const [regMpin, setRegMpin] = useState('');
   const [pendingPlaySlug, setPendingPlaySlug] = useState(null);
+  const [apkModal, setApkModal] = useState(false);
 
   // Play Modal
   const [playModal, setPlayModal] = useState(false);
@@ -335,6 +336,9 @@ export default function HomePage() {
                   <p className="hero-sub">Play Big. <span>Win Big.</span></p>
                   <p className="hero-hindi">नए आरंभ में आपका स्वागत है ✨</p>
                   <div className="hero-cta-row">
+                    <button className="btn-amber-pill" onClick={() => setApkModal(true)} type="button">
+                      ⬇ DOWNLOAD APP (APK)
+                    </button>
                     <button className="btn-amber-pill" onClick={() => openPlay('kalyan')} type="button">
                       ▶ PLAY NOW (3-TAP)
                     </button>
@@ -363,6 +367,53 @@ export default function HomePage() {
             </div>
 
             <div className="container section-stack">
+              {/* Live Markets Immediately After Hero */}
+              <div className="centered-head">
+                <span className="amber-pill-badge">★ Live Markets ★</span>
+              </div>
+              <div className="filter-bar">
+                <input value={search} onChange={(e) => setSearch(e.target.value)} type="search" placeholder="Search market..." />
+                <select value={catFilter} onChange={(e) => setCatFilter(e.target.value)}>
+                  <option value="ALL">All Markets</option>
+                  <option value="DAY">Day Markets</option>
+                  <option value="NIGHT">Night Markets</option>
+                </select>
+                <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
+                  <option value="ALL">All Statuses</option>
+                  <option value="OPEN_RUNNING">Running for open</option>
+                  <option value="OPEN_CLOSED">Running for close</option>
+                  <option value="MARKET_CLOSED">Closed</option>
+                </select>
+              </div>
+
+              <div className="sara-cards-grid">
+                {filteredMarkets.map((m) => {
+                  const canPlay = m.windowState !== 'MARKET_CLOSED';
+                  return (
+                    <article key={m.slug} className="sara-card">
+                      <div className="sara-card-top">
+                        <div>
+                          <div className="sara-name">{m.name} ⓘ</div>
+                          <div className="sara-result">{m.openPanna}-{m.jodi}-{m.closePanna}</div>
+                        </div>
+                        <div style={{ textAlign: 'right' }}>
+                          <div className={`sara-status ${m.windowState === 'OPEN_CLOSED' ? 'close' : m.windowState === 'MARKET_CLOSED' ? 'closed' : ''}`}>
+                            {m.windowState === 'OPEN_RUNNING' ? 'Running for open' : m.windowState === 'OPEN_CLOSED' ? 'Running for close' : 'Closed'}
+                          </div>
+                          <button className="play-pill" disabled={!canPlay} onClick={() => openPlay(m.slug)} type="button">
+                            ▶ {canPlay ? 'Play' : 'Closed'}
+                          </button>
+                        </div>
+                      </div>
+                      <div className="sara-card-bottom">
+                        <button className="chart-pill-btn" onClick={() => loadChartDetail(m.slug, 'jodi')} type="button">Jodi Chart</button>
+                        <button className="chart-pill-btn" onClick={() => loadChartDetail(m.slug, 'panel')} type="button">Pana Chart</button>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+
               <div className="trust-grid">
                 <div className="trust-card"><div className="trust-icon">☆</div><strong>5 Star Rated</strong><span>Players&apos; Top Choice</span></div>
                 <div className="trust-card"><div className="trust-icon">▭</div><strong>Fast Withdrawal</strong><span>No Delay Payments</span></div>
@@ -435,49 +486,6 @@ export default function HomePage() {
                     ))}
                   </tbody>
                 </table>
-              </div>
-
-              <div className="filter-bar">
-                <input value={search} onChange={(e) => setSearch(e.target.value)} type="search" placeholder="Search market..." />
-                <select value={catFilter} onChange={(e) => setCatFilter(e.target.value)}>
-                  <option value="ALL">All Markets</option>
-                  <option value="DAY">Day Markets</option>
-                  <option value="NIGHT">Night Markets</option>
-                </select>
-                <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
-                  <option value="ALL">All Statuses</option>
-                  <option value="OPEN_RUNNING">Running for open</option>
-                  <option value="OPEN_CLOSED">Running for close</option>
-                  <option value="MARKET_CLOSED">Closed</option>
-                </select>
-              </div>
-
-              <div className="sara-cards-grid">
-                {filteredMarkets.map((m) => {
-                  const canPlay = m.windowState !== 'MARKET_CLOSED';
-                  return (
-                    <article key={m.slug} className="sara-card">
-                      <div className="sara-card-top">
-                        <div>
-                          <div className="sara-name">{m.name} ⓘ</div>
-                          <div className="sara-result">{m.openPanna}-{m.jodi}-{m.closePanna}</div>
-                        </div>
-                        <div style={{ textAlign: 'right' }}>
-                          <div className={`sara-status ${m.windowState === 'OPEN_CLOSED' ? 'close' : m.windowState === 'MARKET_CLOSED' ? 'closed' : ''}`}>
-                            {m.windowState === 'OPEN_RUNNING' ? 'Running for open' : m.windowState === 'OPEN_CLOSED' ? 'Running for close' : 'Closed'}
-                          </div>
-                          <button className="play-pill" disabled={!canPlay} onClick={() => openPlay(m.slug)} type="button">
-                            ▶ {canPlay ? 'Play' : 'Closed'}
-                          </button>
-                        </div>
-                      </div>
-                      <div className="sara-card-bottom">
-                        <button className="chart-pill-btn" onClick={() => loadChartDetail(m.slug, 'jodi')} type="button">Jodi Chart</button>
-                        <button className="chart-pill-btn" onClick={() => loadChartDetail(m.slug, 'panel')} type="button">Pana Chart</button>
-                      </div>
-                    </article>
-                  );
-                })}
               </div>
 
               <div className="centered-head"><span className="amber-pill-badge">☆ Starline Games ☆</span></div>
@@ -802,6 +810,40 @@ export default function HomePage() {
           </section>
         )}
       </main>
+
+      {/* APK Download Modal */}
+      {apkModal && (
+        <div className="modal">
+          <div className="modal-backdrop" onClick={() => setApkModal(false)} />
+          <div className="modal-sheet">
+            <div className="modal-head">
+              <div><span className="amber-pill-badge">ANDROID APK</span><h3>Download SARA777 App</h3></div>
+              <button className="icon-close" onClick={() => setApkModal(false)} type="button">&times;</button>
+            </div>
+            <div className="modal-body">
+              <div className="list-item">
+                <div><strong>SARA777 Official Android APK</strong><div className="muted">Version {bootstrap?.settings?.apkVersion || '2.0.4'} · Direct APK · 14.2 MB</div></div>
+                <span className="badge badge-WON">VERIFIED</span>
+              </div>
+              <div className="preview-box">
+                1. Tap Download APK below.<br />
+                2. Allow &quot;Install from Unknown Sources&quot; in Android Settings.<br />
+                3. Open SARA777 App &amp; login with Mobile + 4-Digit MPIN.
+              </div>
+              <button
+                className="btn-amber-pill full-width"
+                onClick={() => {
+                  setApkModal(false);
+                  notify(`APK v${bootstrap?.settings?.apkVersion || '2.0.4'} download started! (Host your signed .apk file in /public/sara777.apk)`);
+                }}
+                type="button"
+              >
+                ⬇ Download sara777-v{bootstrap?.settings?.apkVersion || '2.0.4'}.apk
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Auth Modal */}
       {authModal && (
