@@ -70,6 +70,7 @@ export default function HomePage() {
   const [regMpin, setRegMpin] = useState('');
   const [pendingPlaySlug, setPendingPlaySlug] = useState(null);
   const [apkModal, setApkModal] = useState(false);
+  const [mobileMenu, setMobileMenu] = useState(false);
 
   // Play Modal
   const [playModal, setPlayModal] = useState(false);
@@ -228,17 +229,28 @@ export default function HomePage() {
     <>
       <header className="topbar">
         <div className="container topbar-inner">
-          <a
-            href="#top"
-            className="brand"
-            onClick={(e) => {
-              e.preventDefault();
-              setView('home');
-            }}
-          >
-            <span className="brand-badge">S</span>
-            <span className="brand-text">SARA777</span>
-          </a>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <button
+              className="hamburger-btn"
+              onClick={() => setMobileMenu((m) => !m)}
+              type="button"
+              aria-label="Open menu"
+            >
+              ☰
+            </button>
+            <a
+              href="#top"
+              className="brand"
+              onClick={(e) => {
+                e.preventDefault();
+                setView('home');
+                setMobileMenu(false);
+              }}
+            >
+              <span className="brand-badge">S</span>
+              <span className="brand-text">SARA777</span>
+            </a>
+          </div>
 
           <nav className="main-nav">
             <button className={`nav-item ${view === 'home' ? 'active' : ''}`} onClick={() => setView('home')} type="button">
@@ -294,29 +306,50 @@ export default function HomePage() {
           </nav>
 
           <div className="topbar-actions">
-            {bootstrap?.user && bootstrap?.wallet ? (
-              <button
-                className="wallet-pill"
-                onClick={() => {
-                  setView('wallet');
-                  refreshWallet();
-                }}
-                type="button"
-              >
-                <span>{bootstrap.user.username.split(' ')[0]}</span>
-                <strong>₹{bootstrap.wallet.totalBalance.toLocaleString('en-IN')}</strong>
-                <span className="plus-dot">+</span>
-              </button>
-            ) : (
-              <button className="btn-amber-pill" onClick={() => setAuthModal(true)} type="button">
-                Login / Register
-              </button>
-            )}
+            <span className="desktop-only-auth">
+              {bootstrap?.user && bootstrap?.wallet ? (
+                <button
+                  className="wallet-pill"
+                  onClick={() => {
+                    setView('wallet');
+                    refreshWallet();
+                  }}
+                  type="button"
+                >
+                  <span>{bootstrap.user.username.split(' ')[0]}</span>
+                  <strong>₹{bootstrap.wallet.totalBalance.toLocaleString('en-IN')}</strong>
+                  <span className="plus-dot">+</span>
+                </button>
+              ) : (
+                <button className="btn-amber-pill" onClick={() => setAuthModal(true)} type="button">
+                  Login / Register
+                </button>
+              )}
+            </span>
             <button className="icon-circle" onClick={() => setDark((d) => !d)} type="button" title="Toggle Dark/Light Mode">
               {dark ? '☀️' : '🌙'}
             </button>
           </div>
         </div>
+        {mobileMenu && (
+          <div className="mobile-drawer">
+            <button className="drawer-link" onClick={() => { setView('home'); setMobileMenu(false); }} type="button">Home</button>
+            <button className="drawer-link" onClick={() => { setView('charts'); setMobileMenu(false); }} type="button">All Charts</button>
+            <button className="drawer-link" onClick={() => { loadChartDetail('kalyan', 'jodi'); setMobileMenu(false); }} type="button">Kalyan Jodi Chart</button>
+            <button className="drawer-link" onClick={() => { loadChartDetail('kalyan', 'panel'); setMobileMenu(false); }} type="button">Kalyan Pana Chart</button>
+            <button className="drawer-link" onClick={() => { loadChartDetail(chartSlug, 'starline'); setMobileMenu(false); }} type="button">King Starline Charts</button>
+            <Link className="drawer-link" href="/admin" onClick={() => setMobileMenu(false)}>Admin Panel</Link>
+            {bootstrap?.user && bootstrap?.wallet ? (
+              <button className="btn-amber-pill full-width" onClick={() => { setView('wallet'); refreshWallet(); setMobileMenu(false); }} type="button">
+                {bootstrap.user.username} · ₹{bootstrap.wallet.totalBalance.toLocaleString('en-IN')}
+              </button>
+            ) : (
+              <button className="btn-amber-pill full-width" onClick={() => { setAuthModal(true); setMobileMenu(false); }} type="button">
+                Login / Register
+              </button>
+            )}
+          </div>
+        )}
       </header>
 
       {toast && (
@@ -330,44 +363,47 @@ export default function HomePage() {
           <section className="view-section active">
             <div className="hero-wrap">
               <div className="container hero-grid">
-                <div>
+                <div className="hero-copy-center">
                   <div className="welcome-line"><span />WELCOME TO<span /></div>
                   <h1 className="hero-title">SARA777</h1>
                   <p className="hero-sub">Play Big. <span>Win Big.</span></p>
                   <p className="hero-hindi">नए आरंभ में आपका स्वागत है ✨</p>
-                  <div className="hero-cta-row">
+                  <div className="hero-cta-row desktop-only-cta">
                     <button className="btn-amber-pill" onClick={() => setApkModal(true)} type="button">
-                      ⬇ DOWNLOAD APP (APK)
+                      🤖 DOWNLOAD APP
                     </button>
-                    <button className="btn-amber-pill" onClick={() => openPlay('kalyan')} type="button">
+                    <button className="btn-soft-pill" onClick={() => openPlay('kalyan')} type="button">
                       ▶ PLAY NOW (3-TAP)
-                    </button>
-                    <button
-                      className="btn-soft-pill"
-                      onClick={() => {
-                        if (!bootstrap?.user) setAuthModal(true);
-                        else {
-                          setView('wallet');
-                          refreshWallet();
-                        }
-                      }}
-                      type="button"
-                    >
-                      ₹ MY ACCOUNT &amp; WALLET
                     </button>
                   </div>
                 </div>
                 <div className="namaste-card">
                   <div className="namaste-badge">🙏</div>
-                  <strong>Trusted Live Matka Portal (Next.js)</strong>
+                  <strong>Trusted Live Matka Portal</strong>
                   <p>220-Panna Verified Engine · Instant Auto-UPI · 5s Settlement</p>
                   <div className="clock-chip"><span className="live-dot" /> IST {clock}</div>
                 </div>
               </div>
+              <div className="container mobile-download-wrap">
+                <button className="btn-amber-pill full-width download-app-btn" onClick={() => setApkModal(true)} type="button">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M17.6 9.48l1.84-3.18c.16-.31.04-.69-.26-.85-.29-.15-.65-.06-.83.22l-1.88 3.24a11.43 11.43 0 0 0-8.94 0L5.65 5.67c-.19-.29-.55-.38-.84-.22-.3.16-.42.54-.26.85l1.84 3.18C4.88 10.67 3.84 12.23 3.55 14h16.9c-.29-1.77-1.33-3.33-2.85-4.52zM9 12.5c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm6 0c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zM5 15v5c0 .55.45 1 1 1h1v2.5c0 .83.67 1.5 1.5 1.5s1.5-.67 1.5-1.5V21h4v2.5c0 .83.67 1.5 1.5 1.5s1.5-.67 1.5-1.5V21h1c.55 0 1-.45 1-1v-5H5z"/>
+                  </svg>
+                  DOWNLOAD APP
+                </button>
+              </div>
+              <div className="hero-gold-line" />
             </div>
 
             <div className="container section-stack">
-              {/* Live Markets Immediately After Hero */}
+              <div className="trust-grid">
+                <div className="trust-card"><div className="trust-icon">☆</div><strong>5 Star</strong><span>Rated</span></div>
+                <div className="trust-card"><div className="trust-icon">▭</div><strong>Fast</strong><span>Withdrawal</span></div>
+                <div className="trust-card"><div className="trust-icon">🎧</div><strong>24/7 Live</strong><span>Help</span></div>
+                <div className="trust-card"><div className="trust-icon">🛡</div><strong>100% Safe</strong><span>&amp; Secure</span></div>
+              </div>
+
+              {/* Live Markets Immediately After Hero & Trust Row */}
               <div className="centered-head">
                 <span className="amber-pill-badge">★ Live Markets ★</span>
               </div>
@@ -412,13 +448,6 @@ export default function HomePage() {
                     </article>
                   );
                 })}
-              </div>
-
-              <div className="trust-grid">
-                <div className="trust-card"><div className="trust-icon">☆</div><strong>5 Star Rated</strong><span>Players&apos; Top Choice</span></div>
-                <div className="trust-card"><div className="trust-icon">▭</div><strong>Fast Withdrawal</strong><span>No Delay Payments</span></div>
-                <div className="trust-card"><div className="trust-icon">🎧</div><strong>24/7 Live Help</strong><span>Dedicated VIP Care</span></div>
-                <div className="trust-card"><div className="trust-icon">🛡</div><strong>100% Safe &amp; Secure</strong><span>Fully Protected System</span></div>
               </div>
 
               <div className="contact-strip">
