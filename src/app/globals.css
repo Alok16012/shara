@@ -475,6 +475,7 @@ body {
 .timetable-table th, .timetable-table td {
   padding: 9px 10px;
   border-bottom: 1px solid var(--border);
+  white-space: nowrap;
 }
 .timetable-table th { color: var(--muted); text-align: left; font-size: 11px; }
 .timetable-table th.col-open, .timetable-table td.col-open { color: var(--green); text-align: center; font-weight: 700; }
@@ -874,6 +875,9 @@ input, select {
 @media (max-width: 900px) {
   .desktop-rates { display: none; }
   .mobile-rates { display: block; }
+  .timetable-card { padding: 14px 10px; }
+  .timetable-table { font-size: 11px; }
+  .timetable-table th, .timetable-table td { padding: 8px 5px; }
   .main-nav, .desktop-only-auth, .desktop-only-cta { display: none; }
   .hamburger-btn { display: inline-flex; align-items: center; }
   .mobile-drawer { display: flex; }
