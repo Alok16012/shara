@@ -408,7 +408,48 @@ export default function HomePage() {
                 <div className="trust-card"><div className="trust-icon">🛡</div><strong>100% Safe</strong><span>&amp; Secure</span></div>
               </div>
 
-              {/* Live Markets Immediately After Hero & Trust Row */}
+              <div className="contact-strip">
+                <a href="tel:+919876500777" className="contact-btn call">📞 CALL NOW</a>
+                <button
+                  className="contact-btn wa"
+                  style={{ border: 'none', cursor: 'pointer' }}
+                  onClick={() => notify(`WhatsApp Support: ${bootstrap?.settings?.whatsappSupport || '+91-98765-00777'}`)}
+                  type="button"
+                >
+                  💬 WHATSAPP
+                </button>
+              </div>
+
+              <div className="centered-head">
+                <span className="amber-pill-badge winners-full-pill">🏆 Winners 🏆</span>
+                <h2>• Today&apos;s Top Winners •</h2>
+              </div>
+              <div className="winners-marquee-wrap">
+                <div className="winners-marquee-track">
+                  {[
+                    ['1', 'Ashish Tripathi', '₹99,123'],
+                    ['2', 'Bikash Deka', '₹94,424'],
+                    ['3', 'Siddharth Nanda', '₹93,500'],
+                    ['4', 'Raghavan Iyengar', '₹91,579'],
+                    ['5', 'Bhaskar Gogoi', '₹87,942'],
+                    ['6', 'Sundaram Iyer', '₹80,981'],
+                    ['1', 'Ashish Tripathi', '₹99,123'],
+                    ['2', 'Bikash Deka', '₹94,424'],
+                    ['3', 'Siddharth Nanda', '₹93,500'],
+                    ['4', 'Raghavan Iyengar', '₹91,579'],
+                    ['5', 'Bhaskar Gogoi', '₹87,942'],
+                    ['6', 'Sundaram Iyer', '₹80,981'],
+                  ].map(([rank, name, amt], idx) => (
+                    <div key={`${rank}-${idx}`} className="winner-card">
+                      <span>👑 {rank}</span>
+                      <strong>{name}</strong>
+                      <b>{amt}</b>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Live Markets */}
               <div className="centered-head">
                 <span className="amber-pill-badge">★ Live Markets ★</span>
               </div>
@@ -542,47 +583,6 @@ export default function HomePage() {
                     </div>
                   </div>
                 ))}
-              </div>
-
-              <div className="contact-strip">
-                <a href="tel:+919876500777" className="contact-btn call">📞 CALL NOW</a>
-                <button
-                  className="contact-btn wa"
-                  style={{ border: 'none', cursor: 'pointer' }}
-                  onClick={() => notify(`WhatsApp Support: ${bootstrap?.settings?.whatsappSupport || '+91-98765-00777'}`)}
-                  type="button"
-                >
-                  💬 WHATSAPP
-                </button>
-              </div>
-
-              <div className="centered-head">
-                <span className="amber-pill-badge winners-full-pill">🏆 Winners 🏆</span>
-                <h2>• Today&apos;s Top Winners •</h2>
-              </div>
-              <div className="winners-marquee-wrap">
-                <div className="winners-marquee-track">
-                  {[
-                    ['1', 'Ashish Tripathi', '₹99,123'],
-                    ['2', 'Bikash Deka', '₹94,424'],
-                    ['3', 'Siddharth Nanda', '₹93,500'],
-                    ['4', 'Raghavan Iyengar', '₹91,579'],
-                    ['5', 'Bhaskar Gogoi', '₹87,942'],
-                    ['6', 'Sundaram Iyer', '₹80,981'],
-                    ['1', 'Ashish Tripathi', '₹99,123'],
-                    ['2', 'Bikash Deka', '₹94,424'],
-                    ['3', 'Siddharth Nanda', '₹93,500'],
-                    ['4', 'Raghavan Iyengar', '₹91,579'],
-                    ['5', 'Bhaskar Gogoi', '₹87,942'],
-                    ['6', 'Sundaram Iyer', '₹80,981'],
-                  ].map(([rank, name, amt], idx) => (
-                    <div key={`${rank}-${idx}`} className="winner-card">
-                      <span>👑 {rank}</span>
-                      <strong>{name}</strong>
-                      <b>{amt}</b>
-                    </div>
-                  ))}
-                </div>
               </div>
 
               <div className="centered-head">
