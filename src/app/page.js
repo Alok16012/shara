@@ -301,6 +301,9 @@ export default function HomePage() {
               </div>
             </div>
 
+            <Link className="nav-item" href="/play" style={{ textDecoration: 'none' }}>
+              Game App
+            </Link>
             <Link className="nav-item" href="/admin" style={{ textDecoration: 'none' }}>
               Admin Panel
             </Link>
@@ -339,7 +342,8 @@ export default function HomePage() {
             <button className="drawer-link" onClick={() => { loadChartDetail('kalyan', 'jodi'); setMobileMenu(false); }} type="button">Kalyan Jodi Chart</button>
             <button className="drawer-link" onClick={() => { loadChartDetail('kalyan', 'panel'); setMobileMenu(false); }} type="button">Kalyan Pana Chart</button>
             <button className="drawer-link" onClick={() => { loadChartDetail(chartSlug, 'starline'); setMobileMenu(false); }} type="button">King Starline Charts</button>
-            <Link className="drawer-link" href="/admin" onClick={() => setMobileMenu(false)}>Admin Panel</Link>
+            <Link className="drawer-link" href="/play" onClick={() => setMobileMenu(false)}>🎮 Game App Home (/play)</Link>
+            <Link className="drawer-link" href="/admin" onClick={() => setMobileMenu(false)}>🛡 Admin Panel (/admin)</Link>
             {bootstrap?.user && bootstrap?.wallet ? (
               <button className="btn-amber-pill full-width" onClick={() => { setView('wallet'); refreshWallet(); setMobileMenu(false); }} type="button">
                 {bootstrap.user.username} · ₹{bootstrap.wallet.totalBalance.toLocaleString('en-IN')}
