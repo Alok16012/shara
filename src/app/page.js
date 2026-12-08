@@ -462,6 +462,84 @@ export default function HomePage() {
                 })}
               </div>
 
+              <div className="centered-head"><span className="amber-pill-badge">☆ Starline Games ☆</span></div>
+              <div className="sara-cards-grid">
+                {starline.map((s) => (
+                  <div key={s.time} className="sara-card">
+                    <div className="sara-card-top">
+                      <div>
+                        <div className="sara-name">
+                          {s.time}{' '}
+                          <button
+                            className="info-icon-btn"
+                            onClick={() =>
+                              setInfoMarket({
+                                name: `STARLINE ${s.time}`,
+                                openTime: s.time,
+                                closeTime: null,
+                                windowState: s.status === 'DECLARED' ? 'MARKET_CLOSED' : 'OPEN_RUNNING',
+                                isSlot: true,
+                              })
+                            }
+                            type="button"
+                            title="View Bid & Result Timings"
+                          >
+                            ⓘ
+                          </button>
+                        </div>
+                        <div className="sara-result">{s.panna}-{s.digit}</div>
+                      </div>
+                      <div style={{ textAlign: 'right' }}>
+                        <div className={`sara-status ${s.status === 'DECLARED' ? 'closed' : ''}`}>{s.status === 'DECLARED' ? 'Declared' : 'Running for open'}</div>
+                        <button className="play-pill" onClick={() => openPlay('kalyan')} type="button">▶ Play</button>
+                      </div>
+                    </div>
+                    <div className="sara-card-bottom">
+                      <button className="chart-pill-btn" onClick={() => loadChartDetail(chartSlug, 'starline')} type="button">Starline Chart</button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <div className="centered-head"><span className="amber-pill-badge">777 Jackpot Games 777</span></div>
+              <div className="sara-cards-grid">
+                {jackpot.map((j) => (
+                  <div key={j.time} className="sara-card">
+                    <div className="sara-card-top">
+                      <div>
+                        <div className="sara-name">
+                          {j.time}{' '}
+                          <button
+                            className="info-icon-btn"
+                            onClick={() =>
+                              setInfoMarket({
+                                name: `JACKPOT ${j.time}`,
+                                openTime: j.time,
+                                closeTime: null,
+                                windowState: j.status === 'DECLARED' ? 'MARKET_CLOSED' : 'OPEN_RUNNING',
+                                isSlot: true,
+                              })
+                            }
+                            type="button"
+                            title="View Bid & Result Timings"
+                          >
+                            ⓘ
+                          </button>
+                        </div>
+                        <div className="sara-result">{j.jodi}</div>
+                      </div>
+                      <div style={{ textAlign: 'right' }}>
+                        <div className={`sara-status ${j.status === 'DECLARED' ? 'closed' : ''}`}>{j.status === 'DECLARED' ? 'Declared' : 'Running for open'}</div>
+                        <button className="play-pill" onClick={() => openPlay('kalyan')} type="button">▶ Play</button>
+                      </div>
+                    </div>
+                    <div className="sara-card-bottom">
+                      <button className="chart-pill-btn" onClick={() => loadChartDetail(chartSlug, 'starline')} type="button">Jackpot Chart</button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
               <div className="contact-strip">
                 <a href="tel:+919876500777" className="contact-btn call">📞 CALL NOW</a>
                 <button
@@ -536,42 +614,6 @@ export default function HomePage() {
                     ))}
                   </tbody>
                 </table>
-              </div>
-
-              <div className="centered-head"><span className="amber-pill-badge">☆ Starline Games ☆</span></div>
-              <div className="sara-cards-grid">
-                {starline.map((s) => (
-                  <div key={s.time} className="sara-card">
-                    <div className="sara-card-top">
-                      <div><div className="sara-name">{s.time} ⓘ</div><div className="sara-result">{s.panna}-{s.digit}</div></div>
-                      <div style={{ textAlign: 'right' }}>
-                        <div className={`sara-status ${s.status === 'DECLARED' ? 'closed' : ''}`}>{s.status === 'DECLARED' ? 'Declared' : 'Running for open'}</div>
-                        <button className="play-pill" onClick={() => openPlay('kalyan')} type="button">▶ Play</button>
-                      </div>
-                    </div>
-                    <div className="sara-card-bottom">
-                      <button className="chart-pill-btn" onClick={() => loadChartDetail(chartSlug, 'starline')} type="button">Starline Chart</button>
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              <div className="centered-head"><span className="amber-pill-badge">777 Jackpot Games 777</span></div>
-              <div className="sara-cards-grid">
-                {jackpot.map((j) => (
-                  <div key={j.time} className="sara-card">
-                    <div className="sara-card-top">
-                      <div><div className="sara-name">{j.time} ⓘ</div><div className="sara-result">{j.jodi}</div></div>
-                      <div style={{ textAlign: 'right' }}>
-                        <div className={`sara-status ${j.status === 'DECLARED' ? 'closed' : ''}`}>{j.status === 'DECLARED' ? 'Declared' : 'Running for open'}</div>
-                        <button className="play-pill" onClick={() => openPlay('kalyan')} type="button">▶ Play</button>
-                      </div>
-                    </div>
-                    <div className="sara-card-bottom">
-                      <button className="chart-pill-btn" onClick={() => loadChartDetail(chartSlug, 'starline')} type="button">Jackpot Chart</button>
-                    </div>
-                  </div>
-                ))}
               </div>
 
               <div className="faq-section">
@@ -923,28 +965,30 @@ export default function HomePage() {
               </div>
 
               <div className="timing-box open">
-                <div className="timing-box-head">Open</div>
+                <div className="timing-box-head">{infoMarket.isSlot ? 'Draw Timing' : 'Open'}</div>
                 <div className="timing-row">
-                  <span>Open Bid Last Time</span>
+                  <span>{infoMarket.isSlot ? 'Bid Last Time' : 'Open Bid Last Time'}</span>
                   <strong>{infoMarket.openTime}</strong>
                 </div>
                 <div className="timing-row">
-                  <span>Open Result Time</span>
+                  <span>{infoMarket.isSlot ? 'Result Time' : 'Open Result Time'}</span>
                   <strong>{add10Min(infoMarket.openTime)}</strong>
                 </div>
               </div>
 
-              <div className="timing-box close">
-                <div className="timing-box-head">Close</div>
-                <div className="timing-row">
-                  <span>Close Bid Last Time</span>
-                  <strong>{infoMarket.closeTime}</strong>
+              {!infoMarket.isSlot && infoMarket.closeTime && (
+                <div className="timing-box close">
+                  <div className="timing-box-head">Close</div>
+                  <div className="timing-row">
+                    <span>Close Bid Last Time</span>
+                    <strong>{infoMarket.closeTime}</strong>
+                  </div>
+                  <div className="timing-row">
+                    <span>Close Result Time</span>
+                    <strong>{add10Min(infoMarket.closeTime)}</strong>
+                  </div>
                 </div>
-                <div className="timing-row">
-                  <span>Close Result Time</span>
-                  <strong>{add10Min(infoMarket.closeTime)}</strong>
-                </div>
-              </div>
+              )}
 
               <button className="btn-amber-pill full-width" style={{ marginTop: 14, padding: '12px' }} onClick={() => setInfoMarket(null)} type="button">
                 OK
