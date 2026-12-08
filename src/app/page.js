@@ -475,23 +475,32 @@ export default function HomePage() {
               </div>
 
               <div className="centered-head">
-                <span className="amber-pill-badge">🏆 Winners 🏆</span>
+                <span className="amber-pill-badge winners-full-pill">🏆 Winners 🏆</span>
                 <h2>• Today&apos;s Top Winners •</h2>
               </div>
-              <div className="winners-row">
-                {[
-                  ['1', 'Ashish Tripathi', '₹99,123'],
-                  ['2', 'Vikrant Rana', '₹98,888'],
-                  ['3', 'Aditya Thakur', '₹97,478'],
-                  ['4', 'Balaji Subramanian', '₹84,262'],
-                  ['5', 'Abhijit Bhattacharya', '₹81,382'],
-                ].map(([rank, name, amt]) => (
-                  <div key={rank} className="winner-card">
-                    <span>👑 {rank}</span>
-                    <strong>{name}</strong>
-                    <b>{amt}</b>
-                  </div>
-                ))}
+              <div className="winners-marquee-wrap">
+                <div className="winners-marquee-track">
+                  {[
+                    ['1', 'Ashish Tripathi', '₹99,123'],
+                    ['2', 'Bikash Deka', '₹94,424'],
+                    ['3', 'Siddharth Nanda', '₹93,500'],
+                    ['4', 'Raghavan Iyengar', '₹91,579'],
+                    ['5', 'Bhaskar Gogoi', '₹87,942'],
+                    ['6', 'Sundaram Iyer', '₹80,981'],
+                    ['1', 'Ashish Tripathi', '₹99,123'],
+                    ['2', 'Bikash Deka', '₹94,424'],
+                    ['3', 'Siddharth Nanda', '₹93,500'],
+                    ['4', 'Raghavan Iyengar', '₹91,579'],
+                    ['5', 'Bhaskar Gogoi', '₹87,942'],
+                    ['6', 'Sundaram Iyer', '₹80,981'],
+                  ].map(([rank, name, amt], idx) => (
+                    <div key={`${rank}-${idx}`} className="winner-card">
+                      <span>👑 {rank}</span>
+                      <strong>{name}</strong>
+                      <b>{amt}</b>
+                    </div>
+                  ))}
+                </div>
               </div>
 
               <div className="centered-head">
