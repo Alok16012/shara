@@ -72,6 +72,7 @@ export default function HomePage() {
   const [apkModal, setApkModal] = useState(false);
   const [mobileMenu, setMobileMenu] = useState(false);
   const [infoMarket, setInfoMarket] = useState(null);
+  const [showFloatingBar, setShowFloatingBar] = useState(false);
 
   // Play Modal
   const [playModal, setPlayModal] = useState(false);
@@ -137,7 +138,12 @@ export default function HomePage() {
     loadAll(saved);
     const t = setInterval(() => setClock(new Date().toLocaleTimeString('en-IN')), 1000);
     setClock(new Date().toLocaleTimeString('en-IN'));
-    return () => clearInterval(t);
+    const onScroll = () => setShowFloatingBar(window.scrollY > 280);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      clearInterval(t);
+      window.removeEventListener('scroll', onScroll);
+    };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
@@ -1273,6 +1279,33 @@ export default function HomePage() {
               </button>
             </div>
           </div>
+        </div>
+      )}
+
+      {/* Floating Scroll Bar: APK + WhatsApp + Back to Top */}
+      {showFloatingBar && (
+        <div className="floating-scroll-actions">
+          <div className="floating-left">
+            <button className="float-apk-btn" onClick={() => setApkModal(true)} type="button">
+              ⬇ APK
+            </button>
+            <button
+              className="float-wa-btn"
+              onClick={() => notify(`WhatsApp Support: ${bootstrap?.settings?.whatsappSupport || '+91-98765-00777'}`)}
+              type="button"
+            >
+              💬 WhatsApp
+            </button>
+          </div>
+          <button
+            className="float-top-btn"
+            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+            type="button"
+            aria-label="Back to top"
+            title="Back to Top"
+          >
+            ↑
+          </button>
         </div>
       )}
 
