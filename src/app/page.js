@@ -582,9 +582,9 @@ export default function HomePage() {
               </div>
 
               <div className="centered-head">
-                <span className="amber-pill-badge">₹ Games Rates ₹</span>
+                <span className="amber-pill-badge winners-full-pill">₹ Games Rates ₹</span>
               </div>
-              <div className="rates-grid">
+              <div className="rates-grid desktop-rates">
                 {GAME_RATE_CARDS.map((c) => (
                   <div key={c.name} className="rate-card">
                     <div className="rate-inf">∞</div>
@@ -592,6 +592,26 @@ export default function HomePage() {
                     <span className="rate-pill">{c.rate}</span>
                   </div>
                 ))}
+              </div>
+              <div className="rates-table-card mobile-rates">
+                <table className="rates-table">
+                  <thead>
+                    <tr>
+                      <th>GAME</th>
+                      <th style={{ textAlign: 'right' }}>RATE</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {GAME_RATE_CARDS.map((c) => (
+                      <tr key={c.name}>
+                        <td><strong>{c.name}</strong></td>
+                        <td style={{ textAlign: 'right' }}>
+                          <span className="rate-pill">{c.rate}</span>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
 
               <div className="timetable-card">
