@@ -4,6 +4,11 @@ import { useEffect, useState, useCallback } from 'react';
 import Link from 'next/link';
 
 export default function AdminPage() {
+  const [adminToken, setAdminToken] = useState('');
+  const [username, setUsername] = useState('admin');
+  const [password, setPassword] = useState('');
+  const [authError, setAuthError] = useState('');
+
   const [overview, setOverview] = useState(null);
   const [riskSlug, setRiskSlug] = useState('kalyan');
   const [riskData, setRiskData] = useState(null);
@@ -19,25 +24,52 @@ export default function AdminPage() {
     setTimeout(() => setToast(null), 3200);
   }, []);
 
-  const apiFetch = useCallback(async (url, options = {}) => {
-    const res = await fetch(url, options);
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
-    return data;
-  }, []);
+  const apiFetch = useCallback(
+    async (url, options = {}, overrideTok) => {
+      const tok = overrideTok !== undefined ? overrideTok : adminToken;
+      const headers = { ...(options.headers || {}) };
+      if (tok) headers['x-admin-token'] = tok;
+      const res = await fetch(url, { ...options, headers });
+      const data = await res.json().catch(() => ({}));
+      if (res.status === 401 && url !== '/api/v1/admin/login') {
+        setAdminToken('');
+        localStorage.removeItem('sara_admin_token');
+      }
+      if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+      return data;
+    },
+    [adminToken]
+  );
 
-  const refreshAdmin = useCallback(async () => {
-    const [ov, rk] = await Promise.all([
-      apiFetch('/api/v1/admin/overview'),
-      apiFetch(`/api/v1/admin/risk/${encodeURIComponent(riskSlug)}`),
-    ]);
-    setOverview(ov);
-    setRiskData(rk);
-  }, [apiFetch, riskSlug]);
+  const refreshAdmin = useCallback(
+    async (overrideTok) => {
+      const tok = overrideTok !== undefined ? overrideTok : adminToken;
+      if (!tok) return;
+      try {
+        const [ov, rk] = await Promise.all([
+          apiFetch('/api/v1/admin/overview', {}, tok),
+          apiFetch(`/api/v1/admin/risk/${encodeURIComponent(riskSlug)}`, {}, tok),
+        ]);
+        setOverview(ov);
+        setRiskData(rk);
+      } catch (err) {
+        notify(err.message, true);
+      }
+    },
+    [adminToken, apiFetch, riskSlug, notify]
+  );
 
   useEffect(() => {
-    refreshAdmin();
-  }, [refreshAdmin]);
+    const saved = localStorage.getItem('sara_admin_token') || '';
+    if (saved) {
+      setAdminToken(saved);
+      refreshAdmin(saved);
+    }
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (adminToken) refreshAdmin();
+  }, [riskSlug]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     document.body.classList.toggle('dark', dark);
@@ -57,6 +89,58 @@ export default function AdminPage() {
       .catch((err) => setPannaPreview(err.message));
   }, [pannaInput, apiFetch]);
 
+  const handleAdminLogin = async (e) => {
+    e.preventDefault();
+    setAuthError('');
+    try {
+      const res = await apiFetch(
+        '/api/v1/admin/login',
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password }),
+        },
+        ''
+      );
+      setAdminToken(res.token);
+      localStorage.setItem('sara_admin_token', res.token);
+      setPassword('');
+      await refreshAdmin(res.token);
+      notify('Admin login successful');
+    } catch (err) {
+      setAuthError(err.message);
+    }
+  };
+
+  if (!adminToken) {
+    return (
+      <div className="container" style={{ maxWidth: 420, paddingTop: 72 }}>
+        <div className="card">
+          <div style={{ textAlign: 'center', marginBottom: 16 }}>
+            <div className="brand-badge" style={{ margin: '0 auto 10px', width: 46, height: 46 }}>S</div>
+            <h2 style={{ margin: 0 }}>SARA777 Admin Panel</h2>
+            <p className="muted">Sign in to manage markets, bids, wallets &amp; results</p>
+          </div>
+          <form className="stack-form" onSubmit={handleAdminLogin}>
+            <label>
+              Admin Username
+              <input value={username} onChange={(e) => setUsername(e.target.value)} required />
+            </label>
+            <label>
+              Admin Password
+              <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Enter password" required />
+            </label>
+            {authError && <div style={{ color: '#dc2626', fontSize: 12, fontWeight: 700 }}>{authError}</div>}
+            <button className="btn-amber-pill full-width" type="submit">Login to /admin</button>
+            <Link href="/" className="btn-soft-pill full-width" style={{ textAlign: 'center', textDecoration: 'none' }}>
+              &larr; Back to Website
+            </Link>
+          </form>
+        </div>
+      </div>
+    );
+  }
+
   const s = overview?.summary;
 
   return (
@@ -75,7 +159,22 @@ export default function AdminPage() {
             </Link>
           </nav>
           <div className="topbar-actions">
-            <button className="btn-amber-pill" onClick={refreshAdmin} type="button">↻ Refresh All</button>
+            <span className={`badge ${s?.supabaseConnected ? 'badge-WON' : 'badge-PENDING'}`}>
+              {s?.supabaseConnected ? 'Supabase Connected' : 'In-Memory Mode'}
+            </span>
+            <button className="btn-amber-pill" onClick={() => refreshAdmin()} type="button">↻ Refresh</button>
+            <button
+              className="btn-danger"
+              onClick={async () => {
+                await apiFetch('/api/v1/admin/logout', { method: 'POST' }).catch(() => {});
+                setAdminToken('');
+                localStorage.removeItem('sara_admin_token');
+                setOverview(null);
+              }}
+              type="button"
+            >
+              Logout
+            </button>
             <button className="icon-circle" onClick={() => setDark((d) => !d)} type="button" title="Toggle theme">
               {dark ? '☀️' : '🌙'}
             </button>
@@ -256,13 +355,13 @@ export default function AdminPage() {
                   <div className="form-row">
                     {it.status === 'PENDING' && it.kind === 'DEP' ? (
                       <>
-                        <button className="btn-amber-pill" onClick={() => apiFetch(`/api/v1/admin/deposits/${it.id}/approve`, { method: 'POST' }).then(refreshAdmin)} type="button">Approve</button>
-                        <button className="btn-danger" onClick={() => apiFetch(`/api/v1/admin/deposits/${it.id}/reject`, { method: 'POST' }).then(refreshAdmin)} type="button">Reject</button>
+                        <button className="btn-amber-pill" onClick={() => apiFetch(`/api/v1/admin/deposits/${it.id}/approve`, { method: 'POST' }).then(() => refreshAdmin())} type="button">Approve</button>
+                        <button className="btn-danger" onClick={() => apiFetch(`/api/v1/admin/deposits/${it.id}/reject`, { method: 'POST' }).then(() => refreshAdmin())} type="button">Reject</button>
                       </>
                     ) : it.status === 'PENDING' && it.kind === 'WDR' ? (
                       <>
-                        <button className="btn-amber-pill" onClick={() => apiFetch(`/api/v1/admin/withdrawals/${it.id}/pay`, { method: 'POST' }).then(refreshAdmin)} type="button">Mark Paid</button>
-                        <button className="btn-danger" onClick={() => apiFetch(`/api/v1/admin/withdrawals/${it.id}/reject`, { method: 'POST' }).then(refreshAdmin)} type="button">Reject</button>
+                        <button className="btn-amber-pill" onClick={() => apiFetch(`/api/v1/admin/withdrawals/${it.id}/pay`, { method: 'POST' }).then(() => refreshAdmin())} type="button">Mark Paid</button>
+                        <button className="btn-danger" onClick={() => apiFetch(`/api/v1/admin/withdrawals/${it.id}/reject`, { method: 'POST' }).then(() => refreshAdmin())} type="button">Reject</button>
                       </>
                     ) : (
                       <span className={`badge badge-${it.status}`}>{it.status}</span>

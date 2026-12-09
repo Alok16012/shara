@@ -12,6 +12,7 @@ import {
   getPannaInfo,
   computeWinAmount,
 } from './matka';
+import { getSupabaseAdmin, isSupabaseConfigured } from './supabase';
 
 function uid(prefix) {
   return `${prefix}-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
@@ -22,6 +23,7 @@ class PlatformStore {
     this.users = new Map();
     this.mobileToUserId = new Map();
     this.sessions = new Map(); // token -> userId
+    this.adminSessions = new Set(); // admin tokens
     this.wallets = new Map(); // userId -> { mainBalance, depositBalance, version }
     this.ledger = [];
     this.deposits = [];
@@ -192,7 +194,23 @@ class PlatformStore {
     });
     const token = uid('TOK');
     this.sessions.set(token, user.id);
-    return { token, user: this.sanitizeUser(user), wallet: this.getWalletSnapshot(user.id) };
+    this.syncSupabase('players', {
+      id: user.id,
+      mobile: user.mobile,
+      username: user.username,
+      mpin: user.mpin,
+      status: user.status,
+      lang: user.lang,
+      bank: user.bank,
+    });
+    const w = this.getWalletSnapshot(user.id);
+    this.syncSupabase('wallets', {
+      user_id: user.id,
+      main_balance: w.mainBalance,
+      deposit_balance: w.depositBalance,
+      version: w.version,
+    });
+    return { token, user: this.sanitizeUser(user), wallet: w };
   }
 
   loginPlayer({ mobile, mpin }) {
@@ -204,7 +222,47 @@ class PlatformStore {
     if (user.mpin !== String(mpin || '')) throw new Error('Incorrect 4-digit MPIN.');
     const token = uid('TOK');
     this.sessions.set(token, user.id);
-    return { token, user: this.sanitizeUser(user), wallet: this.getWalletSnapshot(user.id) };
+    this.syncSupabase('players', {
+      id: user.id,
+      mobile: user.mobile,
+      username: user.username,
+      mpin: user.mpin,
+      status: user.status,
+      lang: user.lang,
+      bank: user.bank,
+    });
+    const w = this.getWalletSnapshot(user.id);
+    this.syncSupabase('wallets', {
+      user_id: user.id,
+      main_balance: w.mainBalance,
+      deposit_balance: w.depositBalance,
+      version: w.version,
+    });
+    return { token, user: this.sanitizeUser(user), wallet: w };
+  }
+
+  loginAdmin({ username, password }) {
+    const expectedUser = process.env.ADMIN_USERNAME || 'admin';
+    const expectedPass = process.env.ADMIN_PASSWORD || 'admin@123';
+    if (String(username || '').trim() !== expectedUser || String(password || '') !== expectedPass) {
+      throw new Error('Invalid Admin username or password');
+    }
+    const token = uid('ADM');
+    this.adminSessions.add(token);
+    return { token, admin: { username: expectedUser, role: 'SUPER_ADMIN' } };
+  }
+
+  isValidAdminToken(token) {
+    return Boolean(token && this.adminSessions.has(token));
+  }
+
+  syncSupabase(table, row) {
+    const sb = getSupabaseAdmin();
+    if (!sb) return;
+    sb.from(table)
+      .upsert(row)
+      .then(() => {})
+      .catch(() => {});
   }
 
   getUserFromToken(token) {
@@ -239,6 +297,21 @@ class PlatformStore {
       createdAt: new Date().toISOString(),
     };
     this.ledger.unshift(entry);
+    this.syncSupabase('wallet_ledger', {
+      id: entry.id,
+      user_id: entry.userId,
+      type: entry.type,
+      amount: entry.amount,
+      balance_after: entry.balanceAfter,
+      ref_id: entry.refId,
+      note: entry.note,
+    });
+    this.syncSupabase('wallets', {
+      user_id: userId,
+      main_balance: w.mainBalance,
+      deposit_balance: w.depositBalance,
+      version: w.version,
+    });
     return entry;
   }
 
@@ -346,6 +419,20 @@ class PlatformStore {
         createdAt: new Date().toISOString(),
       };
       this.bets.unshift(bet);
+      this.syncSupabase('bets', {
+        id: bet.id,
+        user_id: bet.userId,
+        username: bet.username,
+        market_slug: bet.marketSlug,
+        market_name: bet.marketName,
+        session: bet.session,
+        bet_type: bet.betType,
+        pick: bet.pick,
+        stake: bet.stake,
+        potential_win: bet.potentialWin,
+        status: bet.status,
+        won_amount: bet.wonAmount,
+      });
       return bet;
     });
 
@@ -735,6 +822,7 @@ class PlatformStore {
       netProfitLoss: totalBidCollection - totalWinningPayout,
       activeUsers: Array.from(this.users.values()).filter((u) => u.status === 'ACTIVE').length,
       totalUsers: this.users.size,
+      supabaseConnected: isSupabaseConfigured(),
     };
   }
 }
