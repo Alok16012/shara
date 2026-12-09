@@ -62,7 +62,13 @@ export default function HomePage() {
 
   // Auth Modal
   const [authModal, setAuthModal] = useState(false);
-  const [authTab, setAuthTab] = useState('login');
+  const [authTab, setAuthTab] = useState('otp');
+  const [otpMobile, setOtpMobile] = useState('');
+  const [otpCode, setOtpCode] = useState('');
+  const [otpSent, setOtpSent] = useState(false);
+  const [otpIsExisting, setOtpIsExisting] = useState(true);
+  const [otpName, setOtpName] = useState('');
+  const [otpLoading, setOtpLoading] = useState(false);
   const [loginMobile, setLoginMobile] = useState('9876543210');
   const [loginMpin, setLoginMpin] = useState('1234');
   const [regName, setRegName] = useState('');
@@ -1074,10 +1080,72 @@ export default function HomePage() {
             </div>
             <div className="modal-body">
               <div className="seg-group" style={{ width: '100%' }}>
-                <button className={`seg-btn ${authTab === 'login' ? 'active' : ''}`} style={{ flex: 1 }} onClick={() => setAuthTab('login')} type="button">Login (MPIN)</button>
-                <button className={`seg-btn ${authTab === 'register' ? 'active' : ''}`} style={{ flex: 1 }} onClick={() => setAuthTab('register')} type="button">Register New Player</button>
+                <button className={`seg-btn ${authTab === 'otp' ? 'active' : ''}`} style={{ flex: 1 }} onClick={() => setAuthTab('otp')} type="button">OTP Login</button>
+                <button className={`seg-btn ${authTab === 'login' ? 'active' : ''}`} style={{ flex: 1 }} onClick={() => setAuthTab('login')} type="button">MPIN Login</button>
               </div>
-              {authTab === 'login' ? (
+              {authTab === 'otp' ? (
+                <form
+                  className="stack-form"
+                  onSubmit={async (e) => {
+                    e.preventDefault();
+                    setOtpLoading(true);
+                    try {
+                      if (!otpSent) {
+                        const res = await apiFetch('/api/v1/auth/otp/send', {
+                          method: 'POST',
+                          headers: { 'Content-Type': 'application/json' },
+                          body: JSON.stringify({ mobile: otpMobile }),
+                        });
+                        setOtpSent(true);
+                        setOtpIsExisting(res.isExisting);
+                        notify(`OTP sent to +91-${res.mobile} via SMS`);
+                      } else {
+                        const res = await apiFetch('/api/v1/auth/otp/verify', {
+                          method: 'POST',
+                          headers: { 'Content-Type': 'application/json' },
+                          body: JSON.stringify({ mobile: otpMobile, otp: otpCode, username: otpName }),
+                        });
+                        setOtpSent(false);
+                        setOtpCode('');
+                        await handleAuthSuccess(
+                          res,
+                          res.isNewUser
+                            ? `Welcome ${res.user.username}! ₹500 Bonus added.`
+                            : `Welcome back, ${res.user.username}!`
+                        );
+                      }
+                    } catch (err) {
+                      notify(err.message, true);
+                    } finally {
+                      setOtpLoading(false);
+                    }
+                  }}
+                >
+                  <label>10-Digit Mobile Number
+                    <input value={otpMobile} onChange={(e) => setOtpMobile(e.target.value)} maxLength={10} placeholder="e.g. 9876543210" disabled={otpSent} required />
+                  </label>
+                  {otpSent && (
+                    <>
+                      <label>Enter 6-Digit SMS OTP
+                        <input value={otpCode} onChange={(e) => setOtpCode(e.target.value)} maxLength={6} placeholder="6-digit OTP" required />
+                      </label>
+                      {!otpIsExisting && (
+                        <label>Your Name (New Player)
+                          <input value={otpName} onChange={(e) => setOtpName(e.target.value)} placeholder="e.g. Rahul Sharma" />
+                        </label>
+                      )}
+                    </>
+                  )}
+                  <button className="btn-amber-pill full-width" disabled={otpLoading} type="submit">
+                    {otpLoading ? 'Please wait...' : otpSent ? 'Verify OTP & Login' : 'Send OTP via SMS'}
+                  </button>
+                  {otpSent && (
+                    <button className="btn-soft-pill full-width" onClick={() => { setOtpSent(false); setOtpCode(''); }} type="button">
+                      Change Mobile Number
+                    </button>
+                  )}
+                </form>
+              ) : (
                 <form
                   className="stack-form"
                   onSubmit={async (e) => {
@@ -1111,28 +1179,6 @@ export default function HomePage() {
                   >
                     1-Click Demo Login (Ashish · 9876543210)
                   </button>
-                </form>
-              ) : (
-                <form
-                  className="stack-form"
-                  onSubmit={async (e) => {
-                    e.preventDefault();
-                    try {
-                      const res = await apiFetch('/api/v1/auth/register', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ username: regName, mobile: regMobile, mpin: regMpin }),
-                      });
-                      await handleAuthSuccess(res, 'Account created! ₹500 Welcome Bonus added.');
-                    } catch (err) {
-                      notify(err.message, true);
-                    }
-                  }}
-                >
-                  <label>Full Name <input value={regName} onChange={(e) => setRegName(e.target.value)} required /></label>
-                  <label>10-Digit Mobile <input value={regMobile} onChange={(e) => setRegMobile(e.target.value)} maxLength={10} required /></label>
-                  <label>Set 4-Digit MPIN <input type="password" value={regMpin} onChange={(e) => setRegMpin(e.target.value)} maxLength={4} required /></label>
-                  <button className="btn-amber-pill full-width" type="submit">Create Account (+₹500 Bonus)</button>
                 </form>
               )}
             </div>

@@ -13,6 +13,7 @@ import {
   computeWinAmount,
 } from './matka';
 import { getSupabaseAdmin, isSupabaseConfigured } from './supabase';
+import { sendAquaSmsOtp } from './aquasms';
 
 function uid(prefix) {
   return `${prefix}-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
@@ -24,6 +25,7 @@ class PlatformStore {
     this.mobileToUserId = new Map();
     this.sessions = new Map(); // token -> userId
     this.adminSessions = new Set(); // admin tokens
+    this.otpStore = new Map(); // mobile -> { otp, expiresAt, lastSentAt, attempts }
     this.wallets = new Map(); // userId -> { mainBalance, depositBalance, version }
     this.ledger = [];
     this.deposits = [];
@@ -211,6 +213,99 @@ class PlatformStore {
       version: w.version,
     });
     return { token, user: this.sanitizeUser(user), wallet: w };
+  }
+
+  async sendLoginOtp({ mobile }) {
+    const cleanMobile = String(mobile || '').replace(/\D/g, '');
+    if (!/^\d{10}$/.test(cleanMobile)) {
+      throw new Error('Enter a valid 10-digit mobile number');
+    }
+    const now = Date.now();
+    const existing = this.otpStore.get(cleanMobile);
+    if (existing && now - existing.lastSentAt < 30_000) {
+      const waitSec = Math.ceil((30_000 - (now - existing.lastSentAt)) / 1000);
+      throw new Error(`Please wait ${waitSec}s before requesting another OTP`);
+    }
+
+    const otp = String(Math.floor(100000 + Math.random() * 900000));
+    await sendAquaSmsOtp(cleanMobile, otp);
+
+    this.otpStore.set(cleanMobile, {
+      otp,
+      expiresAt: now + 5 * 60_000,
+      lastSentAt: now,
+      attempts: 0,
+    });
+
+    const isExisting = this.mobileToUserId.has(cleanMobile);
+    return { ok: true, mobile: cleanMobile, isExisting, expiresInSec: 300 };
+  }
+
+  verifyLoginOtp({ mobile, otp, username, mpin }) {
+    const cleanMobile = String(mobile || '').replace(/\D/g, '');
+    const cleanOtp = String(otp || '').trim();
+    const record = this.otpStore.get(cleanMobile);
+
+    if (!record) throw new Error('No active OTP found. Please request a new OTP.');
+    if (Date.now() > record.expiresAt) {
+      this.otpStore.delete(cleanMobile);
+      throw new Error('OTP expired. Please request a new OTP.');
+    }
+    record.attempts += 1;
+    if (record.attempts > 5) {
+      this.otpStore.delete(cleanMobile);
+      throw new Error('Too many wrong OTP attempts. Please request a new OTP.');
+    }
+    if (record.otp !== cleanOtp) {
+      throw new Error('Invalid OTP. Please check your SMS and try again.');
+    }
+
+    this.otpStore.delete(cleanMobile);
+
+    let userId = this.mobileToUserId.get(cleanMobile);
+    let isNewUser = false;
+    let user;
+
+    if (userId) {
+      user = this.users.get(userId);
+      if (user.status === 'BLOCKED') throw new Error('Account is blocked by Admin.');
+    } else {
+      isNewUser = true;
+      const finalName = String(username || '').trim() || `Player ${cleanMobile.slice(-4)}`;
+      const finalMpin = /^\d{4}$/.test(String(mpin || '')) ? String(mpin) : '1234';
+      user = this.createUserRecord({
+        mobile: cleanMobile,
+        username: finalName,
+        mpin: finalMpin,
+        initialMain: 0,
+        initialDeposit: 500,
+      });
+      this.syncSupabase('players', {
+        id: user.id,
+        mobile: user.mobile,
+        username: user.username,
+        mpin: user.mpin,
+        status: user.status,
+        lang: user.lang,
+        bank: user.bank,
+      });
+      const wNew = this.getWalletSnapshot(user.id);
+      this.syncSupabase('wallets', {
+        user_id: user.id,
+        main_balance: wNew.mainBalance,
+        deposit_balance: wNew.depositBalance,
+        version: wNew.version,
+      });
+    }
+
+    const token = uid('TOK');
+    this.sessions.set(token, user.id);
+    return {
+      token,
+      isNewUser,
+      user: this.sanitizeUser(user),
+      wallet: this.getWalletSnapshot(user.id),
+    };
   }
 
   loginPlayer({ mobile, mpin }) {
