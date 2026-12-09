@@ -1,6 +1,6 @@
 /**
- * AquaSMS Transactional OTP Gateway Integration
- * Template: "Your OTP code for verification is : {#var#} CRTFUL"
+ * AquaSMS Transactional OTP Gateway Integration (DLT v2)
+ * Exact DLT Template: "Your OTP code for verification is : {#var#} for aquasms  CRTFUL"
  */
 
 export async function sendAquaSmsOtp(mobile, otp) {
@@ -15,7 +15,7 @@ export async function sendAquaSmsOtp(mobile, otp) {
     throw new Error('AquaSMS credentials not configured in environment variables');
   }
 
-  const message = `Your OTP code for verification is : ${otp} ${sendername}`;
+  const message = `Your OTP code for verification is : ${otp} for aquasms  ${sendername}`;
   const params = new URLSearchParams({
     username,
     message,
