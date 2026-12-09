@@ -221,46 +221,88 @@ class PlatformStore {
       throw new Error('Enter a valid 10-digit mobile number');
     }
     const now = Date.now();
-    const existing = this.otpStore.get(cleanMobile);
+    let existing = this.otpStore.get(cleanMobile);
+
+    const sb = getSupabaseAdmin();
+    if (!existing && sb) {
+      const { data } = await sb.from('otp_codes').select('*').eq('mobile', cleanMobile).maybeSingle();
+      if (data) {
+        existing = {
+          otp: data.otp,
+          expiresAt: new Date(data.expires_at).getTime(),
+          lastSentAt: new Date(data.last_sent_at).getTime(),
+          attempts: data.attempts || 0,
+        };
+      }
+    }
+
     if (existing && now - existing.lastSentAt < 30_000) {
       const waitSec = Math.ceil((30_000 - (now - existing.lastSentAt)) / 1000);
       throw new Error(`Please wait ${waitSec}s before requesting another OTP`);
     }
 
     const otp = String(Math.floor(100000 + Math.random() * 900000));
-    await sendAquaSmsOtp(cleanMobile, otp);
+    const gateway = await sendAquaSmsOtp(cleanMobile, otp);
 
-    this.otpStore.set(cleanMobile, {
+    const record = {
       otp,
       expiresAt: now + 5 * 60_000,
       lastSentAt: now,
       attempts: 0,
-    });
+    };
+    this.otpStore.set(cleanMobile, record);
+
+    if (sb) {
+      await sb.from('otp_codes').upsert({
+        mobile: cleanMobile,
+        otp,
+        expires_at: new Date(record.expiresAt).toISOString(),
+        last_sent_at: new Date(record.lastSentAt).toISOString(),
+        attempts: 0,
+      });
+    }
 
     const isExisting = this.mobileToUserId.has(cleanMobile);
-    return { ok: true, mobile: cleanMobile, isExisting, expiresInSec: 300 };
+    return { ok: true, mobile: cleanMobile, isExisting, expiresInSec: 300, gateway: gateway.gatewayResponse };
   }
 
-  verifyLoginOtp({ mobile, otp, username, mpin }) {
+  async verifyLoginOtp({ mobile, otp, username, mpin }) {
     const cleanMobile = String(mobile || '').replace(/\D/g, '');
     const cleanOtp = String(otp || '').trim();
-    const record = this.otpStore.get(cleanMobile);
+    let record = this.otpStore.get(cleanMobile);
+
+    const sb = getSupabaseAdmin();
+    if (!record && sb) {
+      const { data } = await sb.from('otp_codes').select('*').eq('mobile', cleanMobile).maybeSingle();
+      if (data) {
+        record = {
+          otp: data.otp,
+          expiresAt: new Date(data.expires_at).getTime(),
+          lastSentAt: new Date(data.last_sent_at).getTime(),
+          attempts: data.attempts || 0,
+        };
+      }
+    }
 
     if (!record) throw new Error('No active OTP found. Please request a new OTP.');
     if (Date.now() > record.expiresAt) {
       this.otpStore.delete(cleanMobile);
+      if (sb) await sb.from('otp_codes').delete().eq('mobile', cleanMobile);
       throw new Error('OTP expired. Please request a new OTP.');
     }
     record.attempts += 1;
     if (record.attempts > 5) {
       this.otpStore.delete(cleanMobile);
+      if (sb) await sb.from('otp_codes').delete().eq('mobile', cleanMobile);
       throw new Error('Too many wrong OTP attempts. Please request a new OTP.');
     }
     if (record.otp !== cleanOtp) {
+      if (sb) await sb.from('otp_codes').update({ attempts: record.attempts }).eq('mobile', cleanMobile);
       throw new Error('Invalid OTP. Please check your SMS and try again.');
     }
 
     this.otpStore.delete(cleanMobile);
+    if (sb) await sb.from('otp_codes').delete().eq('mobile', cleanMobile);
 
     let userId = this.mobileToUserId.get(cleanMobile);
     let isNewUser = false;

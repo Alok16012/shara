@@ -136,6 +136,125 @@ export default function GameHomePage() {
 
   const balanceVal = bootstrap?.wallet?.totalBalance ?? 0;
 
+  if (bootstrap && !bootstrap.user) {
+    return (
+      <div className="game-app-shell" style={{ padding: '40px 16px' }}>
+        {toast && (
+          <div className="toast" style={{ borderColor: toast.isError ? '#dc2626' : '#f59e0b' }}>
+            {toast.msg}
+          </div>
+        )}
+        <div className="card" style={{ maxWidth: 420, margin: '24px auto' }}>
+          <div style={{ textAlign: 'center', marginBottom: 16 }}>
+            <div className="brand-badge" style={{ margin: '0 auto 10px', width: 48, height: 48 }}>S</div>
+            <h2 style={{ margin: 0 }}>SARA777 Player Login</h2>
+            <p className="muted">Sign in with SMS OTP or 4-digit MPIN to play</p>
+          </div>
+          <div className="seg-group" style={{ width: '100%', marginBottom: 14 }}>
+            <button className={`seg-btn ${authTab === 'otp' ? 'active' : ''}`} style={{ flex: 1 }} onClick={() => setAuthTab('otp')} type="button">OTP Login</button>
+            <button className={`seg-btn ${authTab === 'login' ? 'active' : ''}`} style={{ flex: 1 }} onClick={() => setAuthTab('login')} type="button">MPIN Login</button>
+          </div>
+          {authTab === 'otp' ? (
+            <form
+              className="stack-form"
+              onSubmit={async (e) => {
+                e.preventDefault();
+                setOtpLoading(true);
+                try {
+                  if (!otpSent) {
+                    const res = await apiFetch('/api/v1/auth/otp/send', {
+                      method: 'POST',
+                      headers: { 'Content-Type': 'application/json' },
+                      body: JSON.stringify({ mobile: otpMobile }),
+                    });
+                    setOtpSent(true);
+                    setOtpIsExisting(res.isExisting);
+                    notify(`OTP sent to +91-${res.mobile}`);
+                  } else {
+                    const res = await apiFetch('/api/v1/auth/otp/verify', {
+                      method: 'POST',
+                      headers: { 'Content-Type': 'application/json' },
+                      body: JSON.stringify({ mobile: otpMobile, otp: otpCode, username: otpName }),
+                    });
+                    setOtpSent(false);
+                    setOtpCode('');
+                    await handleAuthSuccess(res, res.isNewUser ? `Welcome ${res.user.username}! ₹500 Bonus added.` : `Welcome ${res.user.username}!`);
+                  }
+                } catch (err) {
+                  notify(err.message, true);
+                } finally {
+                  setOtpLoading(false);
+                }
+              }}
+            >
+              <label>10-Digit Mobile Number
+                <input value={otpMobile} onChange={(e) => setOtpMobile(e.target.value)} maxLength={10} placeholder="e.g. 9876543210" disabled={otpSent} required />
+              </label>
+              {otpSent && (
+                <>
+                  <label>Enter 6-Digit SMS OTP
+                    <input value={otpCode} onChange={(e) => setOtpCode(e.target.value)} maxLength={6} placeholder="6-digit OTP" required />
+                  </label>
+                  {!otpIsExisting && (
+                    <label>Your Name (Optional)
+                      <input value={otpName} onChange={(e) => setOtpName(e.target.value)} placeholder="e.g. Rahul Sharma" />
+                    </label>
+                  )}
+                </>
+              )}
+              <button className="btn-amber-pill full-width" disabled={otpLoading} type="submit">
+                {otpLoading ? 'Please wait...' : otpSent ? 'Verify OTP & Login' : 'Send OTP via SMS'}
+              </button>
+              {otpSent && (
+                <button className="btn-soft-pill full-width" onClick={() => { setOtpSent(false); setOtpCode(''); }} type="button">
+                  Change Mobile Number
+                </button>
+              )}
+            </form>
+          ) : (
+            <form
+              className="stack-form"
+              onSubmit={async (e) => {
+                e.preventDefault();
+                try {
+                  const res = await apiFetch('/api/v1/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ mobile: loginMobile, mpin: loginMpin }),
+                  });
+                  await handleAuthSuccess(res, `Welcome ${res.user.username}!`);
+                } catch (err) {
+                  notify(err.message, true);
+                }
+              }}
+            >
+              <label>10-Digit Mobile <input value={loginMobile} onChange={(e) => setLoginMobile(e.target.value)} maxLength={10} required /></label>
+              <label>4-Digit MPIN <input type="password" value={loginMpin} onChange={(e) => setLoginMpin(e.target.value)} maxLength={4} required /></label>
+              <button className="btn-amber-pill full-width" type="submit">Login</button>
+              <button
+                className="btn-soft-pill full-width"
+                onClick={async () => {
+                  const res = await apiFetch('/api/v1/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ mobile: '9876543210', mpin: '1234' }),
+                  });
+                  await handleAuthSuccess(res, `Logged in as ${res.user.username}`);
+                }}
+                type="button"
+              >
+                1-Click Demo Login (Ashish · 9876543210)
+              </button>
+            </form>
+          )}
+          <div style={{ marginTop: 14, textAlign: 'center' }}>
+            <Link href="/" className="text-btn" style={{ textDecoration: 'none' }}>&larr; Back to Website</Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="game-app-shell">
       {/* Top App Bar */}
@@ -172,7 +291,6 @@ export default function GameHomePage() {
       {drawerOpen && (
         <div className="mobile-drawer" style={{ display: 'flex' }}>
           <Link className="drawer-link" href="/">🌐 Main Website (Charts &amp; Info)</Link>
-          <Link className="drawer-link" href="/admin">🛡 Admin Panel (/admin)</Link>
           {bootstrap?.user ? (
             <button
               className="btn-danger"

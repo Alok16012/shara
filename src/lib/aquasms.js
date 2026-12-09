@@ -8,6 +8,8 @@ export async function sendAquaSmsOtp(mobile, otp) {
   const apikey = process.env.AQUASMS_APIKEY;
   const sendername = process.env.AQUASMS_SENDER || 'CRTFUL';
   const smstype = process.env.AQUASMS_SMSTYPE || 'TRANS';
+  const peid = process.env.AQUASMS_PEID;
+  const templateid = process.env.AQUASMS_TEMPLATE_ID;
 
   if (!username || !apikey) {
     throw new Error('AquaSMS credentials not configured in environment variables');
@@ -23,8 +25,14 @@ export async function sendAquaSmsOtp(mobile, otp) {
     apikey,
   });
 
-  const url = `http://login.aquasms.com/sendSMS?${params.toString()}`;
-  const res = await fetch(url, { method: 'GET' });
+  let endpoint = 'http://login.aquasms.com/sendSMS';
+  if (peid && templateid) {
+    endpoint = 'http://login.aquasms.com/v2/sendSMS';
+    params.set('peid', peid);
+    params.set('templateid', templateid);
+  }
+
+  const res = await fetch(`${endpoint}?${params.toString()}`, { method: 'GET' });
   const text = await res.text();
 
   if (!res.ok) {
