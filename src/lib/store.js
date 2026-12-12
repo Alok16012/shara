@@ -14,6 +14,14 @@ import {
 } from './matka';
 import { getSupabaseAdmin, isSupabaseConfigured } from './supabase';
 import { sendAquaSmsOtp } from './aquasms';
+import crypto from 'node:crypto';
+
+// Temporary master OTP for testing while SMS delivery (DLT) is not working.
+// Set MASTER_OTP=1234 in the environment to enable it; remove the variable to disable.
+function masterOtp() {
+  const v = String(process.env.MASTER_OTP || '').trim();
+  return /^\d{4}$/.test(v) ? v : '';
+}
 
 function uid(prefix) {
   return `${prefix}-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
@@ -241,12 +249,16 @@ class PlatformStore {
       throw new Error(`Please wait ${waitSec}s before requesting another OTP`);
     }
 
-    const otp = String(Math.floor(1000 + Math.random() * 9000));
-    let gateway = { gatewayResponse: 'test-fallback' };
+    const otp = String(crypto.randomInt(1000, 10000));
+    let gateway;
     try {
       gateway = await sendAquaSmsOtp(cleanMobile, otp);
-    } catch {
-      // Safe fallback: allow Master Test OTP 1234 if gateway unreachable
+      console.log(`[OTP] AquaSMS accepted SMS to ${cleanMobile.slice(0, 2)}******${cleanMobile.slice(-2)}: ${gateway.gatewayResponse}`);
+    } catch (err) {
+      console.error(`[OTP] AquaSMS failed for ${cleanMobile.slice(0, 2)}******${cleanMobile.slice(-2)}: ${err.message}`);
+      // Temporary: while MASTER_OTP is set, let login continue even if the SMS gateway fails.
+      if (!masterOtp()) throw new Error('Could not send OTP SMS right now. Please try again in a minute.');
+      gateway = { gatewayResponse: 'sms-failed-master-otp-enabled' };
     }
 
     const record = {
@@ -289,7 +301,11 @@ class PlatformStore {
       }
     }
 
-    if (cleanOtp !== '1234') {
+    if (!/^\d{4}$/.test(cleanOtp)) throw new Error('Enter the 4-digit OTP sent to your mobile.');
+    const usedMasterOtp = Boolean(masterOtp()) && cleanOtp === masterOtp();
+    if (usedMasterOtp) {
+      console.warn(`[OTP] MASTER_OTP used for ${cleanMobile.slice(0, 2)}******${cleanMobile.slice(-2)}`);
+    } else {
       if (!record) throw new Error('No active OTP found. Please request a new OTP.');
       if (Date.now() > record.expiresAt) {
         this.otpStore.delete(cleanMobile);
@@ -321,7 +337,7 @@ class PlatformStore {
     } else {
       isNewUser = true;
       const finalName = String(username || '').trim() || `Player ${cleanMobile.slice(-4)}`;
-      const finalMpin = /^\d{4}$/.test(String(mpin || '')) ? String(mpin) : '1234';
+      const finalMpin = /^\d{4}$/.test(String(mpin || '')) ? String(mpin) : String(crypto.randomInt(1000, 10000));
       user = this.createUserRecord({
         mobile: cleanMobile,
         username: finalName,
