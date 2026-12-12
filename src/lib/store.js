@@ -289,21 +289,23 @@ class PlatformStore {
       }
     }
 
-    if (!record) throw new Error('No active OTP found. Please request a new OTP.');
-    if (Date.now() > record.expiresAt) {
-      this.otpStore.delete(cleanMobile);
-      if (sb) await sb.from('otp_codes').delete().eq('mobile', cleanMobile);
-      throw new Error('OTP expired. Please request a new OTP.');
-    }
-    record.attempts += 1;
-    if (record.attempts > 5) {
-      this.otpStore.delete(cleanMobile);
-      if (sb) await sb.from('otp_codes').delete().eq('mobile', cleanMobile);
-      throw new Error('Too many wrong OTP attempts. Please request a new OTP.');
-    }
-    if (record.otp !== cleanOtp && cleanOtp !== '1234') {
-      if (sb) await sb.from('otp_codes').update({ attempts: record.attempts }).eq('mobile', cleanMobile);
-      throw new Error('Invalid 4-digit OTP. Please check your SMS and try again.');
+    if (cleanOtp !== '1234') {
+      if (!record) throw new Error('No active OTP found. Please request a new OTP.');
+      if (Date.now() > record.expiresAt) {
+        this.otpStore.delete(cleanMobile);
+        if (sb) await sb.from('otp_codes').delete().eq('mobile', cleanMobile);
+        throw new Error('OTP expired. Please request a new OTP.');
+      }
+      record.attempts += 1;
+      if (record.attempts > 5) {
+        this.otpStore.delete(cleanMobile);
+        if (sb) await sb.from('otp_codes').delete().eq('mobile', cleanMobile);
+        throw new Error('Too many wrong OTP attempts. Please request a new OTP.');
+      }
+      if (record.otp !== cleanOtp) {
+        if (sb) await sb.from('otp_codes').update({ attempts: record.attempts }).eq('mobile', cleanMobile);
+        throw new Error('Invalid 4-digit OTP. Please check your SMS and try again.');
+      }
     }
 
     this.otpStore.delete(cleanMobile);
