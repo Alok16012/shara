@@ -1,35 +1,31 @@
 /**
- * AquaSMS Transactional OTP Gateway Integration (DLT v2)
- * Exact DLT Template: "Your OTP code for verification is : {#var#} for aquasms  CRTFUL"
+ * AquaSMS Transactional OTP Gateway Integration (Matches worgame/app/lib/otp.ts)
+ * Uses HTTPS v2/sendSMS + 4-digit OTP + exact DLT template.
  */
 
 export async function sendAquaSmsOtp(mobile, otp) {
-  const username = process.env.AQUASMS_USERNAME;
-  const apikey = process.env.AQUASMS_APIKEY;
-  const sendername = process.env.AQUASMS_SENDER || 'CRTFUL';
-  const smstype = process.env.AQUASMS_SMSTYPE || 'TRANS';
-  const peid = process.env.AQUASMS_PEID;
-  const templateid = process.env.AQUASMS_TEMPLATE_ID;
-
-  if (!username || !apikey) {
-    throw new Error('AquaSMS credentials not configured in environment variables');
-  }
+  const username = (process.env.AQUASMS_USERNAME || '8952074176otp').trim();
+  const apikey = (process.env.AQUASMS_APIKEY || '288171aa-5b01-4c7d-9d0a-4ac370a069d5').trim();
+  const sendername = (process.env.AQUASMS_SENDER || 'CRTFUL').trim().toUpperCase();
+  const smstype = (process.env.AQUASMS_SMSTYPE || 'TRANS').trim();
+  const peid = (process.env.AQUASMS_PEID || '1201159222339095819').trim();
+  const templateid = (process.env.AQUASMS_TEMPLATE_ID || '1207168862846693121').trim();
 
   const message = `Your OTP code for verification is : ${otp} for aquasms  ${sendername}`;
   const params = new URLSearchParams({
     username,
     message,
-    sendername,
     smstype,
     numbers: String(mobile),
     apikey,
   });
+  if (sendername) params.append('sendername', sendername);
 
-  let endpoint = 'http://login.aquasms.com/sendSMS';
+  let endpoint = 'https://login.aquasms.com/sendSMS';
   if (peid && templateid) {
-    endpoint = 'http://login.aquasms.com/v2/sendSMS';
-    params.set('peid', peid);
-    params.set('templateid', templateid);
+    endpoint = 'https://login.aquasms.com/v2/sendSMS';
+    params.append('peid', peid);
+    params.append('templateid', templateid);
   }
 
   const res = await fetch(`${endpoint}?${params.toString()}`, { method: 'GET' });

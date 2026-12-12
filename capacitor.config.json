@@ -1,0 +1,13 @@
+{
+  "appId": "com.sara777.app",
+  "appName": "SARA777",
+  "webDir": "public",
+  "server": {
+    "url": "https://sharaaa.netlify.app/play",
+    "androidScheme": "https",
+    "cleartext": true
+  },
+  "android": {
+    "allowMixedContent": true
+  }
+}

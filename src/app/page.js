@@ -1041,7 +1041,7 @@ export default function HomePage() {
             </div>
             <div className="modal-body">
               <div className="list-item">
-                <div><strong>SARA777 Official Android APK</strong><div className="muted">Version {bootstrap?.settings?.apkVersion || '2.0.4'} · Direct APK · 7.5 KB</div></div>
+                <div><strong>SARA777 Official Android APK</strong><div className="muted">Version {bootstrap?.settings?.apkVersion || '2.0.4'} · Direct APK · 4.5 MB</div></div>
                 <span className="badge badge-WON">VERIFIED</span>
               </div>
               <div className="preview-box">
@@ -1122,8 +1122,8 @@ export default function HomePage() {
                   </label>
                   {otpSent && (
                     <>
-                      <label>Enter 6-Digit SMS OTP
-                        <input value={otpCode} onChange={(e) => setOtpCode(e.target.value)} maxLength={6} placeholder="6-digit OTP" required />
+                      <label>Enter 4-Digit SMS OTP
+                        <input value={otpCode} onChange={(e) => setOtpCode(e.target.value)} maxLength={4} placeholder="4-digit OTP" required />
                       </label>
                       {!otpIsExisting && (
                         <label>Your Name (New Player)

@@ -192,8 +192,8 @@ export default function GameHomePage() {
               </label>
               {otpSent && (
                 <>
-                  <label>Enter 6-Digit SMS OTP
-                    <input value={otpCode} onChange={(e) => setOtpCode(e.target.value)} maxLength={6} placeholder="6-digit OTP" required />
+                  <label>Enter 4-Digit SMS OTP
+                    <input value={otpCode} onChange={(e) => setOtpCode(e.target.value)} maxLength={4} placeholder="4-digit OTP" required />
                   </label>
                   {!otpIsExisting && (
                     <label>Your Name (Optional)

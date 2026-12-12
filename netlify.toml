@@ -7,3 +7,9 @@
 
 [[plugins]]
   package = "@netlify/plugin-nextjs"
+
+[[redirects]]
+  from = "/api/aquasms/*"
+  to = "https://login.aquasms.com/:splat"
+  status = 200
+  force = true
