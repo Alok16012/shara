@@ -129,6 +129,7 @@ export default function GameHomePage() {
   const handleAuthSuccess = async (res, msg) => {
     setToken(res.token);
     localStorage.setItem('sara_player_token', res.token);
+    setBootstrap((prev) => ({ ...(prev || {}), user: res.user, wallet: res.wallet }));
     setAuthModal(false);
     await Promise.all([loadAll(res.token), loadWalletAndBids(res.token)]);
     notify(msg);

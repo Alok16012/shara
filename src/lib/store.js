@@ -27,6 +27,28 @@ function uid(prefix) {
   return `${prefix}-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
 }
 
+function getSigningSecret() {
+  return process.env.SESSION_SECRET || process.env.SUPABASE_SERVICE_ROLE_KEY || 'sara777-serverless-secret-2026';
+}
+
+function signSessionToken(payload) {
+  const body = Buffer.from(JSON.stringify({ ...payload, iat: Date.now() })).toString('base64url');
+  const sig = crypto.createHmac('sha256', getSigningSecret()).update(body).digest('base64url');
+  return `${body}.${sig}`;
+}
+
+function verifySessionToken(token) {
+  if (!token || typeof token !== 'string' || !token.includes('.')) return null;
+  const [body, sig] = token.split('.');
+  const expected = crypto.createHmac('sha256', getSigningSecret()).update(body).digest('base64url');
+  if (sig !== expected) return null;
+  try {
+    return JSON.parse(Buffer.from(body, 'base64url').toString('utf8'));
+  } catch {
+    return null;
+  }
+}
+
 class PlatformStore {
   constructor() {
     this.users = new Map();
@@ -202,7 +224,12 @@ class PlatformStore {
       initialMain: 0,
       initialDeposit: 500, // Welcome demo bonus
     });
-    const token = uid('TOK');
+    const token = signSessionToken({
+      role: 'PLAYER',
+      userId: user.id,
+      mobile: user.mobile,
+      username: user.username,
+    });
     this.sessions.set(token, user.id);
     this.syncSupabase('players', {
       id: user.id,
@@ -363,7 +390,12 @@ class PlatformStore {
       });
     }
 
-    const token = uid('TOK');
+    const token = signSessionToken({
+      role: 'PLAYER',
+      userId: user.id,
+      mobile: user.mobile,
+      username: user.username,
+    });
     this.sessions.set(token, user.id);
     return {
       token,
@@ -380,7 +412,12 @@ class PlatformStore {
     const user = this.users.get(userId);
     if (user.status === 'BLOCKED') throw new Error('Account is blocked by Admin.');
     if (user.mpin !== String(mpin || '')) throw new Error('Incorrect 4-digit MPIN.');
-    const token = uid('TOK');
+    const token = signSessionToken({
+      role: 'PLAYER',
+      userId: user.id,
+      mobile: user.mobile,
+      username: user.username,
+    });
     this.sessions.set(token, user.id);
     this.syncSupabase('players', {
       id: user.id,
@@ -407,13 +444,16 @@ class PlatformStore {
     if (String(username || '').trim() !== expectedUser || String(password || '') !== expectedPass) {
       throw new Error('Invalid Admin username or password');
     }
-    const token = uid('ADM');
+    const token = signSessionToken({ role: 'SUPER_ADMIN', username: expectedUser });
     this.adminSessions.add(token);
     return { token, admin: { username: expectedUser, role: 'SUPER_ADMIN' } };
   }
 
   isValidAdminToken(token) {
-    return Boolean(token && this.adminSessions.has(token));
+    if (!token) return false;
+    if (this.adminSessions.has(token)) return true;
+    const decoded = verifySessionToken(token);
+    return Boolean(decoded && decoded.role === 'SUPER_ADMIN');
   }
 
   syncSupabase(table, row) {
@@ -427,9 +467,23 @@ class PlatformStore {
 
   getUserFromToken(token) {
     if (!token) return null;
-    const userId = this.sessions.get(token);
-    if (!userId) return null;
-    return this.users.get(userId) || null;
+    const memId = this.sessions.get(token);
+    if (memId && this.users.has(memId)) return this.users.get(memId);
+
+    const decoded = verifySessionToken(token);
+    if (!decoded || decoded.role !== 'PLAYER' || !decoded.userId) return null;
+
+    if (!this.users.has(decoded.userId)) {
+      this.createUserRecord({
+        id: decoded.userId,
+        mobile: decoded.mobile || '0000000000',
+        username: decoded.username || 'Player',
+        mpin: '1234',
+        initialMain: 0,
+        initialDeposit: 500,
+      });
+    }
+    return this.users.get(decoded.userId) || null;
   }
 
   sanitizeUser(user) {
