@@ -747,11 +747,14 @@ export default function GameHomePage() {
                   <option value="CLOSE">CLOSE</option>
                 </select>
                 <select value={playBetType} onChange={(e) => setPlayBetType(e.target.value)}>
-                  <option value="SINGLE_DIGIT">Single Digit</option>
-                  <option value="JODI">Jodi</option>
-                  <option value="SP">Single Panna</option>
-                  <option value="DP">Double Panna</option>
-                  <option value="TP">Triple Panna</option>
+                  <option value="SINGLE_DIGIT">Single Digit (9.5x)</option>
+                  <option value="JODI">Jodi Digit (95x)</option>
+                  <option value="RED_BRACKET">Red Bracket (95x)</option>
+                  <option value="SP">Single Panna (140x)</option>
+                  <option value="DP">Double Panna (280x)</option>
+                  <option value="TP">Triple Panna (700x)</option>
+                  <option value="HALF_SANGAM">Half Sangam (1000x)</option>
+                  <option value="FULL_SANGAM">Full Sangam (10000x)</option>
                 </select>
               </div>
               <input value={playPick} onChange={(e) => setPlayPick(e.target.value)} placeholder="Enter number / panna" />
@@ -766,6 +769,19 @@ export default function GameHomePage() {
                 {[10, 50, 100, 500, 1000].map((s) => (
                   <button key={s} className={`chip-btn ${Number(playStake) === s ? 'active' : ''}`} onClick={() => setPlayStake(s)} type="button">₹{s}</button>
                 ))}
+              </div>
+              <input type="number" min={10} max={10000} value={playStake} onChange={(e) => setPlayStake(e.target.value)} placeholder="Custom stake (₹)" />
+              <div className="bet-summary">
+                <div><span>Stake</span><strong>₹{Number(playStake) || 0}</strong></div>
+                <div>
+                  <span>Potential Win</span>
+                  <strong>
+                    ₹{Math.round(
+                      ((Number(playStake) || 0) * (bootstrap?.gameRates?.[playBetType]?.winUnit || 95)) /
+                        (bootstrap?.gameRates?.[playBetType]?.stakeUnit || 10)
+                    ).toLocaleString('en-IN')}
+                  </strong>
+                </div>
               </div>
               <button
                 className="btn-amber-pill full-width"
