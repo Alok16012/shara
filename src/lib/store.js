@@ -952,6 +952,60 @@ class PlatformStore {
     return this.sanitizeUser(user);
   }
 
+  adminUpdateMarket({ slug, openTime, closeTime, windowState }, adminActor = 'SUPER_ADMIN') {
+    const m = this.markets.find((x) => x.slug === slug);
+    if (!m) throw new Error('Market not found');
+    if (openTime) m.openTime = openTime;
+    if (closeTime) m.closeTime = closeTime;
+    if (windowState) {
+      m.windowState = windowState;
+      m.status = windowState === 'MARKET_CLOSED' ? 'CLOSED' : 'LIVE';
+    }
+    this.auditLog.unshift({
+      id: uid('AUD'),
+      actor: adminActor,
+      action: 'UPDATE_MARKET',
+      target: m.name,
+      details: `${m.openTime} - ${m.closeTime} (${m.windowState})`,
+      createdAt: new Date().toISOString(),
+    });
+    return m;
+  }
+
+  adminUpdateSettings(payload, adminActor = 'SUPER_ADMIN') {
+    const allowed = [
+      'minDeposit',
+      'minWithdrawal',
+      'minBid',
+      'maxBid',
+      'activeUpiId',
+      'whatsappSupport',
+      'noticeText',
+      'apkVersion',
+    ];
+    allowed.forEach((k) => {
+      if (payload[k] !== undefined) {
+        this.settings[k] = typeof this.settings[k] === 'number' ? Number(payload[k]) : String(payload[k]);
+      }
+    });
+    if (payload.gameRates && typeof payload.gameRates === 'object') {
+      Object.entries(payload.gameRates).forEach(([k, val]) => {
+        if (this.gameRates[k] && val?.winUnit) {
+          this.gameRates[k].winUnit = Number(val.winUnit);
+        }
+      });
+    }
+    this.auditLog.unshift({
+      id: uid('AUD'),
+      actor: adminActor,
+      action: 'UPDATE_SETTINGS',
+      target: 'APP_SETTINGS',
+      details: 'Updated app settings / game rates',
+      createdAt: new Date().toISOString(),
+    });
+    return { settings: this.settings, gameRates: this.gameRates };
+  }
+
   getExecutiveSummary() {
     const totalDeposits = this.deposits.filter((d) => d.status === 'APPROVED').reduce((a, b) => a + b.amount, 0);
     const totalWithdrawals = this.withdrawals.filter((w) => w.status === 'PAID').reduce((a, b) => a + b.amount, 0);

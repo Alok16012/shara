@@ -19,5 +19,7 @@ export async function GET(request) {
     withdrawals: store.withdrawals,
     auditLog: store.auditLog,
     markets: store.markets,
+    settings: store.settings,
+    gameRates: store.gameRates,
   });
 }

@@ -3,11 +3,22 @@
 import { useEffect, useState, useCallback } from 'react';
 import Link from 'next/link';
 
+const TABS = [
+  { id: 'DASHBOARD', label: '📊 Dashboard' },
+  { id: 'RESULTS', label: '🎯 Declare Result' },
+  { id: 'GAMES', label: '🎲 Games & Rates' },
+  { id: 'PLAYERS', label: '👥 Players & Bids' },
+  { id: 'FINANCE', label: '💳 Finance' },
+  { id: 'SETTINGS', label: '⚙️ App Settings' },
+  { id: 'AUDIT', label: '📜 Audit Log' },
+];
+
 export default function AdminPage() {
   const [adminToken, setAdminToken] = useState('');
   const [username, setUsername] = useState('admin');
   const [password, setPassword] = useState('');
   const [authError, setAuthError] = useState('');
+  const [activeTab, setActiveTab] = useState('DASHBOARD');
 
   const [overview, setOverview] = useState(null);
   const [riskSlug, setRiskSlug] = useState('kalyan');
@@ -16,6 +27,8 @@ export default function AdminPage() {
   const [declSession, setDeclSession] = useState('OPEN');
   const [pannaInput, setPannaInput] = useState('');
   const [pannaPreview, setPannaPreview] = useState('Enter a 3-digit panna to preview Ank');
+  const [settingsForm, setSettingsForm] = useState(null);
+  const [ratesForm, setRatesForm] = useState(null);
   const [dark, setDark] = useState(false);
   const [toast, setToast] = useState(null);
 
@@ -52,6 +65,8 @@ export default function AdminPage() {
         ]);
         setOverview(ov);
         setRiskData(rk);
+        setSettingsForm((prev) => prev || ov.settings);
+        setRatesForm((prev) => prev || ov.gameRates);
       } catch (err) {
         notify(err.message, true);
       }
@@ -118,8 +133,8 @@ export default function AdminPage() {
         <div className="card">
           <div style={{ textAlign: 'center', marginBottom: 16 }}>
             <div className="brand-badge" style={{ margin: '0 auto 10px', width: 46, height: 46 }}>S</div>
-            <h2 style={{ margin: 0 }}>SARA777 Admin Panel</h2>
-            <p className="muted">Sign in to manage markets, bids, wallets &amp; results</p>
+            <h2 style={{ margin: 0 }}>SARA777 Game Admin</h2>
+            <p className="muted">Sign in to manage app games, bids, wallets &amp; results</p>
           </div>
           <form className="stack-form" onSubmit={handleAdminLogin}>
             <label>
@@ -132,9 +147,6 @@ export default function AdminPage() {
             </label>
             {authError && <div style={{ color: '#dc2626', fontSize: 12, fontWeight: 700 }}>{authError}</div>}
             <button className="btn-amber-pill full-width" type="submit">Login to /admin</button>
-            <Link href="/" className="btn-soft-pill full-width" style={{ textAlign: 'center', textDecoration: 'none' }}>
-              &larr; Back to Website
-            </Link>
           </form>
         </div>
       </div>
@@ -147,17 +159,12 @@ export default function AdminPage() {
     <>
       <header className="topbar">
         <div className="container topbar-inner">
-          <Link href="/" className="brand">
+          <div className="brand">
             <span className="brand-badge">S</span>
             <span className="brand-text">
-              SARA777 <small style={{ fontSize: 12, color: 'var(--amber-dark)' }}>ADMIN (/admin)</small>
+              SARA777 <small style={{ fontSize: 12, color: 'var(--amber-dark)' }}>GAME ADMIN</small>
             </span>
-          </Link>
-          <nav className="main-nav">
-            <Link className="nav-item" href="/" style={{ textDecoration: 'none' }}>
-              &larr; Back to Website
-            </Link>
-          </nav>
+          </div>
           <div className="topbar-actions">
             <span className={`badge ${s?.supabaseConnected ? 'badge-WON' : 'badge-PENDING'}`}>
               {s?.supabaseConnected ? 'Supabase Connected' : 'In-Memory Mode'}
@@ -189,18 +196,68 @@ export default function AdminPage() {
       )}
 
       <main className="container section-stack">
-        <div className="kpi-row">
-          <div className="kpi-card"><span>Total Deposits</span><strong>₹{(s?.totalDeposits || 0).toLocaleString('en-IN')}</strong></div>
-          <div className="kpi-card"><span>Total Withdrawals</span><strong>₹{(s?.totalWithdrawals || 0).toLocaleString('en-IN')}</strong></div>
-          <div className="kpi-card"><span>Total Bid Collection</span><strong>₹{(s?.totalBidCollection || 0).toLocaleString('en-IN')}</strong></div>
-          <div className="kpi-card gold"><span>Net Profit / Loss</span><strong>₹{(s?.netProfitLoss || 0).toLocaleString('en-IN')}</strong></div>
-          <div className="kpi-card"><span>Player Accounts</span><strong>{s ? `${s.activeUsers}/${s.totalUsers}` : '0'}</strong></div>
+        {/* Admin Navigation Tabs */}
+        <div style={{ display: 'flex', gap: 8, overflowX: 'auto', paddingBottom: 4 }}>
+          {TABS.map((t) => (
+            <button
+              key={t.id}
+              className={`game-pill-tab ${activeTab === t.id ? 'active' : ''}`}
+              style={{ whiteSpace: 'nowrap', padding: '9px 16px' }}
+              onClick={() => setActiveTab(t.id)}
+              type="button"
+            >
+              {t.label}
+            </button>
+          ))}
         </div>
 
-        <div className="two-col">
-          <div className="card">
+        {/* KPI Row (always visible on Dashboard) */}
+        {activeTab === 'DASHBOARD' && (
+          <>
+            <div className="kpi-row">
+              <div className="kpi-card"><span>Total Deposits</span><strong>₹{(s?.totalDeposits || 0).toLocaleString('en-IN')}</strong></div>
+              <div className="kpi-card"><span>Total Withdrawals</span><strong>₹{(s?.totalWithdrawals || 0).toLocaleString('en-IN')}</strong></div>
+              <div className="kpi-card"><span>Total Bid Collection</span><strong>₹{(s?.totalBidCollection || 0).toLocaleString('en-IN')}</strong></div>
+              <div className="kpi-card gold"><span>Net Profit / Loss</span><strong>₹{(s?.netProfitLoss || 0).toLocaleString('en-IN')}</strong></div>
+              <div className="kpi-card"><span>Player Accounts</span><strong>{s ? `${s.activeUsers}/${s.totalUsers}` : '0'}</strong></div>
+            </div>
+
+            <div className="card">
+              <div className="section-head compact">
+                <div><h3>Live Bid Load (Risk Exposure)</h3><p className="muted">Digit-wise (0–9) &amp; Panna-wise pending liability before result</p></div>
+                <select value={riskSlug} onChange={(e) => setRiskSlug(e.target.value)} style={{ width: 'auto' }}>
+                  {(overview?.markets || []).map((m) => <option key={m.slug} value={m.slug}>{m.name}</option>)}
+                </select>
+              </div>
+              <div className="risk-bars">
+                {(riskData?.digitExposure || []).map((d) => (
+                  <div key={d.digit} className="risk-bar-card">
+                    <span>Ank {d.digit}</span><strong>₹{d.totalStake}</strong><div className="muted">Liab ₹{d.potentialLiability}</div>
+                  </div>
+                ))}
+              </div>
+              <h4 className="subhead">Top Panna Exposure</h4>
+              <div className="list-stack compact">
+                {riskData?.topPannas?.length ? (
+                  riskData.topPannas.slice(0, 8).map((p) => (
+                    <div key={p.panna} className="list-item">
+                      <strong>Panna {p.panna} ({p.type} · Ank {p.ank})</strong>
+                      <span>Stake ₹{p.totalStake} · Liability <strong style={{ color: '#dc2626' }}>₹{p.potentialLiability}</strong></span>
+                    </div>
+                  ))
+                ) : (
+                  <p className="muted">No pending panna exposure.</p>
+                )}
+              </div>
+            </div>
+          </>
+        )}
+
+        {/* Declare Result */}
+        {activeTab === 'RESULTS' && (
+          <div className="card" style={{ maxWidth: 620 }}>
             <h3>Result Declaration &amp; Revert Control</h3>
-            <p className="muted">Validates against 220-panna master with live Ank preview &amp; atomic settlement</p>
+            <p className="muted">Validates against 220-panna master with live Ank preview &amp; atomic two-phase settlement</p>
             <form
               className="stack-form"
               onSubmit={async (e) => {
@@ -258,94 +315,144 @@ export default function AdminPage() {
               </div>
             </form>
           </div>
+        )}
 
-          <div className="card">
-            <div className="section-head compact">
-              <div><h3>Live Bid Load (Risk Exposure)</h3><p className="muted">Digit-wise (0–9) &amp; Panna-wise liability</p></div>
-              <select value={riskSlug} onChange={(e) => setRiskSlug(e.target.value)} style={{ width: 'auto' }}>
-                {(overview?.markets || []).map((m) => <option key={m.slug} value={m.slug}>{m.name}</option>)}
-              </select>
-            </div>
-            <div className="risk-bars">
-              {(riskData?.digitExposure || []).map((d) => (
-                <div key={d.digit} className="risk-bar-card">
-                  <span>Ank {d.digit}</span><strong>₹{d.totalStake}</strong><div className="muted">Liab ₹{d.potentialLiability}</div>
-                </div>
-              ))}
-            </div>
-            <h4 className="subhead">Top Panna Exposure</h4>
-            <div className="list-stack compact">
-              {riskData?.topPannas?.length ? (
-                riskData.topPannas.slice(0, 8).map((p) => (
-                  <div key={p.panna} className="list-item">
-                    <strong>Panna {p.panna} ({p.type} · Ank {p.ank})</strong>
-                    <span>Stake ₹{p.totalStake} · Liability <strong style={{ color: '#dc2626' }}>₹{p.potentialLiability}</strong></span>
+        {/* Games & Rates */}
+        {activeTab === 'GAMES' && (
+          <div className="two-col">
+            <div className="card">
+              <h3>Manage App Markets &amp; Timings</h3>
+              <p className="muted">Switch market state (Running / Close Only / Closed) live</p>
+              <div className="list-stack" style={{ marginTop: 10 }}>
+                {(overview?.markets || []).map((m) => (
+                  <div key={m.slug} className="list-item">
+                    <div>
+                      <strong>{m.name}</strong>
+                      <div className="muted">{m.openTime} – {m.closeTime} · {m.openPanna}-{m.jodi}-{m.closePanna}</div>
+                    </div>
+                    <select
+                      value={m.windowState}
+                      style={{ width: 'auto' }}
+                      onChange={async (e) => {
+                        await apiFetch('/api/v1/admin/markets', {
+                          method: 'POST',
+                          headers: { 'Content-Type': 'application/json' },
+                          body: JSON.stringify({ slug: m.slug, windowState: e.target.value }),
+                        });
+                        notify(`Updated ${m.name} status`);
+                        await refreshAdmin();
+                      }}
+                    >
+                      <option value="OPEN_RUNNING">Running (Open)</option>
+                      <option value="OPEN_CLOSED">Close Only</option>
+                      <option value="MARKET_CLOSED">Closed</option>
+                    </select>
                   </div>
-                ))
-              ) : (
-                <p className="muted">No pending panna exposure.</p>
+                ))}
+              </div>
+            </div>
+
+            <div className="card">
+              <h3>Game Payout Rates (₹10 Stake)</h3>
+              <p className="muted">Configure payout win units per bet type</p>
+              {ratesForm && (
+                <form
+                  className="stack-form"
+                  onSubmit={async (e) => {
+                    e.preventDefault();
+                    await apiFetch('/api/v1/admin/settings', {
+                      method: 'POST',
+                      headers: { 'Content-Type': 'application/json' },
+                      body: JSON.stringify({ gameRates: ratesForm }),
+                    });
+                    notify('Game payout rates saved');
+                    await refreshAdmin();
+                  }}
+                >
+                  {Object.entries(ratesForm).map(([key, r]) => (
+                    <div key={key} className="list-item">
+                      <strong>{r.label}</strong>
+                      <input
+                        type="number"
+                        value={r.winUnit}
+                        style={{ width: 110 }}
+                        onChange={(e) =>
+                          setRatesForm((prev) => ({
+                            ...prev,
+                            [key]: { ...prev[key], winUnit: Number(e.target.value) },
+                          }))
+                        }
+                      />
+                    </div>
+                  ))}
+                  <button className="btn-amber-pill" type="submit">Save Game Rates</button>
+                </form>
               )}
             </div>
           </div>
-        </div>
+        )}
 
-        <div className="two-col">
-          <div className="card">
-            <h3>Player Accounts &amp; Wallets</h3>
-            <div className="list-stack" style={{ marginTop: 10 }}>
-              {(overview?.users || []).map((u) => (
-                <div key={u.id} className="list-item">
-                  <div>
-                    <strong>{u.username} ({u.mobile})</strong>
-                    <div className="muted">{u.id} · Main ₹{u.wallet.mainBalance} · Dep ₹{u.wallet.depositBalance} · Bids: {u.bidCount}</div>
+        {/* Players & Bids */}
+        {activeTab === 'PLAYERS' && (
+          <div className="two-col">
+            <div className="card">
+              <h3>Player Accounts &amp; Wallets</h3>
+              <div className="list-stack" style={{ marginTop: 10 }}>
+                {(overview?.users || []).map((u) => (
+                  <div key={u.id} className="list-item">
+                    <div>
+                      <strong>{u.username} ({u.mobile})</strong>
+                      <div className="muted">{u.id} · Main ₹{u.wallet.mainBalance} · Dep ₹{u.wallet.depositBalance} · Bids: {u.bidCount}</div>
+                    </div>
+                    <div className="form-row">
+                      <button
+                        className="btn-soft-pill"
+                        onClick={async () => {
+                          await apiFetch(`/api/v1/admin/users/${u.id}/adjust`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ amount: 500, note: 'Admin Bonus Credit' }),
+                          });
+                          notify('Wallet adjusted (+₹500)');
+                          await refreshAdmin();
+                        }}
+                        type="button"
+                      >
+                        +₹500
+                      </button>
+                      <button
+                        className="btn-danger"
+                        onClick={async () => {
+                          await apiFetch(`/api/v1/admin/users/${u.id}/toggle-status`, { method: 'POST' });
+                          notify('Player status updated');
+                          await refreshAdmin();
+                        }}
+                        type="button"
+                      >
+                        {u.status === 'ACTIVE' ? 'Block' : 'Unblock'}
+                      </button>
+                    </div>
                   </div>
-                  <div className="form-row">
-                    <button
-                      className="btn-soft-pill"
-                      onClick={async () => {
-                        await apiFetch(`/api/v1/admin/users/${u.id}/adjust`, {
-                          method: 'POST',
-                          headers: { 'Content-Type': 'application/json' },
-                          body: JSON.stringify({ amount: 500, note: 'Admin Bonus Credit' }),
-                        });
-                        notify('Wallet adjusted (+₹500)');
-                        await refreshAdmin();
-                      }}
-                      type="button"
-                    >
-                      +₹500
-                    </button>
-                    <button
-                      className="btn-danger"
-                      onClick={async () => {
-                        await apiFetch(`/api/v1/admin/users/${u.id}/toggle-status`, { method: 'POST' });
-                        notify('Player status updated');
-                        await refreshAdmin();
-                      }}
-                      type="button"
-                    >
-                      {u.status === 'ACTIVE' ? 'Block' : 'Unblock'}
-                    </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="card">
+              <h3>All Player Bids</h3>
+              <div className="list-stack" style={{ marginTop: 10 }}>
+                {(overview?.bets || []).slice(0, 40).map((b) => (
+                  <div key={b.id} className="list-item">
+                    <div><strong>{b.username} · {b.marketName} ({b.betType}: {b.pick})</strong><div className="muted">{b.id} · {b.session} · Stake ₹{b.stake}</div></div>
+                    <span className={`badge badge-${b.status}`}>{b.status}{b.status === 'WON' ? ` +₹${b.wonAmount}` : ''}</span>
                   </div>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
           </div>
+        )}
 
-          <div className="card">
-            <h3>All Player Bids</h3>
-            <div className="list-stack" style={{ marginTop: 10 }}>
-              {(overview?.bets || []).slice(0, 40).map((b) => (
-                <div key={b.id} className="list-item">
-                  <div><strong>{b.username} · {b.marketName} ({b.betType}: {b.pick})</strong><div className="muted">{b.id} · {b.session} · Stake ₹{b.stake}</div></div>
-                  <span className={`badge badge-${b.status}`}>{b.status}{b.status === 'WON' ? ` +₹${b.wonAmount}` : ''}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        <div className="two-col">
+        {/* Finance Queues */}
+        {activeTab === 'FINANCE' && (
           <div className="card">
             <h3>Finance Queues (Deposits &amp; Withdrawals)</h3>
             <div className="list-stack" style={{ marginTop: 10 }}>
@@ -371,11 +478,59 @@ export default function AdminPage() {
               ))}
             </div>
           </div>
+        )}
 
+        {/* App Settings */}
+        {activeTab === 'SETTINGS' && settingsForm && (
+          <div className="card" style={{ maxWidth: 680 }}>
+            <h3>App Settings &amp; Limits</h3>
+            <p className="muted">Configure UPI ID, deposit/withdrawal/bid limits, WhatsApp support &amp; APK version</p>
+            <form
+              className="stack-form"
+              onSubmit={async (e) => {
+                e.preventDefault();
+                await apiFetch('/api/v1/admin/settings', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify(settingsForm),
+                });
+                notify('App settings saved');
+                await refreshAdmin();
+              }}
+            >
+              <div className="form-row">
+                <label>Active Admin UPI ID
+                  <input value={settingsForm.activeUpiId} onChange={(e) => setSettingsForm((p) => ({ ...p, activeUpiId: e.target.value }))} />
+                </label>
+                <label>WhatsApp Support
+                  <input value={settingsForm.whatsappSupport} onChange={(e) => setSettingsForm((p) => ({ ...p, whatsappSupport: e.target.value }))} />
+                </label>
+              </div>
+              <div className="form-row">
+                <label>Min Deposit (₹)
+                  <input type="number" value={settingsForm.minDeposit} onChange={(e) => setSettingsForm((p) => ({ ...p, minDeposit: Number(e.target.value) }))} />
+                </label>
+                <label>Min Withdrawal (₹)
+                  <input type="number" value={settingsForm.minWithdrawal} onChange={(e) => setSettingsForm((p) => ({ ...p, minWithdrawal: Number(e.target.value) }))} />
+                </label>
+                <label>APK Version
+                  <input value={settingsForm.apkVersion} onChange={(e) => setSettingsForm((p) => ({ ...p, apkVersion: e.target.value }))} />
+                </label>
+              </div>
+              <label>Marquee Notice Text
+                <input value={settingsForm.noticeText} onChange={(e) => setSettingsForm((p) => ({ ...p, noticeText: e.target.value }))} />
+              </label>
+              <button className="btn-amber-pill" type="submit">Save App Settings</button>
+            </form>
+          </div>
+        )}
+
+        {/* Audit Log */}
+        {activeTab === 'AUDIT' && (
           <div className="card">
             <h3>Immutable Audit Log</h3>
             <div className="list-stack" style={{ marginTop: 10 }}>
-              {(overview?.auditLog || []).slice(0, 25).map((a) => (
+              {(overview?.auditLog || []).slice(0, 30).map((a) => (
                 <div key={a.id} className="list-item">
                   <div><strong>{a.action} · {a.target}</strong><div className="muted">{a.details}</div></div>
                   <span className="muted">{a.actor}</span>
@@ -383,7 +538,7 @@ export default function AdminPage() {
               ))}
             </div>
           </div>
-        </div>
+        )}
       </main>
     </>
   );
