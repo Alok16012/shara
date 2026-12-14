@@ -124,18 +124,65 @@ export default function HomePage() {
     [token]
   );
 
+  const [adminState, setAdminState] = useState(null);
+
   const loadAll = useCallback(
     async (overrideTok) => {
-      const [b, m, sl, jp] = await Promise.all([
+      const [b, m, sl, jp, cloud] = await Promise.all([
         apiFetch('/api/v1/bootstrap', {}, overrideTok),
         apiFetch('/api/v1/markets', {}, overrideTok),
         apiFetch('/api/v1/starline', {}, overrideTok),
         apiFetch('/api/v1/jackpot', {}, overrideTok),
+        fetch('/api/state', { cache: 'no-store' }).then((r) => r.json()).catch(() => null),
       ]);
+
+      const ws = cloud?.ok && cloud?.state ? cloud.state : null;
+      setAdminState(ws);
+
+      const normName = (s) => String(s || '').toUpperCase().replace(/MEIN/g, 'MAIN').replace(/\s+/g, ' ').trim();
+      const pDigit = (p) => (p && /^\d{3}$/.test(p) ? String((Number(p[0]) + Number(p[1]) + Number(p[2])) % 10) : '*');
+      const now = new Date();
+      if (now.getHours() < 8) now.setDate(now.getDate() - 1);
+      const dayKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+
+      let nextMarkets = m.markets;
+      let nextStarline = sl.slots;
+      let nextJackpot = jp.slots;
+
+      if (ws?.games && ws?.results) {
+        const resByGame = new Map();
+        for (const r of ws.results) {
+          if (r.date === dayKey) resByGame.set(r.gameId, r);
+        }
+        nextMarkets = m.markets.map((mk) => {
+          const g = ws.games.find((x) => x.cat === 'main' && normName(x.name) === normName(mk.name));
+          if (!g) return mk;
+          const r = resByGame.get(g.id);
+          const openPana = r?.openPana || '***';
+          const closePana = r?.closePana || '***';
+          const jodi = r?.openPana ? `${pDigit(r.openPana)}${r.closePana ? pDigit(r.closePana) : '*'}` : '**';
+          return { ...mk, openPanna: openPana, closePanna: closePana, jodi };
+        });
+        nextStarline = sl.slots.map((slot) => {
+          const g = ws.games.find((x) => x.cat === 'starline' && normName(x.name) === normName(slot.time));
+          if (!g) return slot;
+          const r = resByGame.get(g.id);
+          if (!r?.openPana) return slot;
+          return { ...slot, panna: r.openPana, ank: pDigit(r.openPana) };
+        });
+        nextJackpot = jp.slots.map((slot) => {
+          const g = ws.games.find((x) => x.cat === 'gali' && normName(x.name) === normName(slot.time));
+          if (!g) return slot;
+          const r = resByGame.get(g.id);
+          if (!r?.jodi) return slot;
+          return { ...slot, jodi: r.jodi };
+        });
+      }
+
       setBootstrap(b);
-      setMarkets(m.markets);
-      setStarline(sl.slots);
-      setJackpot(jp.slots);
+      setMarkets(nextMarkets);
+      setStarline(nextStarline);
+      setJackpot(nextJackpot);
     },
     [apiFetch]
   );
@@ -163,13 +210,57 @@ export default function HomePage() {
       setChartSlug(slug);
       setChartMode(mode);
       if (mode !== 'starline') {
-        const d = await apiFetch(`/api/v1/charts/${encodeURIComponent(slug)}`);
-        setChartWeeks(d.weeks);
+        const [d, cloud] = await Promise.all([
+          apiFetch(`/api/v1/charts/${encodeURIComponent(slug)}`),
+          adminState ? Promise.resolve({ ok: true, state: adminState }) : fetch('/api/state', { cache: 'no-store' }).then((r) => r.json()).catch(() => null),
+        ]);
+        let weeks = d.weeks || [];
+        const ws = cloud?.ok && cloud?.state ? cloud.state : null;
+        const mkt = markets.find((m) => m.slug === slug);
+        if (ws?.games && ws?.results && mkt) {
+          const normName = (s) => String(s || '').toUpperCase().replace(/MEIN/g, 'MAIN').replace(/\s+/g, ' ').trim();
+          const pDigit = (p) => (p && /^\d{3}$/.test(p) ? String((Number(p[0]) + Number(p[1]) + Number(p[2])) % 10) : '*');
+          const g = ws.games.find((x) => x.cat === 'main' && normName(x.name) === normName(mkt.name));
+          if (g) {
+            const gameResults = ws.results.filter((r) => r.gameId === g.id && (r.openPana || r.closePana || r.jodi));
+            if (gameResults.length > 0) {
+              const weekMap = new Map();
+              const dayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+              for (const r of gameResults) {
+                const dt = new Date(`${r.date}T00:00:00`);
+                const dow = (dt.getDay() + 6) % 7; // 0=Mon..6=Sun
+                const mon = new Date(dt); mon.setDate(dt.getDate() - dow);
+                const sun = new Date(mon); sun.setDate(mon.getDate() + 6);
+                const fmt = (x) => `${String(x.getDate()).padStart(2, '0')}/${String(x.getMonth() + 1).padStart(2, '0')}/${x.getFullYear()}`;
+                const key = `${mon.toISOString().slice(0, 10)}`;
+                if (!weekMap.has(key)) {
+                  weekMap.set(key, {
+                    weekRange: `${fmt(mon)} to ${fmt(sun)}`,
+                    entries: dayNames.map((day) => ({ day, openPanna: '***', jodi: '**', closePanna: '***', isRed: false })),
+                  });
+                }
+                const jodi = r.openPana ? `${pDigit(r.openPana)}${r.closePana ? pDigit(r.closePana) : '*'}` : (r.jodi || '**');
+                weekMap.get(key).entries[dow] = {
+                  day: dayNames[dow],
+                  openPanna: r.openPana || '***',
+                  jodi,
+                  closePanna: r.closePana || '***',
+                  isRed: jodi.length === 2 && jodi[0] === jodi[1],
+                };
+              }
+              const adminWeeks = Array.from(weekMap.entries())
+                .sort((a, b) => b[0].localeCompare(a[0]))
+                .map(([, v]) => v);
+              weeks = [...adminWeeks, ...weeks.filter((w) => !adminWeeks.some((aw) => aw.weekRange === w.weekRange))];
+            }
+          }
+        }
+        setChartWeeks(weeks);
       }
       setView('chart-detail');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     },
-    [apiFetch]
+    [apiFetch, adminState, markets]
   );
 
   const refreshWallet = useCallback(
