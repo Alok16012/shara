@@ -25,6 +25,9 @@ function Drawer({ nav, onClose }: { nav: Nav; onClose: () => void }) {
   const appName = brandName(state, u);
   const go = (r: Route) => { onClose(); nav.push(r); };
 
+  const rawSite = (state.settings.website || "").trim();
+  const shareUrl = rawSite ? (/^https?:\/\//i.test(rawSite) ? rawSite : `https://${rawSite}`) : "https://saramatka777.com";
+
   const bettingItems: [React.ReactNode, string, () => void][] = [
     [<HomeIcon key="i" size={19} />, "Home", () => { onClose(); nav.reset({ name: "home" }); }],
     [<UserIcon key="i" size={19} />, "My Profile", () => go({ name: "profile" })],
@@ -43,10 +46,10 @@ function Drawer({ nav, onClose }: { nav: Nav; onClose: () => void }) {
     [<Share2 key="i" size={19} />, "Share App", async () => {
       onClose();
       try {
-        await Share.share({ title: appName, text: `Play on ${appName}!`, url: location.origin });
+        await Share.share({ title: appName, text: `Play on ${appName}!`, url: shareUrl });
       } catch (err) {
         if (navigator.clipboard) {
-          navigator.clipboard.writeText(location.origin);
+          navigator.clipboard.writeText(shareUrl);
           alert("Link copied to clipboard!");
         }
       }
@@ -66,7 +69,7 @@ function Drawer({ nav, onClose }: { nav: Nav; onClose: () => void }) {
     [<Share2 key="i" size={19} />, "Share App", async () => {
       onClose();
       try {
-        await Share.share({ title: appName, text: `Play Quiz on ${appName}!`, url: location.origin });
+        await Share.share({ title: appName, text: `Play Quiz on ${appName}!`, url: shareUrl });
       } catch (err) {
         if (navigator.clipboard) {
           navigator.clipboard.writeText(location.origin);

@@ -71,7 +71,7 @@ export function seedState(): State {
     settings: {
       appName: "SARA777",
       marquee: "WELCOME TO SARA777 • Fast Results • 24x7 Instant Deposit & Withdrawal",
-      website: "",
+      website: "https://saramatka777.com",
       minDeposit: 100,
       maxDeposit: 100000,
       minWithdraw: 1000,
