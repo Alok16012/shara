@@ -38,21 +38,21 @@ export function MarketCard({ g, nav, now }: { g: Game; nav: Nav; now: Date }) {
     <div className="bg-white rounded-2xl p-3.5 shadow-sm border border-[#ece5d3]">
       <div className="flex items-center gap-2">
         <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-1.5">
-            <span className="text-[18px] font-black text-[#c88a0a] truncate uppercase tracking-wide">{g.name}</span>
+          <div className="flex items-center gap-1">
+            <span className="text-[16px] font-black text-[#c88a0a] uppercase tracking-tight leading-tight">{g.name}</span>
             <button
               type="button"
               onClick={() => nav.push({ name: "chart", gameId: g.id })}
               className="text-slate-400 hover:text-[#b45309] shrink-0"
               aria-label="Chart & Info"
             >
-              <Info size={17} />
+              <Info size={16} />
             </button>
           </div>
-          <div className="text-[21px] font-black text-[#111827] tracking-wider mt-0.5">{text}</div>
+          <div className="text-[20px] font-black text-[#111827] tracking-wider mt-0.5">{text}</div>
         </div>
 
-        <span className={`px-2.5 py-1 rounded-full text-[11px] font-bold border flex items-center gap-1 shrink-0 ${statusCls}`}>
+        <span className={`px-2 py-1 rounded-full text-[10.5px] font-bold border flex items-center gap-1 shrink-0 ${statusCls}`}>
           <span className={`w-1.5 h-1.5 rounded-full ${st.anyOk && !holiday ? "bg-emerald-500" : "bg-rose-500"}`} />
           {statusLabel}
         </span>
@@ -60,14 +60,14 @@ export function MarketCard({ g, nav, now }: { g: Game; nav: Nav; now: Date }) {
         {quizMode ? (
           <button
             onClick={() => nav.push({ name: "quiz", gameId: g.id, title: `${g.name} Quiz` })}
-            className="px-3.5 py-2 rounded-full bg-gradient-to-r from-[#d4a017] to-[#f3c64f] text-[#111827] text-xs font-extrabold shadow-sm active:scale-95 transition flex items-center gap-1 shrink-0"
+            className="px-3 py-1.5 rounded-full bg-gradient-to-r from-[#d4a017] to-[#f3c64f] text-[#111827] text-xs font-extrabold shadow-sm active:scale-95 transition flex items-center gap-1 shrink-0"
           >
             <Play size={12} fill="currentColor" /> Quiz
           </button>
         ) : (
           <button
             onClick={() => (st.anyOk ? nav.push({ name: "market", gameId: g.id }) : toast(holiday ? `${g.name} is closed today (holiday)` : "Betting is closed for today", "bad"))}
-            className={`px-4 py-2 rounded-full text-xs font-extrabold flex items-center gap-1 shrink-0 transition active:scale-95 ${
+            className={`px-3.5 py-1.5 rounded-full text-xs font-extrabold flex items-center gap-1 shrink-0 transition active:scale-95 ${
               st.anyOk
                 ? "bg-gradient-to-r from-[#d4a017] to-[#f3c64f] text-[#111827] shadow-sm"
                 : "bg-[#eceae4] text-[#6b7280]"
@@ -127,62 +127,63 @@ export function Home({ nav, openMenu }: { nav: Nav; openMenu: () => void }) {
 
   return (
     <>
-      <Header
-        title={brandName(state, user)}
-        onMenu={openMenu}
-        onBell={() => nav.push({ name: "notices" })}
-        brand
-      />
+      {/* Fixed Top Section: Header + LIVE Marquee + 4 Quick Actions + Category Tabs */}
+      <div className="sticky top-0 z-20 bg-[#f7f3e8] shadow-xs">
+        <Header
+          title={brandName(state, user)}
+          onMenu={openMenu}
+          onBell={() => nav.push({ name: "notices" })}
+          brand
+        />
 
-      {/* Live Marquee */}
-      <div className="flex items-center gap-2 px-3 py-2 bg-[#f0ead8] border-b border-[#e5dec9]">
-        <span className="shrink-0 px-2 py-0.5 rounded-full bg-white text-[10px] font-extrabold text-[#111827] flex items-center gap-1 shadow-xs">
-          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" /> LIVE
-        </span>
-        <div className="marquee overflow-hidden whitespace-nowrap text-[#111827] font-semibold text-xs flex-1">
-          <span>{quizMode ? "WELCOME TO EDUCATIONAL QUIZ HUB • Daily Market Analysis" : s.marquee}</span>
+        {/* Live Marquee */}
+        <div className="flex items-center gap-2 px-3 py-1.5 bg-[#f0ead8] border-b border-[#e5dec9]">
+          <span className="shrink-0 px-2 py-0.5 rounded-full bg-white text-[10px] font-extrabold text-[#111827] flex items-center gap-1 shadow-xs">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" /> LIVE
+          </span>
+          <div className="marquee overflow-hidden whitespace-nowrap text-[#111827] font-semibold text-xs flex-1">
+            <span>{quizMode ? "WELCOME TO EDUCATIONAL QUIZ HUB • Daily Market Analysis" : s.marquee}</span>
+          </div>
         </div>
-      </div>
 
-      <div className="px-3 pt-2 pb-24 space-y-3">
-        {/* Sticky 4 Quick Actions + Amount stays visible while scrolling */}
-        <div className="sticky top-[57px] z-10 bg-[#f7f3e8]/95 backdrop-blur pt-1 pb-1.5 -mx-3 px-3">
-          <div className="rounded-2xl bg-[#fdf4d7] border border-[#f0d990] px-2 py-2.5 grid grid-cols-4 gap-1 shadow-xs">
+        <div className="px-3 pt-2.5 pb-2.5 space-y-2.5 border-b border-[#e5dec9]">
+          {/* 4 Quick Actions */}
+          <div className="rounded-2xl bg-[#fdf4d7] border border-[#f0d990] px-2 py-2 grid grid-cols-4 gap-1 shadow-xs">
             <QuickTile icon={<ArrowDownToLine size={20} />} label="Deposit" onClick={() => nav.push({ name: "deposit" })} />
             <QuickTile icon={<ArrowUpFromLine size={20} />} label="Withdraw" onClick={() => nav.push({ name: "withdraw" })} />
             <QuickTile icon={<MessageCircle size={20} />} label="WhatsApp" href={whatsappLink(s.contact.whatsapp)} />
             <QuickTile icon={<Phone size={20} />} label="Call Us" href={`tel:${s.contact.phone}`} />
           </div>
-        </div>
 
-        {/* 3 Category Pills */}
-        <div className="grid grid-cols-3 gap-2">
-          {([
-            ["main", "Main Markets"],
-            ["starline", "Starline"],
-            ["gali", "Jackpot"],
-          ] as [Cat, string][]).map(([c, label]) => (
-            <button
-              key={c}
-              type="button"
-              onClick={() => setCat(c)}
-              className={`py-2.5 px-2 rounded-full text-xs font-extrabold transition shadow-xs ${
-                cat === c
-                  ? "bg-gradient-to-r from-[#d4a017] to-[#f3c64f] text-[#111827]"
-                  : "bg-white text-slate-600 border border-[#e5dec9]"
-              }`}
-            >
-              {label}
-            </button>
-          ))}
+          {/* 3 Category Pills */}
+          <div className="grid grid-cols-3 gap-2">
+            {([
+              ["main", "Main Markets"],
+              ["starline", "Starline"],
+              ["gali", "Jackpot"],
+            ] as [Cat, string][]).map(([c, label]) => (
+              <button
+                key={c}
+                type="button"
+                onClick={() => setCat(c)}
+                className={`py-2 px-2 rounded-full text-xs font-extrabold transition shadow-xs ${
+                  cat === c
+                    ? "bg-gradient-to-r from-[#d4a017] to-[#f3c64f] text-[#111827]"
+                    : "bg-white text-slate-600 border border-[#e5dec9]"
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
         </div>
+      </div>
 
-        {/* Market Cards */}
-        <div className="space-y-2.5">
-          {games.map((g) => (
-            <MarketCard key={g.id} g={g} nav={nav} now={now} />
-          ))}
-        </div>
+      {/* Scrollable Market Cards */}
+      <div className="px-3 pt-2.5 pb-24 space-y-2.5">
+        {games.map((g) => (
+          <MarketCard key={g.id} g={g} nav={nav} now={now} />
+        ))}
       </div>
     </>
   );
