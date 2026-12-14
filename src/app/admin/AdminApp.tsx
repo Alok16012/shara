@@ -290,8 +290,8 @@ function AdminLogin({ onLogin }: { onLogin: (user: AdminUser) => void }) {
     setLoading(true);
     try {
       await Promise.race([
-        reloadFromCloud(),
-        new Promise((resolve) => setTimeout(resolve, 3000)),
+        reloadFromCloud().catch(() => null),
+        new Promise((resolve) => setTimeout(resolve, 2500)),
       ]);
       const res = attempt((d) => loginAdmin(d, username, password));
       setLoading(false);
@@ -331,6 +331,8 @@ function AdminLogin({ onLogin }: { onLogin: (user: AdminUser) => void }) {
               onChange={(e) => setUsername(e.target.value)}
               className="admin-input w-full"
               placeholder="Enter admin username"
+              autoCapitalize="none"
+              autoCorrect="off"
               required
               autoFocus
             />
