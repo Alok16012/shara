@@ -112,8 +112,16 @@ export function StoreProvider({ children, fallback = null }: { children: React.R
   const [isCloudSynced, setIsCloudSynced] = useState(false);
   const ref = useRef<State | null>(null);
 
-  // Sync state to Supabase in the background
+  // Sync state to Supabase via same-origin /api/state (works even if ISP blocks supabase.co) + direct fallback
   const syncToCloud = useCallback(async (s: State) => {
+    try {
+      const res = await fetch("/api/state", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ state: s }),
+      });
+      if (res.ok) return;
+    } catch {}
     if (!isSupabaseConfigured()) return;
     try {
       await supabase.from("wordgame_state").upsert({
@@ -128,6 +136,20 @@ export function StoreProvider({ children, fallback = null }: { children: React.R
   }, []);
 
   const reloadFromCloud = useCallback(async (): Promise<State | null> => {
+    try {
+      const res = await fetch("/api/state", { cache: "no-store" });
+      if (res.ok) {
+        const json = await res.json();
+        if (json?.ok && json?.state && Array.isArray(json.state.users)) {
+          const remoteState = normalize(json.state as State);
+          ref.current = remoteState;
+          save(remoteState);
+          setState(remoteState);
+          setIsCloudSynced(true);
+          return remoteState;
+        }
+      }
+    } catch {}
     if (!isSupabaseConfigured()) return null;
     try {
       const { data, error } = await supabase
