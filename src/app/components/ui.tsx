@@ -19,25 +19,31 @@ export function useSession() {
 export const NAVY = "#b45309";
 
 /** Navy top bar: back arrow (or ☰), title, wallet icon + balance. Home shows the gold wordmark. */
-export function Header({ title, onBack, onMenu, brand }: { title: string; onBack?: () => void; onMenu?: () => void; brand?: boolean }) {
+export function Header({ title, onBack, onMenu, onBell, brand }: { title: string; onBack?: () => void; onMenu?: () => void; onBell?: () => void; brand?: boolean }) {
   const { user } = useSession();
   const { state } = useStore();
   const quizMode = user ? !user.betting : state.settings.bettingDisabled;
   return (
-    <header className="sticky top-0 z-20 bg-[#92400e] border-b border-white/10 text-white select-none">
+    <header className="sticky top-0 z-20 bg-[#f7f3e8]/95 backdrop-blur border-b border-[#e5dec9] text-[#111827] select-none">
       <div style={{ paddingTop: "env(safe-area-inset-top, 0px)" }}>
-        <div className="flex items-center gap-3 px-4 h-14">
-          {onBack && <button onClick={onBack} className="-ml-1 w-9 h-9 rounded-lg grid place-items-center active:bg-white/10 transition-colors" aria-label="Back"><ChevronLeft size={26} /></button>}
-          {onMenu && <button onClick={onMenu} className="-ml-1 w-9 h-9 rounded-lg grid place-items-center active:bg-white/10 transition-colors" aria-label="Menu"><Menu size={26} /></button>}
-          <div className="flex-1 min-w-0 truncate">{brand ? <Wordmark name={title} size={20} quiz={quizMode} /> : <span className="text-[17px] font-semibold uppercase tracking-wide">{title}</span>}</div>
+        <div className="flex items-center gap-2.5 px-3.5 h-14">
+          {onBack && <button onClick={onBack} className="w-9 h-9 rounded-full bg-[#e6e1d3] grid place-items-center text-[#111827] active:scale-95 transition" aria-label="Back"><ChevronLeft size={22} /></button>}
+          {onMenu && <button onClick={onMenu} className="w-9 h-9 rounded-full bg-[#e6e1d3] grid place-items-center text-[#111827] active:scale-95 transition" aria-label="Menu"><Menu size={20} /></button>}
+          <div className="flex-1 min-w-0 truncate">{brand ? <Wordmark name={title} size={19} quiz={quizMode} /> : <span className="text-[16px] font-bold uppercase tracking-wide text-[#b45309]">{title}</span>}</div>
           {quizMode ? (
-            <div className="flex items-center gap-1.5 font-semibold text-xs bg-white/10 px-2.5 py-1 rounded-full text-[#f5c542]">
+            <div className="flex items-center gap-1.5 font-semibold text-xs bg-[#fdf4d7] border border-[#e5c158] px-2.5 py-1 rounded-full text-[#92400e]">
               🎓 Quiz Mode
             </div>
           ) : (
-            <div className="flex items-center gap-1.5 font-semibold text-sm bg-white/10 px-2.5 py-1 rounded-full">
-              <Wallet size={17} className="text-[#f5c542]" />₹{user.balance.toLocaleString("en-IN")}
+            <div className="flex items-center gap-1.5 font-bold text-sm bg-[#fdf4d7] border border-[#e5c158] px-2.5 py-1 rounded-full text-[#111827]">
+              <span className="w-5 h-5 rounded-full bg-[#e5a922] text-[#111827] grid place-items-center text-[11px] font-black">₹</span>
+              {user.balance.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
             </div>
+          )}
+          {onBell && (
+            <button onClick={onBell} className="w-9 h-9 rounded-full bg-[#e6e1d3] grid place-items-center text-[#111827] active:scale-95 transition" aria-label="Notifications">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            </button>
           )}
         </div>
       </div>

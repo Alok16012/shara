@@ -83,10 +83,10 @@ function Drawer({ nav, onClose }: { nav: Nav; onClose: () => void }) {
       <div className="absolute inset-0 bg-black/50 fadein" onClick={onClose} />
       <div className="relative w-full max-w-[430px] h-full pointer-events-none">
         <aside className="slidein pointer-events-auto absolute left-0 top-0 h-full w-[78%] bg-white overflow-y-auto no-scrollbar shadow-2xl">
-          <div className="px-5 pb-5 text-white" style={{ paddingTop: "calc(env(safe-area-inset-top, 0px) + 24px)", background: "radial-gradient(100% 80% at 50% 0%, #d97706, #78350f)" }}>
+          <div className="px-5 pb-5 text-[#111827]" style={{ paddingTop: "calc(env(safe-area-inset-top, 0px) + 24px)", background: "linear-gradient(135deg, #f3c64f, #d4a017)" }}>
             <div className="flex justify-center mb-4"><Logo size={26} quiz={quizMode} /></div>
-            <div className="font-bold text-lg">{u?.name}</div>
-            <div className="text-sm opacity-80">
+            <div className="font-extrabold text-lg">{u?.name}</div>
+            <div className="text-sm font-semibold opacity-85">
               {quizMode ? `${u?.mobile} · 🎓 Quiz Player` : `${u?.mobile} · ₹${u?.balance.toLocaleString("en-IN")}`}
             </div>
           </div>
@@ -98,9 +98,8 @@ function Drawer({ nav, onClose }: { nav: Nav; onClose: () => void }) {
           </div>
           <div className="text-center text-xs text-slate-400 pb-6 flex flex-col items-center gap-1.5">
             <div>Version {state.settings.version}</div>
-            <a href="/privacy-policy" className="text-blue-600 underline">Privacy Policy</a>
-            <a href="/delete-account" className="text-blue-600 underline">Delete Account &amp; Data</a>
-            <a href="/admin" target="_blank" className="text-blue-600 hover:underline font-medium">Admin Portal →</a>
+            <a href="/privacy-policy" className="text-[#b45309] underline">Privacy Policy</a>
+            <a href="/delete-account" className="text-[#b45309] underline">Delete Account &amp; Data</a>
           </div>
         </aside>
       </div>
@@ -300,9 +299,30 @@ function Shell() {
     default: screen = <Home nav={nav} openMenu={() => setDrawer(true)} />; break;
   }
 
+  const showBottomNav = ["home", "list", "bids", "statement", "deposit", "withdraw", "contact"].includes(route.name);
+
   return (
     <SessionCtx.Provider value={{ uid, toast: showToast }}>
-      <div key={stack.length + route.name} className={`fadein pb-10 ${route.name === "home" || route.name === "list" ? "page-blue" : "page-light"}`}>{screen}</div>
+      <div key={stack.length + route.name} className={`fadein ${showBottomNav ? "pb-20" : "pb-10"} ${route.name === "home" || route.name === "list" ? "page-blue" : "page-light"}`}>{screen}</div>
+      {showBottomNav && (
+        <nav className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] z-30 bg-white border-t border-[#e5dec9] px-2 pt-1.5 pb-2 flex items-end justify-around shadow-[0_-4px_18px_rgba(0,0,0,0.06)]">
+          <button onClick={() => nav.reset({ name: "bids" })} className={`flex flex-col items-center gap-0.5 px-2 py-1 text-[11px] font-semibold ${route.name === "bids" ? "text-[#b45309]" : "text-slate-600"}`}>
+            <History size={20} /><span>My Bids</span>
+          </button>
+          <button onClick={() => nav.reset({ name: "statement" })} className={`flex flex-col items-center gap-0.5 px-2 py-1 text-[11px] font-semibold ${route.name === "statement" ? "text-[#b45309]" : "text-slate-600"}`}>
+            <BookOpen size={20} /><span>Passbook</span>
+          </button>
+          <button onClick={() => nav.reset({ name: "home" })} className="-mt-5 w-14 h-14 rounded-full bg-gradient-to-br from-[#e5a922] to-[#c88a0a] text-[#111827] grid place-items-center shadow-lg border-4 border-[#f7f3e8] active:scale-95 transition" aria-label="Home">
+            <HomeIcon size={24} />
+          </button>
+          <button onClick={() => nav.reset({ name: "deposit" })} className={`flex flex-col items-center gap-0.5 px-2 py-1 text-[11px] font-semibold ${route.name === "deposit" || route.name === "withdraw" ? "text-[#b45309]" : "text-slate-600"}`}>
+            <Wallet size={20} /><span>Funds</span>
+          </button>
+          <button onClick={() => nav.reset({ name: "contact" })} className={`flex flex-col items-center gap-0.5 px-2 py-1 text-[11px] font-semibold ${route.name === "contact" ? "text-[#b45309]" : "text-slate-600"}`}>
+            <Phone size={20} /><span>Support</span>
+          </button>
+        </nav>
+      )}
       {drawer && <Drawer nav={nav} onClose={() => setDrawer(false)} />}
       <Toast msg={toast} />
     </SessionCtx.Provider>

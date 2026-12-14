@@ -1,17 +1,16 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ArrowDownToLine, BarChart3, Play, PlusCircle, Send, Star } from "lucide-react";
+import { ArrowDownToLine, ArrowUpFromLine, Clock, Info, MessageCircle, Phone, Play } from "lucide-react";
 import { brandName } from "../../lib/brand";
 import { displayResult, findGame, isOffDay, marketState, resultOf } from "../../lib/engine";
 import { addDays, fmtDate, fmtTime, ymd } from "../../lib/format";
 import { resultText } from "../../lib/matka";
 import { useStore } from "../../lib/store";
-import type { Game } from "../../lib/types";
+import type { Cat, Game } from "../../lib/types";
 import type { Nav } from "../nav";
 import { Header, useSession, whatsappLink } from "../ui";
 
-// Ticks every 30 s so cards flip from Play → closed when a session's time passes.
 function useClock() {
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
@@ -21,7 +20,7 @@ function useClock() {
   return now;
 }
 
-/** Market card: white OPEN/CLOSE times, white name, gold result, green ▶ when open, red ▶ when closed. In Quiz Mode: displays 'Play Quiz' button! */
+/** Market Card matching the Boss777/Sara777 yellow-cream reference layout. */
 export function MarketCard({ g, nav, now }: { g: Game; nav: Nav; now: Date }) {
   const { state } = useStore();
   const { toast, user } = useSession();
@@ -30,99 +29,158 @@ export function MarketCard({ g, nav, now }: { g: Game; nav: Nav; now: Date }) {
   const holiday = isOffDay(g, now);
   const text = resultText(g.cat, displayResult(state, g, now));
 
+  const statusLabel = holiday ? "Holiday" : st.anyOk ? "Running" : "Closed";
+  const statusCls = st.anyOk && !holiday
+    ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+    : "bg-rose-50 text-rose-600 border-rose-200";
+
   return (
-    <div className="rounded-xl overflow-hidden border border-white/10 shadow-md" style={{ background: "linear-gradient(180deg,#173a8c,#10296b)" }}>
-      <div className="bg-[#0a1a48] text-white text-[11px] font-semibold px-3 py-1.5 flex justify-between tracking-wide">
-        {g.cat === "main" ? <><span>OPEN : {fmtTime(g.open)}</span><span>CLOSE : {fmtTime(g.close)}</span></> : <><span>RESULT TIME</span><span>{fmtTime(g.close)}</span></>}
-      </div>
-      <div className="flex items-center gap-3 px-3 py-3">
-        <button onClick={() => nav.push({ name: "chart", gameId: g.id })} className="w-10 h-10 rounded-lg bg-white/10 grid place-items-center text-[#f5c542] hover:bg-white/20 transition" aria-label="Chart"><BarChart3 size={22} /></button>
-        <div className="flex-1 text-center min-w-0">
-          <div className="text-[15px] font-bold text-white truncate tracking-wide">{g.name}</div>
-          {holiday ? <div className="inline-block mt-0.5 px-3 py-0.5 rounded-full bg-[#e11d2e]/90 text-white text-xs font-bold tracking-wider">HOLIDAY TODAY</div>
-            : <div className="gold text-xl font-extrabold tracking-[2px]">{text}</div>}
+    <div className="bg-white rounded-2xl p-3.5 shadow-sm border border-[#ece5d3]">
+      <div className="flex items-center gap-2">
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center gap-1.5">
+            <span className="text-[15px] font-extrabold text-[#c88a0a] truncate uppercase tracking-wide">{g.name}</span>
+            <button
+              type="button"
+              onClick={() => nav.push({ name: "chart", gameId: g.id })}
+              className="text-slate-400 hover:text-[#b45309] shrink-0"
+              aria-label="Chart & Info"
+            >
+              <Info size={16} />
+            </button>
+          </div>
+          <div className="text-[19px] font-black text-[#111827] tracking-wider mt-0.5">{text}</div>
         </div>
+
+        <span className={`px-2.5 py-1 rounded-full text-[11px] font-bold border flex items-center gap-1 shrink-0 ${statusCls}`}>
+          <span className={`w-1.5 h-1.5 rounded-full ${st.anyOk && !holiday ? "bg-emerald-500" : "bg-rose-500"}`} />
+          {statusLabel}
+        </span>
+
         {quizMode ? (
           <button
             onClick={() => nav.push({ name: "quiz", gameId: g.id, title: `${g.name} Quiz` })}
-            className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-blue-500 to-indigo-600 text-white text-xs font-bold shadow-md hover:brightness-110 active:scale-95 transition flex items-center gap-1.5"
-            aria-label="Play Quiz"
+            className="px-3.5 py-2 rounded-full bg-gradient-to-r from-[#d4a017] to-[#f3c64f] text-[#111827] text-xs font-extrabold shadow-sm active:scale-95 transition flex items-center gap-1 shrink-0"
           >
-            <Play size={13} fill="currentColor" /> Play Quiz
+            <Play size={12} fill="currentColor" /> Quiz
           </button>
         ) : (
           <button
             onClick={() => (st.anyOk ? nav.push({ name: "market", gameId: g.id }) : toast(holiday ? `${g.name} is closed today (holiday)` : "Betting is closed for today", "bad"))}
-            className={`w-11 h-11 rounded-full grid place-items-center text-white shadow-lg ${st.anyOk ? "bg-[#22c55e]" : "bg-[#e11d2e]"}`} aria-label={st.anyOk ? "Play" : "Closed"}>
-            <Play size={20} fill="currentColor" className="ml-0.5" />
+            className={`px-4 py-2 rounded-full text-xs font-extrabold flex items-center gap-1 shrink-0 transition active:scale-95 ${
+              st.anyOk
+                ? "bg-gradient-to-r from-[#d4a017] to-[#f3c64f] text-[#111827] shadow-sm"
+                : "bg-[#eceae4] text-[#6b7280]"
+            }`}
+          >
+            <Play size={12} fill="currentColor" /> Play
           </button>
+        )}
+      </div>
+
+      <div className="mt-2.5 pt-2 border-t border-[#f1ece0] flex items-center justify-between text-[11.5px] font-semibold text-slate-600">
+        {g.cat === "main" ? (
+          <>
+            <span className="flex items-center gap-1"><Clock size={12} className="text-slate-400" /> Open Bids: <strong className="text-[#111827]">{fmtTime(g.open)}</strong></span>
+            <span className="flex items-center gap-1"><Clock size={12} className="text-slate-400" /> Close Bids: <strong className="text-[#111827]">{fmtTime(g.close)}</strong></span>
+          </>
+        ) : (
+          <>
+            <span className="flex items-center gap-1"><Clock size={12} className="text-slate-400" /> Result Time: <strong className="text-[#111827]">{fmtTime(g.close)}</strong></span>
+            <span className="text-[#b45309] font-bold">Tap Play →</span>
+          </>
         )}
       </div>
     </div>
   );
 }
 
-function Pill({ icon, label, onClick, href }: { icon: React.ReactNode; label: string; onClick?: () => void; href?: string }) {
-  const cls = "flex items-center gap-2 rounded-full bg-white px-3 py-2.5 text-[#b45309] font-semibold text-sm shadow hover:bg-slate-50 transition";
-  const body = <><span className="w-7 h-7 rounded-full bg-[#b45309] text-[#f5c542] grid place-items-center shrink-0">{icon}</span><span className="flex-1 text-center truncate">{label}</span></>;
-  return href ? <a href={href} target="_blank" rel="noreferrer" className={cls}>{body}</a> : <button onClick={onClick} className={cls}>{body}</button>;
+function QuickTile({ icon, label, onClick, href }: { icon: React.ReactNode; label: string; onClick?: () => void; href?: string }) {
+  const inner = (
+    <div className="flex flex-col items-center gap-1.5">
+      <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-[#e5a922] to-[#c88a0a] text-[#111827] grid place-items-center shadow-sm">
+        {icon}
+      </div>
+      <span className="text-[12px] font-bold text-[#111827]">{label}</span>
+    </div>
+  );
+  return href ? (
+    <a href={href} target={href.startsWith("http") ? "_blank" : undefined} rel="noreferrer" className="py-1 active:scale-95 transition">
+      {inner}
+    </a>
+  ) : (
+    <button type="button" onClick={onClick} className="py-1 active:scale-95 transition">
+      {inner}
+    </button>
+  );
 }
 
 export function Home({ nav, openMenu }: { nav: Nav; openMenu: () => void }) {
   const { state } = useStore();
   const { user } = useSession();
   const now = useClock();
+  const [cat, setCat] = useState<Cat>("main");
   const s = state.settings;
   const quizMode = user ? !user.betting : s.bettingDisabled;
-  const [slide, setSlide] = useState(0);
-  useEffect(() => {
-    if (s.sliders.length < 2) return;
-    const t = window.setInterval(() => setSlide((i) => i + 1), 3500);
-    return () => window.clearInterval(t);
-  }, [s.sliders.length]);
-  const b = s.sliders.length ? s.sliders[slide % s.sliders.length] : null;
-  const hindi = !quizMode && !!b && /[\u0900-\u097F]/.test(b.title); // Devanagari title
+
+  const games = state.games.filter((g) => g.cat === cat && g.active);
 
   return (
     <>
-      <Header title={brandName(state, user)} onMenu={openMenu} brand />
-      <div className="marquee overflow-hidden whitespace-nowrap text-[#f5c542] font-semibold text-sm py-1.5 bg-black/20">
-        <span>{quizMode ? "WELCOME TO EDUCATIONAL QUIZ HUB • Test your market analysis with daily multiple choice quizzes & submit ideas!" : s.marquee}</span>
-      </div>
-      <div className="px-3 pt-3 space-y-3">
-        {b && (
-          <div className="relative rounded-xl overflow-hidden aspect-[2.2] px-5 py-5 flex flex-col justify-end border border-[#f5c542]/30 shadow-md" style={{ background: b.img ? `center / cover no-repeat url(${b.img})` : `linear-gradient(135deg,${b.c1},${b.c2})` }}>
-            {!b.img && <>
-              <div className={`font-extrabold drop-shadow ${hindi ? "gold text-4xl" : "text-2xl text-white"}`} style={hindi ? { fontFamily: "var(--font-yatra)" } : undefined}>
-                {quizMode ? "Educational Quiz Portal" : b.title}{hindi && <span className="ml-2 text-2xl">🪔</span>}
-              </div>
-              <div className="text-sm text-white/85">
-                {quizMode ? "Test knowledge • Free daily quizzes • Analytical learning" : b.sub}
-              </div>
-            </>}
-            <div className="absolute bottom-3 right-4 flex gap-1">{s.sliders.map((x, i) => <span key={x.id} className={`h-1.5 rounded-full ${i === slide % s.sliders.length ? "w-4 bg-white" : "w-1.5 bg-white/40"}`} />)}</div>
-          </div>
-        )}
-        <div className="grid grid-cols-2 gap-3">
-          {quizMode ? (
-            <>
-              <Pill icon={<Play size={15} fill="currentColor" />} label="Play Daily Quiz" onClick={() => nav.push({ name: "quiz", title: "Daily Market Quiz" })} />
-              <Pill icon={<PlusCircle size={15} />} label="Submit Idea" onClick={() => nav.push({ name: "submitIdea" })} />
-              <Pill icon={<Star size={15} />} label="Starline Quiz" onClick={() => nav.push({ name: "list", cat: "starline" })} />
-              <Pill icon={<BarChart3 size={15} />} label="Quiz Rules" onClick={() => nav.push({ name: "quizRules" })} />
-            </>
-          ) : (
-            <>
-              <Pill icon={<ArrowDownToLine size={15} />} label="Withdraw" onClick={() => nav.push({ name: "withdraw" })} />
-              <Pill icon={<PlusCircle size={15} />} label="Add Fund" onClick={() => nav.push({ name: "deposit" })} />
-              <Pill icon={<span className="text-[13px] font-bold">W</span>} label="WhatsApp" href={whatsappLink(s.contact.whatsapp)} />
-              <Pill icon={<Play size={13} fill="currentColor" />} label="Gali Disawar" onClick={() => nav.push({ name: "list", cat: "gali" })} />
-              <Pill icon={<Star size={15} />} label="Starline" onClick={() => nav.push({ name: "list", cat: "starline" })} />
-              <Pill icon={<Send size={14} />} label="Telegram" href={`https://t.me/${s.contact.telegram.replace("@", "")}`} />
-            </>
-          )}
+      <Header
+        title={brandName(state, user)}
+        onMenu={openMenu}
+        onBell={() => nav.push({ name: "notices" })}
+        brand
+      />
+
+      {/* Live Marquee */}
+      <div className="flex items-center gap-2 px-3 py-2 bg-[#f0ead8] border-b border-[#e5dec9]">
+        <span className="shrink-0 px-2 py-0.5 rounded-full bg-white text-[10px] font-extrabold text-[#111827] flex items-center gap-1 shadow-xs">
+          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" /> LIVE
+        </span>
+        <div className="marquee overflow-hidden whitespace-nowrap text-[#111827] font-semibold text-xs flex-1">
+          <span>{quizMode ? "WELCOME TO EDUCATIONAL QUIZ HUB • Daily Market Analysis" : s.marquee}</span>
         </div>
-        {state.games.filter((g) => g.cat === "main" && g.active).map((g) => <MarketCard key={g.id} g={g} nav={nav} now={now} />)}
+      </div>
+
+      <div className="px-3 pt-3 pb-24 space-y-3">
+        {/* 4 Quick Actions */}
+        <div className="rounded-2xl bg-[#fdf4d7] border border-[#f0d990] px-2 py-2.5 grid grid-cols-4 gap-1 shadow-xs">
+          <QuickTile icon={<ArrowDownToLine size={20} />} label="Deposit" onClick={() => nav.push({ name: "deposit" })} />
+          <QuickTile icon={<ArrowUpFromLine size={20} />} label="Withdraw" onClick={() => nav.push({ name: "withdraw" })} />
+          <QuickTile icon={<MessageCircle size={20} />} label="WhatsApp" href={whatsappLink(s.contact.whatsapp)} />
+          <QuickTile icon={<Phone size={20} />} label="Call Us" href={`tel:${s.contact.phone}`} />
+        </div>
+
+        {/* 3 Category Pills */}
+        <div className="grid grid-cols-3 gap-2">
+          {([
+            ["main", "Main Markets"],
+            ["starline", "Starline"],
+            ["gali", "Jackpot"],
+          ] as [Cat, string][]).map(([c, label]) => (
+            <button
+              key={c}
+              type="button"
+              onClick={() => setCat(c)}
+              className={`py-2.5 px-2 rounded-full text-xs font-extrabold transition shadow-xs ${
+                cat === c
+                  ? "bg-gradient-to-r from-[#d4a017] to-[#f3c64f] text-[#111827]"
+                  : "bg-white text-slate-600 border border-[#e5dec9]"
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+
+        {/* Market Cards */}
+        <div className="space-y-2.5">
+          {games.map((g) => (
+            <MarketCard key={g.id} g={g} nav={nav} now={now} />
+          ))}
+        </div>
       </div>
     </>
   );
@@ -135,12 +193,10 @@ export function MarketList({ nav, cat }: { nav: Nav; cat: "starline" | "gali" })
   const quizMode = user ? !user.betting : state.settings.bettingDisabled;
   return (
     <>
-      <Header title={cat === "starline" ? "Starline" : "Gali Disawar"} onBack={nav.back} />
-      <div className="px-3 pt-3 space-y-3">
-        <div className="rounded-xl px-4 py-3 text-sm text-white/80 bg-white/10">
-          {quizMode
-            ? cat === "starline" ? "Hourly quiz slots and result analytics." : "Explore Gali Desawar market timings and test your analysis."
-            : cat === "starline" ? "One result every hour. Play Single Digit and Panna — result like 123-6." : "Play Left Digit, Right Digit or Jodi. Result is a 2-digit jodi."}
+      <Header title={cat === "starline" ? "Starline" : "Jackpot"} onBack={nav.back} />
+      <div className="px-3 pt-3 pb-24 space-y-2.5">
+        <div className="rounded-xl px-4 py-3 text-sm text-[#92400e] bg-[#fdf4d7] border border-[#f0d990] font-medium">
+          {quizMode ? "Pick any slot to start an analytical quiz." : cat === "starline" ? "Hourly single-ank and pana games. Pick any slot to bid." : "Daily jackpot games: left digit, right digit and jodi."}
         </div>
         {state.games.filter((g) => g.cat === cat && g.active).map((g) => <MarketCard key={g.id} g={g} nav={nav} now={now} />)}
       </div>
@@ -148,21 +204,24 @@ export function MarketList({ nav, cat }: { nav: Nav; cat: "starline" | "gali" })
   );
 }
 
+/** Past 14 days of results for one market (today at top). */
 export function Chart({ nav, gameId }: { nav: Nav; gameId: number }) {
   const { state } = useStore();
-  const g = findGame(state, gameId)!;
-  const days = Array.from({ length: 30 }, (_, i) => addDays(-i));
+  const g = findGame(state, gameId);
+  const days = Array.from({ length: 14 }, (_, i) => addDays(-i));
   return (
     <>
-      <Header title={`${g.name} Chart`} onBack={nav.back} />
-      <div className="px-3 pt-3">
-        <div className="ybox overflow-hidden">
-          <div className="grid grid-cols-2 bg-[#b45309] text-white font-semibold text-sm"><div className="px-4 py-2">Date</div><div className="px-4 py-2 text-center">Result</div></div>
-          {days.map((d) => {
-            const r = resultOf(state, gameId, d);
-            return <div key={d} className="grid grid-cols-2 border-b border-slate-100 text-sm"><div className="px-4 py-2.5 text-slate-600">{fmtDate(d)}</div><div className={`px-4 py-2.5 text-center font-bold tracking-wider ${r ? "text-[#b45309]" : "text-slate-300"}`}>{resultText(g.cat, r)}</div></div>;
-          })}
-        </div>
+      <Header title={`${g?.name ?? "Chart"} Chart`} onBack={nav.back} />
+      <div className="px-3 pt-3 space-y-2">
+        {g && days.map((d) => {
+          const r = resultOf(state, g.id, d);
+          return (
+            <div key={d} className="bg-white rounded-xl border border-[#ece5d3] px-4 py-3 flex items-center justify-between shadow-xs">
+              <span className="text-slate-600 text-sm font-medium">{fmtDate(d)}</span>
+              <span className="font-extrabold text-[#b45309] tracking-widest">{resultText(g.cat, r)}</span>
+            </div>
+          );
+        })}
       </div>
     </>
   );
