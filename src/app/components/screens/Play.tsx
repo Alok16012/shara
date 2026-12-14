@@ -24,21 +24,37 @@ export function GameTypes({ nav, gameId }: { nav: Nav; gameId: number }) {
   const { state } = useStore();
   const g = findGame(state, gameId)!;
   const st = marketState(state, g);
+  const labelFor = (t: GameType) =>
+    t === "single_ank" ? "Single Digits"
+    : t === "jodi" ? "Jodi"
+    : t === "single_pana" ? "Single Pana"
+    : t === "double_pana" ? "Double Pana"
+    : t === "triple_pana" ? "Triple Pana"
+    : t === "half_sangam" ? "Half Sangam"
+    : t === "full_sangam" ? "Full Sangam"
+    : title(t);
+
   return (
     <>
       <Header title={g.name} onBack={nav.back} />
-      <div className="text-center text-[#b45309] font-semibold py-3 bg-white border-b border-slate-200">Select Betting Type</div>
+      <div className="text-center text-[#b45309] font-bold text-sm py-3 bg-[#fdf4d7] border-b border-[#ece5d3]">Select Betting Type</div>
       {st.types.length ? (
-        <div className="grid grid-cols-2 gap-4 p-4">
+        <div className="grid grid-cols-2 bg-white border-b border-[#ece5d3]">
           {st.types.map((t) => (
-            <button key={t} onClick={() => nav.push({ name: "bet", gameId, type: t })} className="aspect-[1.05] rounded-2xl text-white flex flex-col items-center justify-center gap-2 shadow-lg active:scale-95 transition-transform" style={{ background: "linear-gradient(160deg,#d97706,#92400e)" }}>
-              <span className="w-14 h-14 rounded-full bg-white/10 grid place-items-center text-[#f5c542]">{TILE[t][2]}</span>
-              <span className="font-bold leading-tight text-center">{TILE[t][0]}<div className="text-[10px] font-semibold tracking-widest text-white/70">{TILE[t][1]}</div></span>
+            <button
+              key={t}
+              onClick={() => nav.push({ name: "bet", gameId, type: t })}
+              className="py-6 px-3 flex flex-col items-center justify-center gap-3 border-r border-b border-[#f1ece0] active:bg-[#fdf4d7]/50 transition"
+            >
+              <span className="w-20 h-20 rounded-full bg-white shadow-[0_4px_16px_rgba(0,0,0,0.08)] border border-[#f5e7c2] grid place-items-center text-[#f59e0b]">
+                {TILE[t][2]}
+              </span>
+              <span className="font-semibold text-[14px] text-[#111827]">{labelFor(t)}</span>
             </button>
           ))}
         </div>
       ) : <div className="text-center text-slate-500 mt-20">Betting is closed for today</div>}
-      {g.cat === "main" && st.types.length > 0 && !st.openOk && <p className="text-center text-xs text-slate-500 px-8">Open session is closed. You can still play Single Digit and Panna for the close session.</p>}
+      {g.cat === "main" && st.types.length > 0 && !st.openOk && <p className="text-center text-xs text-slate-500 px-8 mt-4">Open session is closed. You can still play Single Digit and Panna for the close session.</p>}
     </>
   );
 }
