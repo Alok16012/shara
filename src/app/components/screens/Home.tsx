@@ -39,17 +39,17 @@ export function MarketCard({ g, nav, now }: { g: Game; nav: Nav; now: Date }) {
       <div className="flex items-center gap-2">
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-1.5">
-            <span className="text-[15px] font-extrabold text-[#c88a0a] truncate uppercase tracking-wide">{g.name}</span>
+            <span className="text-[18px] font-black text-[#c88a0a] truncate uppercase tracking-wide">{g.name}</span>
             <button
               type="button"
               onClick={() => nav.push({ name: "chart", gameId: g.id })}
               className="text-slate-400 hover:text-[#b45309] shrink-0"
               aria-label="Chart & Info"
             >
-              <Info size={16} />
+              <Info size={17} />
             </button>
           </div>
-          <div className="text-[19px] font-black text-[#111827] tracking-wider mt-0.5">{text}</div>
+          <div className="text-[21px] font-black text-[#111827] tracking-wider mt-0.5">{text}</div>
         </div>
 
         <span className={`px-2.5 py-1 rounded-full text-[11px] font-bold border flex items-center gap-1 shrink-0 ${statusCls}`}>
@@ -144,13 +144,15 @@ export function Home({ nav, openMenu }: { nav: Nav; openMenu: () => void }) {
         </div>
       </div>
 
-      <div className="px-3 pt-3 pb-24 space-y-3">
-        {/* 4 Quick Actions */}
-        <div className="rounded-2xl bg-[#fdf4d7] border border-[#f0d990] px-2 py-2.5 grid grid-cols-4 gap-1 shadow-xs">
-          <QuickTile icon={<ArrowDownToLine size={20} />} label="Deposit" onClick={() => nav.push({ name: "deposit" })} />
-          <QuickTile icon={<ArrowUpFromLine size={20} />} label="Withdraw" onClick={() => nav.push({ name: "withdraw" })} />
-          <QuickTile icon={<MessageCircle size={20} />} label="WhatsApp" href={whatsappLink(s.contact.whatsapp)} />
-          <QuickTile icon={<Phone size={20} />} label="Call Us" href={`tel:${s.contact.phone}`} />
+      <div className="px-3 pt-2 pb-24 space-y-3">
+        {/* Sticky 4 Quick Actions + Amount stays visible while scrolling */}
+        <div className="sticky top-[57px] z-10 bg-[#f7f3e8]/95 backdrop-blur pt-1 pb-1.5 -mx-3 px-3">
+          <div className="rounded-2xl bg-[#fdf4d7] border border-[#f0d990] px-2 py-2.5 grid grid-cols-4 gap-1 shadow-xs">
+            <QuickTile icon={<ArrowDownToLine size={20} />} label="Deposit" onClick={() => nav.push({ name: "deposit" })} />
+            <QuickTile icon={<ArrowUpFromLine size={20} />} label="Withdraw" onClick={() => nav.push({ name: "withdraw" })} />
+            <QuickTile icon={<MessageCircle size={20} />} label="WhatsApp" href={whatsappLink(s.contact.whatsapp)} />
+            <QuickTile icon={<Phone size={20} />} label="Call Us" href={`tel:${s.contact.phone}`} />
+          </div>
         </div>
 
         {/* 3 Category Pills */}
