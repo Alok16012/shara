@@ -82,7 +82,7 @@ export function CustomerSell() {
 
   const cell = (v: string) => {
     const a = amountOf(v);
-    return <div key={v} className={`rounded border text-center py-1.5 ${a ? "border-[#d97706] bg-[#d97706]/5" : "border-slate-200"}`}><div className="text-sm font-semibold text-slate-800">{v}</div><div className={`text-xs ${a ? "text-[#d97706] font-semibold" : "text-slate-400"}`}>{a}</div></div>;
+    return <div key={v} className={`rounded border text-center py-1.5 ${a ? "border-[#0d6efd] bg-[#0d6efd]/5" : "border-slate-200"}`}><div className="text-sm font-semibold text-slate-800">{v}</div><div className={`text-xs ${a ? "text-[#0d6efd] font-semibold" : "text-slate-400"}`}>{a}</div></div>;
   };
 
   return (

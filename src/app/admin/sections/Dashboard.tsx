@@ -40,7 +40,7 @@ export function Dashboard({ go }: { go: (r: string) => void }) {
 
   const deps = s.txns.filter((x) => isCredited(x) && x.mode !== "Manual").slice().reverse();
   const kpis = [
-    { l: "Active Users", v: active, icon: <Users size={56} />, bg: "#d97706", to: "users" },
+    { l: "Active Users", v: active, icon: <Users size={56} />, bg: "#0d6efd", to: "users" },
     { l: "Today Registration", v: s.users.filter((u) => u.joined.startsWith(t)).length, icon: <UserRound size={56} />, bg: "#1c8cf0", to: "users" },
     { l: "Games", v: s.games.filter((g) => g.active).length, icon: <Dices size={56} />, bg: "#3fa4f5", to: "games/main" },
     { l: "Inactive Users", v: s.users.length - active, icon: <UserRound size={56} />, bg: "#0b4ea2", to: "users" },
@@ -120,7 +120,7 @@ export function Dashboard({ go }: { go: (r: string) => void }) {
             const x = ank.filter((b) => b.value === String(a));
             return (
               <div key={a} className="rounded-2xl overflow-hidden border-2 bg-white text-center" style={{ borderColor: ANK_COLORS[a] }}>
-                <div className="pt-4 font-semibold text-[#d97706]">Total Bids {x.length}</div>
+                <div className="pt-4 font-semibold text-[#0d6efd]">Total Bids {x.length}</div>
                 <div className="text-2xl font-semibold py-2">{sum(x, (b) => b.amount)}</div>
                 <div className="pb-4 text-slate-700">Total Bid Amount</div>
                 <div className="py-2.5 text-white font-semibold" style={{ background: ANK_COLORS[a] }}>Ank {a}</div>
@@ -165,7 +165,7 @@ export function Dashboard({ go }: { go: (r: string) => void }) {
           head={["#", "Name", "Mobile", "Status", "Wallet Balance", "Registered At", "Action"]}
           rows={s.users.slice().reverse().slice(0, 10).map((u, i) => [
             i + 1,
-            <button key="n" className="text-left font-semibold hover:text-[#d97706]" onClick={() => go(`users/${u.id}`)}>{u.name}</button>,
+            <button key="n" className="text-left font-semibold hover:text-[#0d6efd]" onClick={() => go(`users/${u.id}`)}>{u.name}</button>,
             u.mobile,
             <span key="s" className={u.status === "active" ? "text-emerald-600 font-semibold" : "text-rose-600 font-semibold"}>{u.status === "active" ? "Active" : "Inactive"}</span>,
             inr(u.balance),

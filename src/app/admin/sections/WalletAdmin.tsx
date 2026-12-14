@@ -110,7 +110,7 @@ export function WithdrawManagement({ go }: { go: (r: string) => void }) {
       <DataTable key={tab} head={["Sr No", "User Name", "Mobile", "Amount", "Pay To", "Wallet", "Date", "Time", "Action / Status"]}
         rows={list.map((x, i) => {
           const u = findUser(s, x.userId);
-          return [i + 1, u ? <button key="u" className="hover:text-[#d97706]" onClick={() => go(`users/${u.id}`)}>{u.name}</button> : "Deleted User", u?.mobile ?? "—", <b key="a">{inr(x.amount)}</b>, <span key="p" className="whitespace-normal">{x.payTo}</span>, u ? inr(u.balance) : "—", fmtDate(x.date), fmtTime(x.time),
+          return [i + 1, u ? <button key="u" className="hover:text-[#0d6efd]" onClick={() => go(`users/${u.id}`)}>{u.name}</button> : "Deleted User", u?.mobile ?? "—", <b key="a">{inr(x.amount)}</b>, <span key="p" className="whitespace-normal">{x.payTo}</span>, u ? inr(u.balance) : "—", fmtDate(x.date), fmtTime(x.time),
             x.status === "pending" ? <div key="b" className="flex gap-1.5"><Btn size="sm" variant="green" onClick={() => act(x.id, "approved")}>Approve</Btn><Btn size="sm" variant="red" onClick={() => act(x.id, "rejected")}>Reject</Btn></div>
               : x.status === "approved" ? <Badge key="s" tone="green">Approved</Badge> : <Badge key="s" tone="red">Rejected · Refunded</Badge>];
         })}

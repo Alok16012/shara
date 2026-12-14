@@ -1298,6 +1298,6 @@ input, select {
   outline: none;
   font-size: 14px;
 }
-.admin-input:focus { border-color: #f59e0b; box-shadow: 0 0 0 3px rgba(245,158,11,.2); }
+.admin-input:focus { border-color: #86b7fe; box-shadow: 0 0 0 3px rgba(13,110,253,.18); }
 
 #nl-badge-frame { display: none !important; }

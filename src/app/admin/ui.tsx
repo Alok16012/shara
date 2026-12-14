@@ -90,11 +90,11 @@ export function Card({ title, right, children, className = "" }: { title?: React
 type BtnVariant = "brand" | "ghost" | "green" | "red" | "dark" | "amber";
 export function Btn({ variant = "brand", size = "md", className = "", ...p }: React.ButtonHTMLAttributes<HTMLButtonElement> & { variant?: BtnVariant; size?: "sm" | "md" }) {
   const v = {
-    brand: "bg-[#d97706] text-white hover:bg-[#0b5ed7]",
+    brand: "bg-[#0d6efd] text-white hover:bg-[#0b5ed7]",
     ghost: "bg-white text-slate-700 border border-slate-300 hover:bg-slate-50",
     green: "bg-[#28a745] text-white hover:bg-[#218838]",
     red: "bg-[#dc3545] text-white hover:bg-[#c82333]",
-    dark: "bg-[#1f160a] text-white hover:bg-[#3d280d]",
+    dark: "bg-[#0e1a3a] text-white hover:bg-[#1a2a55]",
     amber: "bg-[#f5b301] text-white hover:bg-[#e0a300]",
   }[variant];
   const s = size === "sm" ? "px-2.5 py-1 text-xs rounded" : "px-4 py-2 text-sm rounded-md";
@@ -112,7 +112,7 @@ export function Field({ label, children, className = "" }: { label: string; chil
 
 export type Tone = "green" | "red" | "amber" | "blue" | "gray" | "orange";
 export function Badge({ tone, children }: { tone: Tone; children: React.ReactNode }) {
-  const c = { green: "bg-[#28a745]", red: "bg-[#dc3545]", amber: "bg-[#f5b301]", blue: "bg-[#d97706]", gray: "bg-slate-400", orange: "bg-[#fd7e14]" }[tone];
+  const c = { green: "bg-[#28a745]", red: "bg-[#dc3545]", amber: "bg-[#f5b301]", blue: "bg-[#0d6efd]", gray: "bg-slate-400", orange: "bg-[#fd7e14]" }[tone];
   return <span className={`inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold text-white whitespace-nowrap ${c}`}>{children}</span>;
 }
 
@@ -182,7 +182,7 @@ export function DataTable({ head, rows, text, pageSize = 10 }: { head: React.Rea
           {nums.map((i, k) => (
             <span key={i} className="flex items-center gap-1">
               {k > 0 && nums[k - 1] !== i - 1 && <span className="px-1">…</span>}
-              <button onClick={() => setPage(i)} className={`min-w-8 px-2 py-1 rounded border ${i === p ? "bg-[#d97706] text-white border-[#d97706]" : "border-slate-200"}`}>{i + 1}</button>
+              <button onClick={() => setPage(i)} className={`min-w-8 px-2 py-1 rounded border ${i === p ? "bg-[#0d6efd] text-white border-[#0d6efd]" : "border-slate-200"}`}>{i + 1}</button>
             </span>
           ))}
           <button disabled={p >= pages - 1} onClick={() => setPage(p + 1)} className="px-2.5 py-1 rounded disabled:text-slate-300">Next</button>
@@ -196,7 +196,7 @@ export function Tabs<T extends string>({ value, onChange, items }: { value: T; o
   return (
     <div className="flex flex-wrap border-b border-slate-200 mb-4">
       {items.map((it) => (
-        <button key={it.id} onClick={() => onChange(it.id)} className={`flex-1 min-w-24 px-4 py-2.5 text-sm -mb-px border-b-2 ${value === it.id ? "text-[#d97706] border-[#d97706] font-semibold" : "text-slate-500 border-transparent"}`}>{it.label}</button>
+        <button key={it.id} onClick={() => onChange(it.id)} className={`flex-1 min-w-24 px-4 py-2.5 text-sm -mb-px border-b-2 ${value === it.id ? "text-[#0d6efd] border-[#0d6efd] font-semibold" : "text-slate-500 border-transparent"}`}>{it.label}</button>
       ))}
     </div>
   );

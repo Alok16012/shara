@@ -66,7 +66,7 @@ export function UsersPage({ go }: { go: (r: string) => void }) {
         head={["Sr No", "Name", "Mobile", "Status", "Betting Mode", "Wallet Balance", "Created At", "Action"]}
         rows={list.map((u, i) => [
           i + 1,
-          <button key="n" className="text-left hover:text-[#d97706] whitespace-normal max-w-44 font-medium" onClick={() => go(`users/${u.id}`)}>{u.name}</button>,
+          <button key="n" className="text-left hover:text-[#0d6efd] whitespace-normal max-w-44 font-medium" onClick={() => go(`users/${u.id}`)}>{u.name}</button>,
           <a key="m" href={wa(u.mobile)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1"><MessageCircle size={13} className="text-emerald-500" />{u.mobile}</a>,
           <span key="s" className={u.status === "active" ? "text-emerald-600 font-semibold" : "text-rose-600 font-semibold"}>{u.status === "active" ? "Active" : "Inactive"}</span>,
           <div key="b" className="flex items-center gap-1.5">
@@ -78,7 +78,7 @@ export function UsersPage({ go }: { go: (r: string) => void }) {
           u.balance.toFixed(2),
           fmtStamp(u.joined),
           <div key="act" className="flex items-center gap-1">
-            <button onClick={() => go(`users/${u.id}`)} className="p-1.5 text-slate-600 hover:text-[#d97706]" aria-label="Edit"><Pencil size={15} /></button>
+            <button onClick={() => go(`users/${u.id}`)} className="p-1.5 text-slate-600 hover:text-[#0d6efd]" aria-label="Edit"><Pencil size={15} /></button>
           </div>,
         ])}
         text={list.map((u) => `${u.name} ${u.mobile}`)} />
@@ -104,7 +104,7 @@ export function UserDetail({ id, go }: { id: number; go: (r: string) => void }) 
   const [editing, setEditing] = useState<Bid | null>(null);
   const [showPw, setShowPw] = useState(true); // admin reads it out when a user forgets their password
   const u = s.users.find((x) => x.id === id);
-  if (!u) return <Card><p>User not found. <button className="text-[#d97706]" onClick={() => go("users")}>Back to users</button></p></Card>;
+  if (!u) return <Card><p>User not found. <button className="text-[#0d6efd]" onClick={() => go("users")}>Back to users</button></p></Card>;
 
   const tx = s.txns.filter((x) => x.userId === id);
   const deposits = tx.filter((x) => x.type === "deposit").reverse();
@@ -185,7 +185,7 @@ export function UserDetail({ id, go }: { id: number; go: (r: string) => void }) 
           <div className="flex flex-wrap gap-2 mt-4">
             <span className="px-3 py-1.5 rounded-full text-xs font-semibold text-white bg-[#28a745]">Total Deposit: {sum(approvedDeposits, (x) => x.amount)}</span>
             <span className="px-3 py-1.5 rounded-full text-xs font-semibold text-white bg-[#dc3545]">Total Withdraw: {sum(withdraws.filter((w) => w.status === "approved"), (x) => x.amount)}</span>
-            <span className="px-3 py-1.5 rounded-full text-xs font-semibold text-white bg-[#d97706]">Total Bid: {sum(live, (b) => b.amount)}</span>
+            <span className="px-3 py-1.5 rounded-full text-xs font-semibold text-white bg-[#0d6efd]">Total Bid: {sum(live, (b) => b.amount)}</span>
             <span className="px-3 py-1.5 rounded-full text-xs font-semibold text-white bg-[#fd7e14]">Total Winning: {sum(live, (b) => b.win ?? 0)}</span>
           </div>
         </Card>

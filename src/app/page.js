@@ -188,18 +188,8 @@ export default function HomePage() {
     [apiFetch, notify]
   );
 
-  const openPlay = (slug) => {
-    if (!bootstrap?.user) {
-      setPendingPlaySlug(slug || 'kalyan');
-      setAuthModal(true);
-      notify('Please login or register to place a bet');
-      return;
-    }
-    const target = slug || 'kalyan';
-    setPlayMarket(target);
-    const m = markets.find((x) => x.slug === target);
-    if (m?.windowState === 'OPEN_CLOSED') setPlaySession('CLOSE');
-    setPlayModal(true);
+  const openPlay = () => {
+    window.location.href = '/play';
   };
 
   const handleAuthSuccess = async (res, msg) => {
@@ -382,9 +372,9 @@ export default function HomePage() {
                   <p className="hero-sub">Play Big. <span>Win Big.</span></p>
                   <p className="hero-hindi">नए आरंभ में आपका स्वागत है ✨</p>
                   <div className="hero-cta-row desktop-only-cta">
-                    <button className="btn-amber-pill" onClick={() => setApkModal(true)} type="button">
+                    <a className="btn-amber-pill" href="/sara777.apk" download="SARA777.apk" onClick={() => notify('Downloading SARA777.apk...')}>
                       🤖 DOWNLOAD APP
-                    </button>
+                    </a>
                     <button className="btn-soft-pill" onClick={() => openPlay('kalyan')} type="button">
                       ▶ PLAY NOW (3-TAP)
                     </button>
@@ -398,12 +388,12 @@ export default function HomePage() {
                 </div>
               </div>
               <div className="container mobile-download-wrap">
-                <button className="btn-amber-pill full-width download-app-btn" onClick={() => setApkModal(true)} type="button">
+                <a className="btn-amber-pill full-width download-app-btn" href="/sara777.apk" download="SARA777.apk" onClick={() => notify('Downloading SARA777.apk...')}>
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                     <path d="M17.6 9.48l1.84-3.18c.16-.31.04-.69-.26-.85-.29-.15-.65-.06-.83.22l-1.88 3.24a11.43 11.43 0 0 0-8.94 0L5.65 5.67c-.19-.29-.55-.38-.84-.22-.3.16-.42.54-.26.85l1.84 3.18C4.88 10.67 3.84 12.23 3.55 14h16.9c-.29-1.77-1.33-3.33-2.85-4.52zM9 12.5c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm6 0c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zM5 15v5c0 .55.45 1 1 1h1v2.5c0 .83.67 1.5 1.5 1.5s1.5-.67 1.5-1.5V21h4v2.5c0 .83.67 1.5 1.5 1.5s1.5-.67 1.5-1.5V21h1c.55 0 1-.45 1-1v-5H5z"/>
                   </svg>
                   DOWNLOAD APP
-                </button>
+                </a>
               </div>
               <div className="hero-gold-line" />
             </div>
@@ -1328,9 +1318,9 @@ export default function HomePage() {
       {showFloatingBar && (
         <div className="floating-scroll-actions">
           <div className="floating-left">
-            <button className="float-apk-btn" onClick={() => setApkModal(true)} type="button">
+            <a className="float-apk-btn" href="/sara777.apk" download="SARA777.apk" onClick={() => notify('Downloading SARA777.apk...')}>
               ⬇ APK
-            </button>
+            </a>
             <button
               className="float-wa-btn"
               onClick={() => notify(`WhatsApp Support: ${bootstrap?.settings?.whatsappSupport || '+91-98765-00777'}`)}

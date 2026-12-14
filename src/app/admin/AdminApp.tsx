@@ -69,7 +69,7 @@ export function Logo({ name }: { name: string }) {
   return (
     <div className="bg-white rounded px-2.5 py-1.5 flex items-center gap-2 select-none shadow-sm">
       <img src="/icon.png" alt="Logo" className="w-7 h-7 rounded-md object-cover" />
-      <div className="font-bold text-[#1f160a] leading-none text-[15px]" style={{ fontFamily: "var(--font-cinzel)" }}>{name}</div>
+      <div className="font-bold text-[#0e1a3a] leading-none text-[15px]" style={{ fontFamily: "var(--font-cinzel)" }}>{name}</div>
     </div>
   );
 }
@@ -111,7 +111,7 @@ class AdminErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryStat
                 this.setState({ hasError: false, error: null });
                 window.location.hash = "dashboard";
               }}
-              className="bg-[#d97706] hover:bg-blue-600 text-white text-xs font-semibold px-4 py-2 rounded-lg"
+              className="bg-[#0d6efd] hover:bg-blue-600 text-white text-xs font-semibold px-4 py-2 rounded-lg"
             >
               Back to Dashboard
             </button>
@@ -181,7 +181,7 @@ function Console({ adminUser, onLogout }: { adminUser: AdminUser; onLogout: () =
 
   return (
     <div className="min-h-dvh bg-[#f4f6f9] text-slate-800">
-      <header className="sticky top-0 z-30 h-[68px] bg-[#1f160a] flex items-center gap-3 px-4">
+      <header className="sticky top-0 z-30 h-[68px] bg-[#0e1a3a] flex items-center gap-3 px-4">
         <button className="text-white/80 p-1.5 lg:hidden" onClick={() => setDrawer(true)} aria-label="Menu"><Menu size={22} /></button>
         <Logo name={state.settings.appName} />
         <button onClick={() => nav("dashboard")} className="hidden sm:inline-flex items-center gap-2 bg-[#f5b301] text-white font-medium px-4 py-2 rounded-md ml-2"><Home size={16} /> View Dashboard</button>
@@ -217,7 +217,7 @@ function Console({ adminUser, onLogout }: { adminUser: AdminUser; onLogout: () =
 
       <div className="flex">
         {drawer && <div className="fixed inset-0 bg-black/40 z-30 lg:hidden" onClick={() => setDrawer(false)} />}
-        <aside className={`fixed lg:sticky top-[68px] z-40 h-[calc(100dvh-68px)] w-64 shrink-0 bg-[#1f160a] text-[#d6dbef] overflow-y-auto no-scrollbar transition-transform ${drawer ? "translate-x-0" : "-translate-x-full lg:translate-x-0"}`}>
+        <aside className={`fixed lg:sticky top-[68px] z-40 h-[calc(100dvh-68px)] w-64 shrink-0 bg-[#0e1a3a] text-[#d6dbef] overflow-y-auto no-scrollbar transition-transform ${drawer ? "translate-x-0" : "-translate-x-full lg:translate-x-0"}`}>
           <nav className="pb-10">
             {NAV.map((n) => {
               if (!("group" in n)) {
@@ -241,7 +241,7 @@ function Console({ adminUser, onLogout }: { adminUser: AdminUser; onLogout: () =
 
         <main className="flex-1 min-w-0 p-4 lg:p-6 pb-16" key={route}>
           {page !== "dashboard" && CRUMB[page] && <div className="text-[11px] tracking-wider uppercase mb-4 flex gap-2 text-slate-400">
-            {crumbs.map((c, i) => <span key={i} className="flex gap-2">{i > 0 && <span>/</span>}<span className={i === 0 ? "text-[#d97706]" : ""}>{c}</span></span>)}
+            {crumbs.map((c, i) => <span key={i} className="flex gap-2">{i > 0 && <span>/</span>}<span className={i === 0 ? "text-[#0d6efd]" : ""}>{c}</span></span>)}
           </div>}
           <div className="fadein">
             <AdminErrorBoundary key={route}>{body}</AdminErrorBoundary>
@@ -307,7 +307,7 @@ function AdminLogin({ onLogin }: { onLogin: (user: AdminUser) => void }) {
     <div className="min-h-dvh grid place-items-center bg-[#f4f6f9] px-4">
       <div className="w-full max-w-sm bg-white rounded-xl shadow-lg p-7 border border-slate-200">
         <div className="flex justify-center">
-          <div className="bg-[#1f160a] rounded-lg p-3 shadow-md">
+          <div className="bg-[#0e1a3a] rounded-lg p-3 shadow-md">
             <Logo name={state.settings.appName || "SARA777"} />
           </div>
         </div>
@@ -346,7 +346,7 @@ function AdminLogin({ onLogin }: { onLogin: (user: AdminUser) => void }) {
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-[#d97706] hover:bg-blue-600 active:bg-blue-700 transition text-white font-semibold py-2.5 rounded-md mt-2 shadow"
+            className="w-full bg-[#0d6efd] hover:bg-blue-600 active:bg-blue-700 transition text-white font-semibold py-2.5 rounded-md mt-2 shadow"
           >
             {loading ? "Verifying..." : "Sign In to Admin"}
           </button>

@@ -155,7 +155,7 @@ export function MainSetting() {
                     type="button"
                     onClick={handleTestSms}
                     disabled={testLoading || testMobile.length !== 10}
-                    className="bg-[#1f160a] text-white px-3 py-1.5 rounded-md text-xs font-semibold hover:bg-blue-900 transition disabled:opacity-50"
+                    className="bg-[#0e1a3a] text-white px-3 py-1.5 rounded-md text-xs font-semibold hover:bg-blue-900 transition disabled:opacity-50"
                   >
                     {testLoading ? "Sending..." : "Send Test SMS"}
                   </button>

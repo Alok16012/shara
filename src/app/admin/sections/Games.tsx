@@ -101,7 +101,7 @@ export function GameNames({ cat }: { cat: Cat }) {
           g.offDays?.length ? <span key="o" className="text-rose-600 font-medium">{g.offDays.map((d) => DAYS[d]).join(", ")}</span> : <span key="o" className="text-slate-400">Open all days</span>,
           <YesNo key="a" on={g.active} onChange={() => update((d) => { const x = d.games.find((y) => y.id === g.id)!; x.active = !x.active; log(d, "Game Status", `${x.name} → ${x.active ? "active" : "inactive"}`); })} />,
           <div key="act" className="flex items-center gap-1">
-            <button className="p-1.5 text-slate-600 hover:text-[#d97706]" onClick={() => setEdit({ ...g, offDays: g.offDays ?? [] })} aria-label="Edit" title="Edit Game"><Pencil size={15} /></button>
+            <button className="p-1.5 text-slate-600 hover:text-[#0d6efd]" onClick={() => setEdit({ ...g, offDays: g.offDays ?? [] })} aria-label="Edit" title="Edit Game"><Pencil size={15} /></button>
             <button className="p-1.5 text-rose-500 hover:text-rose-700" onClick={() => removeGame(g)} aria-label="Delete" title="Delete Game"><Trash2 size={15} /></button>
           </div>])}
         text={games.map((g) => g.name)} />
@@ -162,7 +162,7 @@ export function GameNumbers() {
   const block = (title: string, list: string[], cols: string) => (
     <Card title={title} className="mb-5">
       <div className={`grid ${cols} gap-3`}>
-        {list.map((n) => <div key={n} className="border border-[#d97706]/60 text-[#d97706] rounded text-center py-1.5 text-sm">{n}</div>)}
+        {list.map((n) => <div key={n} className="border border-[#0d6efd]/60 text-[#0d6efd] rounded text-center py-1.5 text-sm">{n}</div>)}
       </div>
     </Card>
   );
