@@ -38,6 +38,8 @@ const GAME_RATE_CARDS = [
   { name: 'FULL SANGAM DIGITS', rate: '₹1 KA ₹10000' },
 ];
 
+import { SaraLogoSvg } from './components/Logo';
+
 export default function HomePage() {
   const [token, setToken] = useState('');
   const [bootstrap, setBootstrap] = useState(null);
@@ -250,8 +252,7 @@ export default function HomePage() {
                 setMobileMenu(false);
               }}
             >
-              <span className="brand-badge">S</span>
-              <span className="brand-text">SARA777</span>
+              <SaraLogoSvg width={72} />
             </a>
           </div>
 
