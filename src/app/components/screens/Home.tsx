@@ -180,7 +180,7 @@ export function Home({ nav, openMenu }: { nav: Nav; openMenu: () => void }) {
       </div>
 
       {/* Scrollable Market Cards */}
-      <div className="px-3 pt-2.5 pb-24 space-y-2.5">
+      <div className="px-3 pt-2.5 pb-4 space-y-2.5">
         {games.map((g) => (
           <MarketCard key={g.id} g={g} nav={nav} now={now} />
         ))}
@@ -197,7 +197,7 @@ export function MarketList({ nav, cat }: { nav: Nav; cat: "starline" | "gali" })
   return (
     <>
       <Header title={cat === "starline" ? "Starline" : "Jackpot"} onBack={nav.back} />
-      <div className="px-3 pt-3 pb-24 space-y-2.5">
+      <div className="px-3 pt-3 pb-4 space-y-2.5">
         <div className="rounded-xl px-4 py-3 text-sm text-[#92400e] bg-[#fdf4d7] border border-[#f0d990] font-medium">
           {quizMode ? "Pick any slot to start an analytical quiz." : cat === "starline" ? "Hourly single-ank and pana games. Pick any slot to bid." : "Daily jackpot games: left digit, right digit and jodi."}
         </div>
