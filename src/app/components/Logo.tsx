@@ -1,79 +1,69 @@
-// Brand logo for SARA777: gold emblem on warm amber theme.
+// Brand logo for SARA777: yellow circle + black top bar + "Sara" + "777"
 
-import { QUIZ_APP_NAME, QUIZ_LOGO, getCachedQuizMode } from "../lib/brand";
-
-const GOLD = "linear-gradient(180deg,#fff6d0 0%,#f7d774 30%,#e5ad3e 60%,#b9781a 85%,#f3cf6b 100%)";
-const goldText: React.CSSProperties = {
-  backgroundImage: GOLD,
-  WebkitBackgroundClip: "text",
-  backgroundClip: "text",
-  color: "transparent",
-  filter: "drop-shadow(0 2px 2px rgba(0,0,0,.45))",
-};
-
-/** SARA777 square logo. `px` = rendered width/height. */
-export function QuizLogo({ px, className = "" }: { px: number; className?: string }) {
+/** Crisp vector Sara777 logo matching the brand mark. */
+export function SaraLogoSvg({ width = 120 }: { width?: number }) {
+  const height = Math.round(width * 0.72);
   return (
-    <img
-      src={QUIZ_LOGO}
-      alt={QUIZ_APP_NAME}
-      width={px}
-      height={px}
-      className={`select-none object-cover shadow-2xl drop-shadow-[0_12px_24px_rgba(0,0,0,0.45)] border border-[#f5c542]/30 ${className}`}
-      style={{ width: px, height: px, borderRadius: "22%" }}
-    />
+    <svg
+      width={width}
+      height={height}
+      viewBox="0 0 220 158"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className="select-none shrink-0"
+      aria-label="Sara 777"
+    >
+      {/* Yellow-gold circle behind "Sa" */}
+      <circle cx="64" cy="72" r="56" fill="#F5A800" />
+      {/* Top black horizontal bar */}
+      <rect x="42" y="34" width="166" height="6.5" rx="3.25" fill="#111111" />
+      {/* "Sara" wordmark */}
+      <text
+        x="40"
+        y="99"
+        fill="#111111"
+        fontFamily="Inter, system-ui, -apple-system, sans-serif"
+        fontWeight="600"
+        fontSize="66"
+        letterSpacing="-1.5"
+      >
+        Sara
+      </text>
+      {/* "777" below right */}
+      <text
+        x="128"
+        y="148"
+        fill="#111111"
+        fontFamily="Inter, system-ui, -apple-system, sans-serif"
+        fontWeight="900"
+        fontSize="42"
+        letterSpacing="1"
+      >
+        777
+      </text>
+    </svg>
   );
 }
 
-/** `size` scales the logo; shows the SARA777 logo across splash, auth and headers. */
-export function Logo({ size = 44, boxed = false, quiz }: { size?: number; boxed?: boolean; quiz?: boolean }) {
-  const isQuiz = quiz !== undefined ? quiz : getCachedQuizMode();
-  if (isQuiz || boxed) {
-    const px = boxed ? Math.max(72, Math.round(size * 3.2)) : Math.max(64, Math.round(size * 3.4));
-    return <QuizLogo px={px} />;
-  }
+export function QuizLogo({ px, className = "" }: { px: number; className?: string }) {
   return (
-    <div className="flex flex-col items-center leading-none select-none" style={{ gap: size * 0.14 }}>
-      <QuizLogo px={Math.round(size * 1.9)} />
-      <span
-        style={{
-          ...goldText,
-          fontFamily: "var(--font-cinzel)",
-          fontWeight: 900,
-          fontSize: size * 0.72,
-          letterSpacing: size * 0.04,
-          lineHeight: 1.1,
-        }}
-      >
-        SARA777
-      </span>
+    <div className={`inline-flex items-center justify-center bg-white rounded-2xl p-2 shadow-md border border-[#ece5d3] ${className}`}>
+      <SaraLogoSvg width={Math.max(72, px)} />
     </div>
   );
 }
 
-/** One-line wordmark for headers: SARA777 icon + gold wordmark. */
-export function Wordmark({ name, size = 20 }: { name: string; size?: number; quiz?: boolean }) {
-  const displayName = name.trim() || QUIZ_APP_NAME;
+/** `size` scales the logo across splash, auth and drawer. */
+export function Logo({ size = 44, boxed = false }: { size?: number; boxed?: boolean; quiz?: boolean }) {
+  const w = boxed ? Math.max(96, Math.round(size * 2.4)) : Math.max(88, Math.round(size * 2.2));
+  return <SaraLogoSvg width={w} />;
+}
+
+/** Compact one-line wordmark for headers. */
+export function Wordmark({ size = 20 }: { name?: string; size?: number; quiz?: boolean }) {
   return (
-    <span className="flex items-center gap-2 truncate" style={{ fontSize: size }}>
-      <img
-        src={QUIZ_LOGO}
-        alt={displayName}
-        width={size * 1.6}
-        height={size * 1.6}
-        className="select-none object-cover shrink-0 border border-[#f5c542]/30"
-        style={{ width: size * 1.6, height: size * 1.6, borderRadius: "22%" }}
-      />
-      <span
-        className="truncate font-extrabold tracking-wide"
-        style={{
-          ...goldText,
-          fontFamily: "var(--font-cinzel)",
-          fontWeight: 900,
-        }}
-      >
-        {displayName.toUpperCase()}
-      </span>
+    <span className="inline-flex items-center shrink-0">
+      <SaraLogoSvg width={Math.round(size * 3.1)} />
     </span>
   );
 }
