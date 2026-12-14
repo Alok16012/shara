@@ -1017,6 +1017,57 @@ export default function HomePage() {
         )}
       </main>
 
+      <footer style={{ borderTop: '1px solid var(--border)', background: 'var(--surface)', padding: '28px 16px 88px', textAlign: 'center', marginTop: 24 }}>
+        <div className="container" style={{ maxWidth: 680, margin: '0 auto', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 16 }}>
+          <SaraLogoSvg width={86} />
+
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 12, textAlign: 'left', maxWidth: 420 }}>
+            <span style={{ width: 34, height: 34, borderRadius: '50%', border: '2px solid #dc2626', color: '#dc2626', fontWeight: 800, fontSize: 12, display: 'inline-grid', placeItems: 'center', flexShrink: 0 }}>
+              18+
+            </span>
+            <p style={{ margin: 0, fontSize: 13, lineHeight: 1.45, color: 'var(--muted)' }}>
+              Players need to be 18+ in order to register. Underage gambling is prohibited.
+            </p>
+          </div>
+
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 36, flexWrap: 'wrap', padding: '4px 0' }}>
+            <a href="https://www.begambleaware.org" target="_blank" rel="noreferrer" style={{ textDecoration: 'none', color: '#e5a922', fontWeight: 800, fontSize: 16, lineHeight: 1.1, textAlign: 'left' }}>
+              BeGamble<sup style={{ fontSize: 10 }}>®</sup><br />Aware<span style={{ fontWeight: 600, fontSize: 13 }}>.org</span>
+            </a>
+            <a href="https://www.gamblingtherapy.org" target="_blank" rel="noreferrer" style={{ textDecoration: 'none', color: '#e5a922', fontWeight: 900, fontSize: 16, lineHeight: 1.05, textAlign: 'left' }}>
+              gambling<br />therapy
+            </a>
+          </div>
+
+          <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '8px 12px', fontSize: 12.5, color: 'var(--text)', lineHeight: 1.6 }}>
+            <a href="/privacy-policy" style={{ color: 'inherit', textDecoration: 'none' }}>Privacy Policy</a>
+            <span style={{ color: 'var(--border)' }}>|</span>
+            <a href="/delete-account" style={{ color: 'inherit', textDecoration: 'none' }}>Data Deletion</a>
+            <span style={{ color: 'var(--border)' }}>|</span>
+            <a href="#top" onClick={(e) => { e.preventDefault(); setView('home'); }} style={{ color: 'inherit', textDecoration: 'none' }}>Terms &amp; Conditions</a>
+            <span style={{ color: 'var(--border)' }}>|</span>
+            <a href="#top" onClick={(e) => { e.preventDefault(); setView('home'); }} style={{ color: 'inherit', textDecoration: 'none' }}>Disclaimer</a>
+            <span style={{ color: 'var(--border)' }}>|</span>
+            <a href="#top" onClick={(e) => { e.preventDefault(); setView('home'); }} style={{ color: 'inherit', textDecoration: 'none' }}>About Us</a>
+            <span style={{ color: 'var(--border)' }}>|</span>
+            <a href="#top" onClick={(e) => { e.preventDefault(); setView('home'); }} style={{ color: 'inherit', textDecoration: 'none' }}>About the Game</a>
+            <span style={{ color: 'var(--border)' }}>|</span>
+            <a href="#top" onClick={(e) => { e.preventDefault(); setView('home'); }} style={{ color: 'inherit', textDecoration: 'none' }}>Game Rules</a>
+            <span style={{ color: 'var(--border)' }}>|</span>
+            <a href="#top" onClick={(e) => { e.preventDefault(); setView('home'); }} style={{ color: 'inherit', textDecoration: 'none' }}>Blog</a>
+          </div>
+
+          <p style={{ margin: 0, fontSize: 12.5, color: 'var(--muted)' }}>
+            Copyright © 2022-2026 <strong style={{ color: '#d97706', fontWeight: 700 }}>Sara777</strong>. All Rights Reserved.
+          </p>
+
+          <div style={{ display: 'inline-flex', alignItems: 'center', borderRadius: 4, overflow: 'hidden', border: '1px solid #1e293b', fontSize: 10, fontWeight: 800, letterSpacing: 0.5 }}>
+            <span style={{ background: '#16a34a', color: '#fff', padding: '4px 7px' }}>✓</span>
+            <span style={{ background: '#111827', color: '#fff', padding: '4px 9px' }}>DMCA PROTECTED</span>
+          </div>
+        </div>
+      </footer>
+
       {/* Market Timing Info Modal */}
       {infoMarket && (() => {
         const add10Min = (timeStr) => {
