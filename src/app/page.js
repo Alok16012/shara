@@ -324,7 +324,7 @@ export default function HomePage() {
                   <span className="plus-dot">+</span>
                 </button>
               ) : (
-                <button className="btn-amber-pill" onClick={() => setAuthModal(true)} type="button">
+                <button className="btn-amber-pill" onClick={() => { window.location.href = '/play'; }} type="button">
                   Login / Register
                 </button>
               )}
@@ -347,7 +347,7 @@ export default function HomePage() {
                 {bootstrap.user.username} · ₹{bootstrap.wallet.totalBalance.toLocaleString('en-IN')}
               </button>
             ) : (
-              <button className="btn-amber-pill full-width" onClick={() => { setAuthModal(true); setMobileMenu(false); }} type="button">
+              <button className="btn-amber-pill full-width" onClick={() => { setMobileMenu(false); window.location.href = '/play'; }} type="button">
                 Login / Register
               </button>
             )}
