@@ -1489,13 +1489,7 @@ export default function HomePage() {
         <button className={`m-nav-btn ${view === 'charts' || view === 'chart-detail' ? 'active' : ''}`} onClick={() => setView('charts')} type="button">Charts</button>
         <button
           className={`m-nav-btn ${view === 'wallet' ? 'active' : ''}`}
-          onClick={() => {
-            if (!bootstrap?.user) setAuthModal(true);
-            else {
-              setView('wallet');
-              refreshWallet();
-            }
-          }}
+          onClick={() => { window.location.href = '/play'; }}
           type="button"
         >
           Account
