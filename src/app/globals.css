@@ -1262,7 +1262,7 @@ input, select {
 
 /* ---------- SARA777 Player App (Warm Cream + Yellow-Gold, matching reference) & Admin ---------- */
 .stage { min-height: 100dvh; background: #e8e3d5; display: flex; justify-content: center; color: #111827; }
-.app { position: relative; width: 100%; max-width: 430px; min-height: 100dvh; background: #f7f3e8; overflow-x: hidden; box-shadow: 0 0 40px rgba(0,0,0,.15); }
+.app { position: relative; width: 100%; max-width: 430px; min-height: 100dvh; background: #f7f3e8; overflow-x: clip; box-shadow: 0 0 40px rgba(0,0,0,.15); }
 .page-blue { min-height: 100dvh; background: #f7f3e8; color: #111827; }
 .page-light { min-height: 100dvh; background: #f7f3e8; color: #111827; }
 .ybtn { background: linear-gradient(90deg, #d4a017 0%, #f3c64f 100%); color: #111827; font-weight: 700; letter-spacing: .2px; box-shadow: 0 4px 12px rgba(212,160,23,.28); }
