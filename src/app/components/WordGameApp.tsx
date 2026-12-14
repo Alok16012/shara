@@ -303,7 +303,7 @@ function Shell() {
 
   return (
     <SessionCtx.Provider value={{ uid, toast: showToast }}>
-      <div key={stack.length + route.name} className={`fadein ${showBottomNav ? "pb-20" : "pb-10"} ${route.name === "home" || route.name === "list" ? "page-blue" : "page-light"}`}>{screen}</div>
+      <div key={stack.length + route.name} className={`fadein ${showBottomNav ? "pb-14" : "pb-6"} ${route.name === "home" || route.name === "list" ? "page-blue" : "page-light"}`}>{screen}</div>
       {showBottomNav && (
         <nav className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] z-30 bg-white border-t border-[#e5dec9] px-2 pt-1.5 pb-2 flex items-end justify-around shadow-[0_-4px_18px_rgba(0,0,0,0.06)]">
           <button onClick={() => nav.reset({ name: "bids" })} className={`flex flex-col items-center gap-0.5 px-2 py-1 text-[11px] font-semibold ${route.name === "bids" ? "text-[#b45309]" : "text-slate-600"}`}>
