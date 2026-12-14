@@ -32,7 +32,7 @@ function normalize(s: State): State {
         id: 999,
         name: "Master Admin",
         username: "admin",
-        password: "admin@777",
+        password: "admin@123",
         role: "Super Admin",
         active: true,
       },
@@ -196,7 +196,8 @@ export function StoreProvider({ children, fallback = null }: { children: React.R
 
   const update = useCallback(
     <R,>(fn: (draft: State) => R): R => {
-      const draft = structuredClone(ref.current!);
+      const base = ref.current || load();
+      const draft = JSON.parse(JSON.stringify(base)) as State;
       const out = fn(draft);
       ref.current = draft;
       save(draft);
