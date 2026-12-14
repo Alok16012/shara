@@ -1,12 +1,12 @@
 // AquaSMS / BulkSMS (login.aquasms.com) & Multi-Gateway OTP Service
 import { Capacitor, CapacitorHttp } from "@capacitor/core";
 
-export const DEFAULT_SMS_USERNAME = "8952074176otp";
-export const DEFAULT_SMS_API_KEY = "288171aa-5b01-4c7d-9d0a-4ac370a069d5";
-export const DEFAULT_SMS_SENDER_NAME = "CRTFUL";
-export const DEFAULT_SMS_PEID = "1201159222339095819";
-export const DEFAULT_SMS_TEMPLATE_ID = "1207168862846693121";
-export const DEFAULT_SMS_MESSAGE_TEMPLATE = "Your OTP code for verification is : {OTP} for aquasms  CRTFUL";
+export const DEFAULT_SMS_USERNAME = "MohdMustejab";
+export const DEFAULT_SMS_API_KEY = "0411d09b-d89e-413b-ac7d-3d78652e1234";
+export const DEFAULT_SMS_SENDER_NAME = "YPACSL";
+export const DEFAULT_SMS_PEID = "";
+export const DEFAULT_SMS_TEMPLATE_ID = "";
+export const DEFAULT_SMS_MESSAGE_TEMPLATE = "{OTP} is the OTP for TatVivah Do not share it with anyone -YENEKALPACS";
 export const MASTER_TEST_OTP = "1234";
 
 export interface SmsConfig {
