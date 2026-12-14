@@ -207,15 +207,19 @@ export function MarketList({ nav, cat }: { nav: Nav; cat: "starline" | "gali" })
   );
 }
 
-/** Past 14 days of results for one market (today at top). */
+/** Full historical chart for one market (all declared results + recent 30 days, newest at top). */
 export function Chart({ nav, gameId }: { nav: Nav; gameId: number }) {
   const { state } = useStore();
   const g = findGame(state, gameId);
-  const days = Array.from({ length: 14 }, (_, i) => addDays(-i));
+  const dateSet = new Set<string>(Array.from({ length: 30 }, (_, i) => addDays(-i)));
+  for (const r of state.results) {
+    if (r.gameId === gameId && r.date) dateSet.add(r.date);
+  }
+  const days = Array.from(dateSet).sort((a, b) => b.localeCompare(a));
   return (
     <>
       <Header title={`${g?.name ?? "Chart"} Chart`} onBack={nav.back} />
-      <div className="px-3 pt-3 space-y-2">
+      <div className="px-3 pt-3 pb-10 space-y-2">
         {g && days.map((d) => {
           const r = resultOf(state, g.id, d);
           return (
