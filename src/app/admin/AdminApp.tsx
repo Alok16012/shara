@@ -289,7 +289,10 @@ function AdminLogin({ onLogin }: { onLogin: (user: AdminUser) => void }) {
     setError(null);
     setLoading(true);
     try {
-      await reloadFromCloud();
+      await Promise.race([
+        reloadFromCloud(),
+        new Promise((resolve) => setTimeout(resolve, 3000)),
+      ]);
       const res = attempt((d) => loginAdmin(d, username, password));
       setLoading(false);
       if (!res.ok) {
