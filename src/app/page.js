@@ -754,6 +754,12 @@ export default function HomePage() {
                   <div className="rec-col"><div className="rec-head">King Jackpot Charts</div><div className="rec-list"><button className="rec-item" onClick={() => loadChartDetail(chartSlug, 'starline')} type="button">ALL KING JACKPOT</button>{jackpot.map((j) => <button key={j.time} className="rec-item" onClick={() => loadChartDetail(chartSlug, 'starline')} type="button">{j.time}</button>)}</div></div>
                 </div>
               </div>
+              <div className="card">
+                <h3>All Satta Matka Chart | Jodi Chart | Pana Chart | King Starline &amp; Jackpot Chart</h3>
+                <p className="muted" style={{ fontSize: '13.5px', marginTop: 8 }}>
+                  Click any market or hourly slot above to inspect full weekly Monday–Sunday records, Red Bracket highlights, and Starline matrices.
+                </p>
+              </div>
             </div>
           </section>
         )}
