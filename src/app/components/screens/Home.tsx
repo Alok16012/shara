@@ -39,15 +39,15 @@ export function MarketCard({ g, nav, now }: { g: Game; nav: Nav; now: Date }) {
       <div className="flex items-center gap-1.5">
         <div className="flex-1 min-w-0">
           <div className="text-[14.5px] font-black text-[#c88a0a] uppercase tracking-tight whitespace-nowrap truncate">{g.name}</div>
-          <div className="flex items-center gap-2 mt-1">
-            <span className="text-[19px] font-black text-[#111827] tracking-wider leading-none">{text}</span>
+          <div className="flex items-center gap-1.5 mt-1 flex-nowrap">
+            <span className="text-[16.5px] font-black text-[#111827] tracking-wide leading-none whitespace-nowrap">{text}</span>
             <button
               type="button"
               onClick={() => nav.push({ name: "chart", gameId: g.id })}
-              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#fdf4d7] border border-[#e5c158] text-[#92400e] text-[10.5px] font-extrabold shadow-2xs active:scale-95 transition shrink-0"
+              className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-[#fdf4d7] border border-[#e5c158] text-[#92400e] text-[10px] font-extrabold shadow-2xs active:scale-95 transition shrink-0 whitespace-nowrap"
               aria-label="Open Chart"
             >
-              <BarChart3 size={12} /> Chart
+              <BarChart3 size={11} /> Chart
             </button>
           </div>
         </div>
