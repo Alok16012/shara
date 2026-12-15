@@ -1068,11 +1068,6 @@ export default function HomePage() {
           <p style={{ margin: 0, fontSize: 12.5, color: 'var(--muted)' }}>
             Copyright © 2022-2026 <strong style={{ color: '#d97706', fontWeight: 700 }}>saramatka777.com (Sara777)</strong>. All Rights Reserved.
           </p>
-
-          <div style={{ display: 'inline-flex', alignItems: 'center', borderRadius: 4, overflow: 'hidden', border: '1px solid #1e293b', fontSize: 10, fontWeight: 800, letterSpacing: 0.5 }}>
-            <span style={{ background: '#16a34a', color: '#fff', padding: '4px 7px' }}>✓</span>
-            <span style={{ background: '#111827', color: '#fff', padding: '4px 9px' }}>CONTENT PROTECTED · SARAMATKA777.COM</span>
-          </div>
         </div>
       </footer>
 
