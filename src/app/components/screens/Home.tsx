@@ -35,24 +35,24 @@ export function MarketCard({ g, nav, now }: { g: Game; nav: Nav; now: Date }) {
     : "bg-rose-50 text-rose-600 border-rose-200";
 
   return (
-    <div className="bg-white rounded-2xl p-3.5 shadow-sm border border-[#ece5d3]">
-      <div className="flex items-center gap-2">
+    <div className="bg-white rounded-2xl p-3 shadow-sm border border-[#ece5d3]">
+      <div className="flex items-center gap-1.5">
         <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-1">
-            <span className="text-[16px] font-black text-[#c88a0a] uppercase tracking-tight leading-tight">{g.name}</span>
+          <div className="flex items-center gap-1 whitespace-nowrap">
+            <span className="text-[14px] font-black text-[#c88a0a] uppercase tracking-tight whitespace-nowrap">{g.name}</span>
             <button
               type="button"
               onClick={() => nav.push({ name: "chart", gameId: g.id })}
               className="text-slate-400 hover:text-[#b45309] shrink-0"
               aria-label="Chart & Info"
             >
-              <Info size={16} />
+              <Info size={15} />
             </button>
           </div>
-          <div className="text-[20px] font-black text-[#111827] tracking-wider mt-0.5">{text}</div>
+          <div className="text-[19px] font-black text-[#111827] tracking-wider mt-0.5">{text}</div>
         </div>
 
-        <span className={`px-2 py-1 rounded-full text-[10.5px] font-bold border flex items-center gap-1 shrink-0 ${statusCls}`}>
+        <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold border flex items-center gap-1 shrink-0 whitespace-nowrap ${statusCls}`}>
           <span className={`w-1.5 h-1.5 rounded-full ${st.anyOk && !holiday ? "bg-emerald-500" : "bg-rose-500"}`} />
           {statusLabel}
         </span>
@@ -60,20 +60,20 @@ export function MarketCard({ g, nav, now }: { g: Game; nav: Nav; now: Date }) {
         {quizMode ? (
           <button
             onClick={() => nav.push({ name: "quiz", gameId: g.id, title: `${g.name} Quiz` })}
-            className="px-3 py-1.5 rounded-full bg-gradient-to-r from-[#d4a017] to-[#f3c64f] text-[#111827] text-xs font-extrabold shadow-sm active:scale-95 transition flex items-center gap-1 shrink-0"
+            className="px-2.5 py-1.5 rounded-full bg-gradient-to-r from-[#d4a017] to-[#f3c64f] text-[#111827] text-[11px] font-extrabold shadow-sm active:scale-95 transition flex items-center gap-1 shrink-0 whitespace-nowrap"
           >
-            <Play size={12} fill="currentColor" /> Quiz
+            <Play size={11} fill="currentColor" /> Quiz
           </button>
         ) : (
           <button
             onClick={() => (st.anyOk ? nav.push({ name: "market", gameId: g.id }) : toast(holiday ? `${g.name} is closed today (holiday)` : "Betting is closed for today", "bad"))}
-            className={`px-3.5 py-1.5 rounded-full text-xs font-extrabold flex items-center gap-1 shrink-0 transition active:scale-95 ${
+            className={`px-3 py-1.5 rounded-full text-[11px] font-extrabold flex items-center gap-1 shrink-0 whitespace-nowrap transition active:scale-95 ${
               st.anyOk
                 ? "bg-gradient-to-r from-[#d4a017] to-[#f3c64f] text-[#111827] shadow-sm"
                 : "bg-[#eceae4] text-[#6b7280]"
             }`}
           >
-            <Play size={12} fill="currentColor" /> Play
+            <Play size={11} fill="currentColor" /> Play
           </button>
         )}
       </div>
