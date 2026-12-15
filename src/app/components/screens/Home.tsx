@@ -215,31 +215,7 @@ export function Chart({ nav, gameId }: { nav: Nav; gameId: number }) {
 
   if (!g) return null;
 
-  if (g.cat !== "main") {
-    const dateSet = new Set<string>(Array.from({ length: 30 }, (_, i) => addDays(-i)));
-    for (const r of state.results) {
-      if (r.gameId === gameId && r.date) dateSet.add(r.date);
-    }
-    const days = Array.from(dateSet).sort((a, b) => b.localeCompare(a));
-    return (
-      <>
-        <Header title={`${g.name} Chart`} onBack={nav.back} />
-        <div className="px-3 pt-3 pb-10 space-y-2">
-          {days.map((d) => {
-            const r = resultOf(state, g.id, d);
-            return (
-              <div key={d} className="bg-white rounded-xl border border-[#ece5d3] px-4 py-3 flex items-center justify-between shadow-xs">
-                <span className="text-slate-600 text-sm font-medium">{fmtDate(d)}</span>
-                <span className="font-extrabold text-[#b45309] tracking-widest">{resultText(g.cat, r)}</span>
-              </div>
-            );
-          })}
-        </div>
-      </>
-    );
-  }
-
-  // Group all declared results + recent 4 weeks into Mon-Sun weeks (newest first)
+  // Group all declared results + recent 4 weeks into Mon-Sun weeks (newest first) for ALL categories (main, starline, gali)
   const dayNames = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
   const dateSet = new Set<string>(Array.from({ length: 28 }, (_, i) => addDays(-i)));
   for (const r of state.results) {
@@ -257,16 +233,26 @@ export function Chart({ nav, gameId }: { nav: Nav; gameId: number }) {
     if (!weekMap.has(key)) {
       weekMap.set(key, {
         weekLabel: `${fmt(mon)}\nto\n${fmt(sun)}`,
-        entries: dayNames.map(() => ({ open: "***", jodi: "**", close: "***", isRed: false })),
+        entries: dayNames.map(() => ({ open: "***", jodi: g.cat === "starline" ? "*" : "**", close: "***", isRed: false })),
       });
     }
     const r = resultOf(state, g.id, dateStr);
     if (r && (r.openPana || r.closePana || r.jodi)) {
-      const open = r.openPana || "***";
-      const close = r.closePana || "***";
-      const jodi = r.openPana ? `${panaDigit(r.openPana)}${r.closePana ? panaDigit(r.closePana) : "*"}` : (r.jodi || "**");
-      const isRed = jodi.length === 2 && !jodi.includes("*") && (jodi[0] === jodi[1] || Math.abs(Number(jodi[0]) - Number(jodi[1])) === 5);
-      weekMap.get(key)!.entries[dow] = { open, jodi, close, isRed };
+      if (g.cat === "starline") {
+        const open = r.openPana || "***";
+        const ank = r.openPana ? panaDigit(r.openPana) : "*";
+        weekMap.get(key)!.entries[dow] = { open, jodi: ank, close: "", isRed: false };
+      } else if (g.cat === "gali") {
+        const jodi = r.jodi || "**";
+        const isRed = jodi.length === 2 && !jodi.includes("*") && (jodi[0] === jodi[1] || Math.abs(Number(jodi[0]) - Number(jodi[1])) === 5);
+        weekMap.get(key)!.entries[dow] = { open: "", jodi, close: "", isRed };
+      } else {
+        const open = r.openPana || "***";
+        const close = r.closePana || "***";
+        const jodi = r.openPana ? `${panaDigit(r.openPana)}${r.closePana ? panaDigit(r.closePana) : "*"}` : (r.jodi || "**");
+        const isRed = jodi.length === 2 && !jodi.includes("*") && (jodi[0] === jodi[1] || Math.abs(Number(jodi[0]) - Number(jodi[1])) === 5);
+        weekMap.get(key)!.entries[dow] = { open, jodi, close, isRed };
+      }
     }
   }
 
@@ -276,22 +262,24 @@ export function Chart({ nav, gameId }: { nav: Nav; gameId: number }) {
     <>
       <Header title={`${g.name} Chart`} onBack={nav.back} />
       <div className="px-3 pt-3 pb-10 space-y-3">
-        <div className="grid grid-cols-2 gap-2">
-          <button
-            type="button"
-            onClick={() => setMode("panel")}
-            className={`py-2 rounded-full text-xs font-extrabold transition ${mode === "panel" ? "bg-gradient-to-r from-[#d4a017] to-[#f3c64f] text-[#111827] shadow-xs" : "bg-white text-slate-600 border border-[#e5dec9]"}`}
-          >
-            Pana Chart
-          </button>
-          <button
-            type="button"
-            onClick={() => setMode("jodi")}
-            className={`py-2 rounded-full text-xs font-extrabold transition ${mode === "jodi" ? "bg-gradient-to-r from-[#d4a017] to-[#f3c64f] text-[#111827] shadow-xs" : "bg-white text-slate-600 border border-[#e5dec9]"}`}
-          >
-            Jodi Chart
-          </button>
-        </div>
+        {g.cat === "main" && (
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              onClick={() => setMode("panel")}
+              className={`py-2 rounded-full text-xs font-extrabold transition ${mode === "panel" ? "bg-gradient-to-r from-[#d4a017] to-[#f3c64f] text-[#111827] shadow-xs" : "bg-white text-slate-600 border border-[#e5dec9]"}`}
+            >
+              Pana Chart
+            </button>
+            <button
+              type="button"
+              onClick={() => setMode("jodi")}
+              className={`py-2 rounded-full text-xs font-extrabold transition ${mode === "jodi" ? "bg-gradient-to-r from-[#d4a017] to-[#f3c64f] text-[#111827] shadow-xs" : "bg-white text-slate-600 border border-[#e5dec9]"}`}
+            >
+              Jodi Chart
+            </button>
+          </div>
+        )}
 
         <div className="bg-white rounded-2xl border border-[#ece5d3] shadow-sm overflow-x-auto">
           <table className="w-full border-collapse text-center min-w-[540px]">
@@ -309,8 +297,15 @@ export function Chart({ nav, gameId }: { nav: Nav; gameId: number }) {
                   </td>
                   {w.entries.map((e, i) => (
                     <td key={i} className={`py-1.5 px-1 border-r last:border-r-0 border-[#f1ece0] ${e.isRed ? "text-[#dc2626]" : "text-[#111827]"}`}>
-                      {mode === "jodi" ? (
+                      {g.cat === "gali" || (g.cat === "main" && mode === "jodi") ? (
                         <span className="text-[14px] font-black">{e.jodi}</span>
+                      ) : g.cat === "starline" ? (
+                        <div className="inline-flex items-center justify-center gap-1 leading-none">
+                          <div className="flex flex-col text-[9px] font-semibold opacity-80">
+                            {e.open.split("").map((ch, k) => <span key={k}>{ch}</span>)}
+                          </div>
+                          <span className="text-[13px] font-black">{e.jodi}</span>
+                        </div>
                       ) : (
                         <div className="inline-flex items-center justify-center gap-0.5 leading-none">
                           <div className="flex flex-col text-[9px] font-semibold opacity-80">
