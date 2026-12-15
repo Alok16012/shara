@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ArrowDownToLine, ArrowUpFromLine, Clock, Info, MessageCircle, Phone, Play } from "lucide-react";
+import { ArrowDownToLine, ArrowUpFromLine, BarChart3, Clock, MessageCircle, Phone, Play } from "lucide-react";
 import { brandName } from "../../lib/brand";
 import { displayResult, findGame, isOffDay, marketState, resultOf } from "../../lib/engine";
 import { addDays, fmtDate, fmtTime, ymd } from "../../lib/format";
@@ -38,18 +38,18 @@ export function MarketCard({ g, nav, now }: { g: Game; nav: Nav; now: Date }) {
     <div className="bg-white rounded-2xl p-3 shadow-sm border border-[#ece5d3]">
       <div className="flex items-center gap-1.5">
         <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-1 whitespace-nowrap">
-            <span className="text-[14px] font-black text-[#c88a0a] uppercase tracking-tight whitespace-nowrap">{g.name}</span>
+          <div className="text-[14.5px] font-black text-[#c88a0a] uppercase tracking-tight whitespace-nowrap truncate">{g.name}</div>
+          <div className="flex items-center gap-2 mt-1">
+            <span className="text-[19px] font-black text-[#111827] tracking-wider leading-none">{text}</span>
             <button
               type="button"
               onClick={() => nav.push({ name: "chart", gameId: g.id })}
-              className="text-slate-400 hover:text-[#b45309] shrink-0"
-              aria-label="Chart & Info"
+              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#fdf4d7] border border-[#e5c158] text-[#92400e] text-[10.5px] font-extrabold shadow-2xs active:scale-95 transition shrink-0"
+              aria-label="Open Chart"
             >
-              <Info size={15} />
+              <BarChart3 size={12} /> Chart
             </button>
           </div>
-          <div className="text-[19px] font-black text-[#111827] tracking-wider mt-0.5">{text}</div>
         </div>
 
         <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold border flex items-center gap-1 shrink-0 whitespace-nowrap ${statusCls}`}>
