@@ -18,7 +18,7 @@ export const TYPE_LABEL: Record<GameType, string> = {
 export const CAT_TYPES: Record<Cat, GameType[]> = {
   main: ["single_ank", "jodi", "single_pana", "double_pana", "triple_pana", "half_sangam", "full_sangam"],
   starline: ["single_ank", "single_pana", "double_pana", "triple_pana"],
-  gali: ["left_digit", "right_digit", "jodi"],
+  gali: ["single_ank", "single_pana", "double_pana", "triple_pana"],
 };
 
 /** Main-market session. Starline/Gali bids have no session. */

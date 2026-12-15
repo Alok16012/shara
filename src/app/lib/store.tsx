@@ -76,6 +76,14 @@ function normalize(s: State): State {
       s.settings.smsMessageTemplate === "Your verification OTP is {OTP}. Please do not share it with anyone." ||
       s.settings.smsMessageTemplate === "Your OTP code for verification is : {OTP} for aquasms  CRTFUL"
     ) s.settings.smsMessageTemplate = "{OTP} is the OTP for TatVivah Do not share it with anyone -YENEKALPACS";
+    if (s.settings.rates?.gali && !s.settings.rates.gali.single_ank) {
+      s.settings.rates.gali = {
+        single_ank: { bet: 10, win: 100 },
+        single_pana: { bet: 10, win: 1600 },
+        double_pana: { bet: 10, win: 3200 },
+        triple_pana: { bet: 10, win: 10000 },
+      };
+    }
   }
   if (s.users && Array.isArray(s.users)) {
     const validUserIds = new Set(s.users.map((u) => u.id));

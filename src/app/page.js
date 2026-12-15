@@ -175,8 +175,9 @@ export default function HomePage() {
           const g = ws.games.find((x) => x.cat === 'gali' && normName(x.name) === normName(slot.time));
           if (!g) return slot;
           const r = resByGame.get(g.id);
-          if (!r?.jodi) return slot;
-          return { ...slot, jodi: r.jodi };
+          if (r?.openPana) return { ...slot, jodi: `${r.openPana}-${pDigit(r.openPana)}` };
+          if (r?.jodi) return { ...slot, jodi: r.jodi };
+          return slot;
         });
       }
 

@@ -53,10 +53,9 @@ export function byAnk(list: string[]) {
   return DIGITS.map((d) => ({ ank: d, items: list.filter((p) => panaDigit(p) === d) })).filter((g) => g.items.length);
 }
 
-/** "123-65-456", "123-6*-***", "***-**-***" for main; "123-6" for starline; "45" for gali. */
+/** "123-65-456", "123-6*-***", "***-**-***" for main; "123-6" / "***-*" for starline & gali (Jackpot). */
 export function resultText(cat: Cat, r?: Result) {
-  if (cat === "gali") return r?.jodi ?? "**";
   const op = r?.openPana, cp = r?.closePana;
-  if (cat === "starline") return op ? `${op}-${panaDigit(op)}` : "***-*";
+  if (cat === "starline" || cat === "gali") return op ? `${op}-${panaDigit(op)}` : "***-*";
   return `${op ?? "***"}-${op ? panaDigit(op) : "*"}${cp ? panaDigit(cp) : "*"}-${cp ?? "***"}`;
 }

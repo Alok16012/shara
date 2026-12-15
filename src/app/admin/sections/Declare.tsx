@@ -23,7 +23,7 @@ export function DeclareResult({ cat }: { cat: Cat }) {
   // Only games that still have a result to declare for this date: fully declared games are hidden.
   const pending = (game: Game, d = date) => {
     const x = resultOf(s, game.id, d);
-    return game.cat === "gali" ? !x?.jodi : game.cat === "starline" ? !x?.openPana : !x?.closePana;
+    return game.cat === "starline" || game.cat === "gali" ? !x?.openPana : !x?.closePana;
   };
 
   const g = loaded ? findGame(s, loaded.gameId) : undefined;
@@ -32,7 +32,7 @@ export function DeclareResult({ cat }: { cat: Cat }) {
 
   const go = () => {
     if (!gameId) return toast("Select a game", "bad");
-    const done = cat === "gali" ? r?.jodi : cat === "starline" ? r?.openPana : sessions.length === 0;
+    const done = cat === "starline" || cat === "gali" ? r?.openPana : sessions.length === 0;
     if (done) return toast("Result already declared for this game and date", "bad");
     const ses = cat === "main" ? (sessions.includes(session) ? session : sessions[0]) : "open";
     setSession(ses);
@@ -41,8 +41,8 @@ export function DeclareResult({ cat }: { cat: Cat }) {
     setWinners(null);
   };
 
-  const cleanValue = () => (cat === "gali" ? value : value.length === 3 ? normalizePana(value) : value);
-  const digit = cat !== "gali" && /^\d{3}$/.test(value) ? panaDigit(value) : "";
+  const cleanValue = () => (value.length === 3 ? normalizePana(value) : value);
+  const digit = /^\d{3}$/.test(value) ? panaDigit(value) : "";
 
   const showWinner = () => {
     if (!loaded) return;
@@ -57,7 +57,7 @@ export function DeclareResult({ cat }: { cat: Cat }) {
     const v = cleanValue();
     const pv = safe(() => previewWinners(s, loaded.gameId, loaded.date, loaded.session, v));
     if (!pv.ok) return toast(pv.error, "bad");
-    const label = cat === "gali" ? `Jodi ${v}` : `${v}-${panaDigit(v)}`;
+    const label = `${v}-${panaDigit(v)}`;
     const ok = await confirm({
       title: "Declare Result",
       body: <><b>{g.name}</b> · {fmtDate(loaded.date)}{cat === "main" ? ` · ${loaded.session === "open" ? "Open" : "Close"}` : ""}<br />Result <b>{label}</b> — {pv.value.winners.length} winners, payout <b>{inr(pv.value.payout)}</b>.</>,
@@ -103,19 +103,10 @@ export function DeclareResult({ cat }: { cat: Cat }) {
         {loaded && g && (
           <div className="mt-6 fadein">
             <div className="grid sm:grid-cols-[1fr_1fr_auto] gap-4 items-end">
-              {cat === "gali" ? (
-                <>
-                  <Field label="Jodi"><input autoFocus className="admin-input" inputMode="numeric" maxLength={2} value={value} onChange={(e) => { setValue(e.target.value.replace(/\D/g, "")); setWinners(null); }} /></Field>
-                  <Field label="Left / Right Digit"><input className="admin-input bg-slate-50" readOnly value={value.length === 2 ? `${value[0]} / ${value[1]}` : ""} /></Field>
-                </>
-              ) : (
-                <>
-                  <Field label={cat === "starline" ? "Pana" : loaded.session === "open" ? "Open Panna" : "Close Panna"}>
-                    <input autoFocus className="admin-input" inputMode="numeric" maxLength={3} value={value} onChange={(e) => { setValue(e.target.value.replace(/\D/g, "")); setWinners(null); }} />
-                  </Field>
-                  <Field label={cat === "starline" ? "Digit" : loaded.session === "open" ? "Open Digit" : "Close Digit"}><input className="admin-input bg-slate-50" readOnly value={digit} /></Field>
-                </>
-              )}
+              <Field label={cat !== "main" ? "Pana" : loaded.session === "open" ? "Open Panna" : "Close Panna"}>
+                <input autoFocus className="admin-input" inputMode="numeric" maxLength={3} value={value} onChange={(e) => { setValue(e.target.value.replace(/\D/g, "")); setWinners(null); }} />
+              </Field>
+              <Field label={cat !== "main" ? "Digit" : loaded.session === "open" ? "Open Digit" : "Close Digit"}><input className="admin-input bg-slate-50" readOnly value={digit} /></Field>
               <div className="flex flex-col gap-2">
                 <Btn variant="amber" onClick={showWinner}>SHOW WINNER</Btn>
                 <Btn variant="green" onClick={declare}>DECLARE</Btn>
@@ -146,7 +137,7 @@ export function DeclareResult({ cat }: { cat: Cat }) {
         ) : (
           <Table empty="No Data Found" head={["#", "Game Name", "Result Date", "Declare Time", "Result"]}
             rows={history.map((x, i) => [i + 1, findGame(s, x.gameId)?.name, x.date, fmtStamp(x.openAt),
-              <span key="r">{cat === "gali" ? x.jodi : `${x.openPana}-${panaDigit(x.openPana ?? "0")}`}{del(x.gameId, x.date, "open")}</span>])} />
+              <span key="r">{`${x.openPana}-${panaDigit(x.openPana ?? "0")}`}{del(x.gameId, x.date, "open")}</span>])} />
         )}
       </Card>
     </>

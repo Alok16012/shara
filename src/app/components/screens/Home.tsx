@@ -238,14 +238,10 @@ export function Chart({ nav, gameId }: { nav: Nav; gameId: number }) {
     }
     const r = resultOf(state, g.id, dateStr);
     if (r && (r.openPana || r.closePana || r.jodi)) {
-      if (g.cat === "starline") {
+      if (g.cat === "starline" || g.cat === "gali") {
         const open = r.openPana || "***";
         const ank = r.openPana ? panaDigit(r.openPana) : "*";
         weekMap.get(key)!.entries[dow] = { open, jodi: ank, close: "", isRed: false };
-      } else if (g.cat === "gali") {
-        const jodi = r.jodi || "**";
-        const isRed = jodi.length === 2 && !jodi.includes("*") && (jodi[0] === jodi[1] || Math.abs(Number(jodi[0]) - Number(jodi[1])) === 5);
-        weekMap.get(key)!.entries[dow] = { open: "", jodi, close: "", isRed };
       } else {
         const open = r.openPana || "***";
         const close = r.closePana || "***";
@@ -297,9 +293,9 @@ export function Chart({ nav, gameId }: { nav: Nav; gameId: number }) {
                   </td>
                   {w.entries.map((e, i) => (
                     <td key={i} className={`py-1.5 px-1 border-r last:border-r-0 border-[#f1ece0] ${e.isRed ? "text-[#dc2626]" : "text-[#111827]"}`}>
-                      {g.cat === "gali" || (g.cat === "main" && mode === "jodi") ? (
+                      {g.cat === "main" && mode === "jodi" ? (
                         <span className="text-[14px] font-black">{e.jodi}</span>
-                      ) : g.cat === "starline" ? (
+                      ) : g.cat === "starline" || g.cat === "gali" ? (
                         <div className="inline-flex items-center justify-center gap-1 leading-none">
                           <div className="flex flex-col text-[9px] font-semibold opacity-80">
                             {e.open.split("").map((ch, k) => <span key={k}>{ch}</span>)}

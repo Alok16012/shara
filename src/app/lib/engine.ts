@@ -56,7 +56,7 @@ export function marketState(s: State, g: Game, now = new Date()): MarketState {
     const closeOk = !r?.closePana && t < mins(g.close);
     return { openOk, closeOk, anyOk: openOk || closeOk, types: openOk ? CAT_TYPES.main : closeOk ? CLOSE_TYPES : [] };
   }
-  const done = g.cat === "starline" ? !!r?.openPana : !!r?.jodi;
+  const done = g.cat === "starline" || g.cat === "gali" ? !!r?.openPana : !!r?.jodi;
   const ok = !done && t < mins(g.close);
   return ok ? { openOk: true, closeOk: true, anyOk: true, types: CAT_TYPES[g.cat] } : CLOSED;
 }
@@ -137,13 +137,8 @@ export function placeBids(s: State, userId: number, gameId: number, items: BidIn
 /** true/false once the result decides the bid; null while it is still undecided. */
 export function judge(b: Bid, cat: Cat, r: Partial<Result> | undefined): boolean | null {
   if (!r) return null;
-  if (cat === "gali") {
-    const j = r.jodi;
-    if (!j) return null;
-    return b.type === "left_digit" ? b.value === j[0] : b.type === "right_digit" ? b.value === j[1] : b.value === j;
-  }
   const P = r.openPana, Q = r.closePana;
-  if (cat === "starline") return P ? (b.type === "single_ank" ? b.value === panaDigit(P) : b.value === P) : null;
+  if (cat === "starline" || cat === "gali") return P ? (b.type === "single_ank" ? b.value === panaDigit(P) : b.value === P) : null;
   switch (b.type) {
     case "single_ank": { const p = b.session === "open" ? P : Q; return p ? b.value === panaDigit(p) : null; }
     case "single_pana": case "double_pana": case "triple_pana": { const p = b.session === "open" ? P : Q; return p ? b.value === p : null; }
@@ -176,8 +171,7 @@ export function settle(s: State, g: Game, date: string, by: "open" | "close", at
 
 function proposed(s: State, g: Game, date: string, session: Session, value: string): Partial<Result> {
   const cur: Partial<Result> = { ...(resultOf(s, g.id, date) ?? {}) };
-  if (g.cat === "gali") cur.jodi = value;
-  else if (session === "open" || g.cat === "starline") cur.openPana = value;
+  if (session === "open" || g.cat === "starline" || g.cat === "gali") cur.openPana = value;
   else cur.closePana = value;
   return cur;
 }
@@ -185,13 +179,8 @@ function proposed(s: State, g: Game, date: string, session: Session, value: stri
 function checkDeclare(s: State, g: Game, date: string, session: Session, value: string) {
   if (date > ymd()) fail("Cannot declare a result for a future date");
   const r = resultOf(s, g.id, date);
-  if (g.cat === "gali") {
-    if (!/^\d{2}$/.test(value)) fail("Enter a 2-digit jodi");
-    if (r?.jodi) fail("Result already declared");
-    return;
-  }
   if (!isPana(value)) fail(`${value || "Pana"} is not a valid pana`);
-  if (g.cat === "starline" || session === "open") { if (r?.openPana) fail("Open result already declared"); }
+  if (g.cat === "starline" || g.cat === "gali" || session === "open") { if (r?.openPana) fail("Open result already declared"); }
   else {
     if (!r?.openPana) fail("Declare the open result first");
     if (r?.closePana) fail("Close result already declared");
@@ -241,8 +230,7 @@ export function deleteResult(s: State, gameId: number, date: string, session: Se
     delete b.win;
     delete b.settledBy;
   }
-  if (g.cat === "gali") delete r.jodi;
-  else if (by === "open") { delete r.openPana; delete r.openAt; }
+  if (by === "open") { delete r.openPana; delete r.openAt; }
   else { delete r.closePana; delete r.closeAt; }
   if (!r.openPana && !r.closePana && !r.jodi) s.results = s.results.filter((x) => x.id !== r.id);
   log(s, "Delete Result", `${g.name} ${fmtDate(date)} ${by}`);

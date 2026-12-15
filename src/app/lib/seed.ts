@@ -130,9 +130,10 @@ export function seedState(): State {
           triple_pana: { bet: 10, win: 10000 },
         },
         gali: {
-          left_digit: { bet: 10, win: 95 },
-          right_digit: { bet: 10, win: 95 },
-          jodi: { bet: 10, win: 950 },
+          single_ank: { bet: 10, win: 100 },
+          single_pana: { bet: 10, win: 1600 },
+          double_pana: { bet: 10, win: 3200 },
+          triple_pana: { bet: 10, win: 10000 },
         },
       },
     },
