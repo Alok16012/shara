@@ -45,10 +45,12 @@ const STARLINE = [
 ];
 
 const GALI: [string, string][] = [
-  ["DESAWAR", "05:00"],
-  ["FARIDABAD", "18:10"],
-  ["GHAZIABAD", "21:00"],
-  ["GALI", "23:30"],
+  ["10:30 AM", "10:30"],
+  ["12:30 PM", "12:30"],
+  ["02:30 PM", "14:30"],
+  ["04:30 PM", "16:30"],
+  ["06:30 PM", "18:30"],
+  ["08:30 PM", "20:30"],
 ];
 
 export function seedState(): State {

@@ -86,6 +86,34 @@ function normalize(s: State): State {
       s.bids = s.bids.filter((b) => validUserIds.has(b.userId));
     }
   }
+  if (s.games && Array.isArray(s.games)) {
+    const hasLegacyGali = s.games.some((g) => g.cat === "gali" && ["DESAWAR", "FARIDABAD", "GHAZIABAD", "GALI"].includes(g.name));
+    if (hasLegacyGali) {
+      const nonGali = s.games.filter((g) => g.cat !== "gali");
+      const maxId = s.games.reduce((m, g) => Math.max(m, g.id), 1000);
+      const JACKPOT_SLOTS: [string, string][] = [
+        ["10:30 AM", "10:30"],
+        ["12:30 PM", "12:30"],
+        ["02:30 PM", "14:30"],
+        ["04:30 PM", "16:30"],
+        ["06:30 PM", "18:30"],
+        ["08:30 PM", "20:30"],
+      ];
+      s.games = [
+        ...nonGali,
+        ...JACKPOT_SLOTS.map(([name, close], idx) => ({
+          id: maxId + idx + 1,
+          cat: "gali" as const,
+          name,
+          open: close,
+          close,
+          active: true,
+          offDays: [],
+        })),
+      ];
+      if ((s.seq ?? 0) < maxId + JACKPOT_SLOTS.length + 1) s.seq = maxId + JACKPOT_SLOTS.length + 1;
+    }
+  }
   return s;
 }
 
