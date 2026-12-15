@@ -5,7 +5,7 @@ import { ArrowDownToLine, ArrowUpFromLine, Clock, Info, MessageCircle, Phone, Pl
 import { brandName } from "../../lib/brand";
 import { displayResult, findGame, isOffDay, marketState, resultOf } from "../../lib/engine";
 import { addDays, fmtDate, fmtTime, ymd } from "../../lib/format";
-import { resultText } from "../../lib/matka";
+import { resultText, panaDigit } from "../../lib/matka";
 import { useStore } from "../../lib/store";
 import type { Cat, Game } from "../../lib/types";
 import type { Nav } from "../nav";
@@ -207,28 +207,128 @@ export function MarketList({ nav, cat }: { nav: Nav; cat: "starline" | "gali" })
   );
 }
 
-/** Full historical chart for one market (all declared results + recent 30 days, newest at top). */
+/** Weekly Pana / Jodi Chart table matching the website's Matka chart format (unlimited history). */
 export function Chart({ nav, gameId }: { nav: Nav; gameId: number }) {
   const { state } = useStore();
   const g = findGame(state, gameId);
-  const dateSet = new Set<string>(Array.from({ length: 30 }, (_, i) => addDays(-i)));
+  const [mode, setMode] = useState<"panel" | "jodi">("panel");
+
+  if (!g) return null;
+
+  if (g.cat !== "main") {
+    const dateSet = new Set<string>(Array.from({ length: 30 }, (_, i) => addDays(-i)));
+    for (const r of state.results) {
+      if (r.gameId === gameId && r.date) dateSet.add(r.date);
+    }
+    const days = Array.from(dateSet).sort((a, b) => b.localeCompare(a));
+    return (
+      <>
+        <Header title={`${g.name} Chart`} onBack={nav.back} />
+        <div className="px-3 pt-3 pb-10 space-y-2">
+          {days.map((d) => {
+            const r = resultOf(state, g.id, d);
+            return (
+              <div key={d} className="bg-white rounded-xl border border-[#ece5d3] px-4 py-3 flex items-center justify-between shadow-xs">
+                <span className="text-slate-600 text-sm font-medium">{fmtDate(d)}</span>
+                <span className="font-extrabold text-[#b45309] tracking-widest">{resultText(g.cat, r)}</span>
+              </div>
+            );
+          })}
+        </div>
+      </>
+    );
+  }
+
+  // Group all declared results + recent 4 weeks into Mon-Sun weeks (newest first)
+  const dayNames = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+  const dateSet = new Set<string>(Array.from({ length: 28 }, (_, i) => addDays(-i)));
   for (const r of state.results) {
     if (r.gameId === gameId && r.date) dateSet.add(r.date);
   }
-  const days = Array.from(dateSet).sort((a, b) => b.localeCompare(a));
+
+  const weekMap = new Map<string, { weekLabel: string; entries: { open: string; jodi: string; close: string; isRed: boolean }[] }>();
+  for (const dateStr of dateSet) {
+    const dt = new Date(`${dateStr}T00:00:00`);
+    const dow = (dt.getDay() + 6) % 7; // 0=Mon..6=Sun
+    const mon = new Date(dt); mon.setDate(dt.getDate() - dow);
+    const sun = new Date(mon); sun.setDate(mon.getDate() + 6);
+    const key = mon.toISOString().slice(0, 10);
+    const fmt = (x: Date) => `${String(x.getDate()).padStart(2, "0")}/${String(x.getMonth() + 1).padStart(2, "0")}/${x.getFullYear()}`;
+    if (!weekMap.has(key)) {
+      weekMap.set(key, {
+        weekLabel: `${fmt(mon)}\nto\n${fmt(sun)}`,
+        entries: dayNames.map(() => ({ open: "***", jodi: "**", close: "***", isRed: false })),
+      });
+    }
+    const r = resultOf(state, g.id, dateStr);
+    if (r && (r.openPana || r.closePana || r.jodi)) {
+      const open = r.openPana || "***";
+      const close = r.closePana || "***";
+      const jodi = r.openPana ? `${panaDigit(r.openPana)}${r.closePana ? panaDigit(r.closePana) : "*"}` : (r.jodi || "**");
+      const isRed = jodi.length === 2 && !jodi.includes("*") && (jodi[0] === jodi[1] || Math.abs(Number(jodi[0]) - Number(jodi[1])) === 5);
+      weekMap.get(key)!.entries[dow] = { open, jodi, close, isRed };
+    }
+  }
+
+  const weeks = Array.from(weekMap.entries()).sort((a, b) => b[0].localeCompare(a[0])).map(([, v]) => v);
+
   return (
     <>
-      <Header title={`${g?.name ?? "Chart"} Chart`} onBack={nav.back} />
-      <div className="px-3 pt-3 pb-10 space-y-2">
-        {g && days.map((d) => {
-          const r = resultOf(state, g.id, d);
-          return (
-            <div key={d} className="bg-white rounded-xl border border-[#ece5d3] px-4 py-3 flex items-center justify-between shadow-xs">
-              <span className="text-slate-600 text-sm font-medium">{fmtDate(d)}</span>
-              <span className="font-extrabold text-[#b45309] tracking-widest">{resultText(g.cat, r)}</span>
-            </div>
-          );
-        })}
+      <Header title={`${g.name} Chart`} onBack={nav.back} />
+      <div className="px-3 pt-3 pb-10 space-y-3">
+        <div className="grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            onClick={() => setMode("panel")}
+            className={`py-2 rounded-full text-xs font-extrabold transition ${mode === "panel" ? "bg-gradient-to-r from-[#d4a017] to-[#f3c64f] text-[#111827] shadow-xs" : "bg-white text-slate-600 border border-[#e5dec9]"}`}
+          >
+            Pana Chart
+          </button>
+          <button
+            type="button"
+            onClick={() => setMode("jodi")}
+            className={`py-2 rounded-full text-xs font-extrabold transition ${mode === "jodi" ? "bg-gradient-to-r from-[#d4a017] to-[#f3c64f] text-[#111827] shadow-xs" : "bg-white text-slate-600 border border-[#e5dec9]"}`}
+          >
+            Jodi Chart
+          </button>
+        </div>
+
+        <div className="bg-white rounded-2xl border border-[#ece5d3] shadow-sm overflow-x-auto">
+          <table className="w-full border-collapse text-center min-w-[540px]">
+            <thead>
+              <tr className="bg-[#fdf4d7] text-[#92400e] text-[11px] font-extrabold border-b border-[#ece5d3]">
+                <th className="py-2 px-1.5 border-r border-[#ece5d3] w-[82px]">Week</th>
+                {dayNames.map((d) => <th key={d} className="py-2 px-1 border-r last:border-r-0 border-[#ece5d3]">{d}</th>)}
+              </tr>
+            </thead>
+            <tbody>
+              {weeks.map((w, idx) => (
+                <tr key={idx} className="border-b last:border-b-0 border-[#f1ece0] text-[11px]">
+                  <td className="py-2 px-1 text-[10px] font-semibold text-slate-600 whitespace-pre-line border-r border-[#ece5d3] leading-tight bg-[#fffdf8]">
+                    {w.weekLabel}
+                  </td>
+                  {w.entries.map((e, i) => (
+                    <td key={i} className={`py-1.5 px-1 border-r last:border-r-0 border-[#f1ece0] ${e.isRed ? "text-[#dc2626]" : "text-[#111827]"}`}>
+                      {mode === "jodi" ? (
+                        <span className="text-[14px] font-black">{e.jodi}</span>
+                      ) : (
+                        <div className="inline-flex items-center justify-center gap-0.5 leading-none">
+                          <div className="flex flex-col text-[9px] font-semibold opacity-80">
+                            {e.open.split("").map((ch, k) => <span key={k}>{ch}</span>)}
+                          </div>
+                          <span className="text-[13px] font-black px-0.5">{e.jodi}</span>
+                          <div className="flex flex-col text-[9px] font-semibold opacity-80">
+                            {e.close.split("").map((ch, k) => <span key={k}>{ch}</span>)}
+                          </div>
+                        </div>
+                      )}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
     </>
   );
