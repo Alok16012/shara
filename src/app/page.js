@@ -78,6 +78,7 @@ export default function HomePage() {
   const [regMpin, setRegMpin] = useState('');
   const [pendingPlaySlug, setPendingPlaySlug] = useState(null);
   const [apkModal, setApkModal] = useState(false);
+  const [legalModal, setLegalModal] = useState(null);
   const [mobileMenu, setMobileMenu] = useState(false);
   const [infoMarket, setInfoMarket] = useState(null);
   const [showFloatingBar, setShowFloatingBar] = useState(false);
@@ -1017,7 +1018,7 @@ export default function HomePage() {
         )}
       </main>
 
-      <footer style={{ borderTop: '1px solid var(--border)', background: 'var(--surface)', padding: '28px 16px 88px', textAlign: 'center', marginTop: 24 }}>
+      <footer style={{ borderTop: '1px solid var(--border)', background: 'var(--surface)', padding: '28px 16px 108px', textAlign: 'center', marginTop: 24 }}>
         <div className="container" style={{ maxWidth: 680, margin: '0 auto', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 16 }}>
           <SaraLogoSvg width={86} />
 
@@ -1044,29 +1045,94 @@ export default function HomePage() {
             <span style={{ color: 'var(--border)' }}>|</span>
             <a href="/delete-account" style={{ color: 'inherit', textDecoration: 'none' }}>Data Deletion</a>
             <span style={{ color: 'var(--border)' }}>|</span>
-            <a href="#top" onClick={(e) => { e.preventDefault(); setView('home'); }} style={{ color: 'inherit', textDecoration: 'none' }}>Terms &amp; Conditions</a>
+            <button type="button" onClick={() => setLegalModal('terms')} style={{ background: 'none', border: 0, padding: 0, color: 'inherit', font: 'inherit', cursor: 'pointer' }}>Terms &amp; Conditions</button>
             <span style={{ color: 'var(--border)' }}>|</span>
-            <a href="#top" onClick={(e) => { e.preventDefault(); setView('home'); }} style={{ color: 'inherit', textDecoration: 'none' }}>Disclaimer</a>
+            <button type="button" onClick={() => setLegalModal('disclaimer')} style={{ background: 'none', border: 0, padding: 0, color: 'inherit', font: 'inherit', cursor: 'pointer' }}>Disclaimer</button>
             <span style={{ color: 'var(--border)' }}>|</span>
-            <a href="#top" onClick={(e) => { e.preventDefault(); setView('home'); }} style={{ color: 'inherit', textDecoration: 'none' }}>About Us</a>
+            <button type="button" onClick={() => setLegalModal('about')} style={{ background: 'none', border: 0, padding: 0, color: 'inherit', font: 'inherit', cursor: 'pointer' }}>About Us</button>
             <span style={{ color: 'var(--border)' }}>|</span>
-            <a href="#top" onClick={(e) => { e.preventDefault(); setView('home'); }} style={{ color: 'inherit', textDecoration: 'none' }}>About the Game</a>
+            <button type="button" onClick={() => setLegalModal('game')} style={{ background: 'none', border: 0, padding: 0, color: 'inherit', font: 'inherit', cursor: 'pointer' }}>About the Game</button>
             <span style={{ color: 'var(--border)' }}>|</span>
-            <a href="#top" onClick={(e) => { e.preventDefault(); setView('home'); }} style={{ color: 'inherit', textDecoration: 'none' }}>Game Rules</a>
+            <button type="button" onClick={() => setLegalModal('rules')} style={{ background: 'none', border: 0, padding: 0, color: 'inherit', font: 'inherit', cursor: 'pointer' }}>Game Rules</button>
             <span style={{ color: 'var(--border)' }}>|</span>
-            <a href="#top" onClick={(e) => { e.preventDefault(); setView('home'); }} style={{ color: 'inherit', textDecoration: 'none' }}>Blog</a>
+            <button type="button" onClick={() => setLegalModal('blog')} style={{ background: 'none', border: 0, padding: 0, color: 'inherit', font: 'inherit', cursor: 'pointer' }}>Blog</button>
           </div>
 
           <p style={{ margin: 0, fontSize: 12.5, color: 'var(--muted)' }}>
-            Copyright © 2022-2026 <strong style={{ color: '#d97706', fontWeight: 700 }}>Sara777</strong>. All Rights Reserved.
+            Copyright © 2022-2026 <strong style={{ color: '#d97706', fontWeight: 700 }}>saramatka777.com (Sara777)</strong>. All Rights Reserved.
           </p>
 
           <div style={{ display: 'inline-flex', alignItems: 'center', borderRadius: 4, overflow: 'hidden', border: '1px solid #1e293b', fontSize: 10, fontWeight: 800, letterSpacing: 0.5 }}>
             <span style={{ background: '#16a34a', color: '#fff', padding: '4px 7px' }}>✓</span>
-            <span style={{ background: '#111827', color: '#fff', padding: '4px 9px' }}>DMCA PROTECTED</span>
+            <span style={{ background: '#111827', color: '#fff', padding: '4px 9px' }}>CONTENT PROTECTED · SARAMATKA777.COM</span>
           </div>
         </div>
       </footer>
+
+      {legalModal && (() => {
+        const LEGAL_CONTENT = {
+          terms: {
+            title: 'Terms & Conditions',
+            body: [
+              'By accessing saramatka777.com or using the SARA777 Android application, you confirm that you are at least 18 years old and agree to abide by all platform rules.',
+              'All market bids must be submitted before the official Open/Close Bid Last Time. Once a bid is confirmed, it cannot be cancelled after market cutoff.',
+              'Deposits and withdrawals are processed only through verified UPI/bank accounts registered to the player.',
+            ],
+          },
+          disclaimer: {
+            title: 'Disclaimer',
+            body: [
+              'SARA777 (saramatka777.com) provides live Matka charts, market timings, and entertainment services strictly for informational and recreational purposes for adults 18+.',
+              'Please check and comply with your local state or regional laws before participating. Underage access is strictly prohibited.',
+            ],
+          },
+          about: {
+            title: 'About Us — SARA777',
+            body: [
+              'SARA777 (saramatka777.com) is built for fast, transparent live Matka results, complete historical Jodi & Pana charts, and 24/7 customer support.',
+              'Our platform offers Main Markets, Starline hourly slots, and Jackpot games with instant wallet ledger updates.',
+            ],
+          },
+          game: {
+            title: 'About the Game',
+            body: [
+              'Classic Matka features Single Digit (0–9), Jodi (00–99), Single Pana, Double Pana, Triple Pana, Half Sangam, and Full Sangam formats.',
+              'Each main market declares an Open Pana + Open Ank, followed by a Close Pana + Close Ank, forming the 2-digit Jodi result.',
+            ],
+          },
+          rules: {
+            title: 'Game Rules',
+            body: [
+              '1. Minimum bid starts at ₹10 per number.',
+              '2. Open session bids close before Open Bid Last Time; Close session bids remain open until Close Bid Last Time.',
+              '3. Winning payouts are credited automatically to your wallet ledger upon official result declaration according to the published Game Rates.',
+            ],
+          },
+          blog: {
+            title: 'SARA777 Updates & Guide',
+            body: [
+              'How to Read Jodi & Pana Charts: Each row represents Monday to Sunday for a market, showing the 3-digit Open Pana, 2-digit Jodi (Red Brackets highlighted in red), and 3-digit Close Pana.',
+              'Tip: Always verify Open/Close Bid Last Times directly on the market card before placing your bids.',
+            ],
+          },
+        };
+        const info = LEGAL_CONTENT[legalModal];
+        return (
+          <div className="modal">
+            <div className="modal-backdrop" onClick={() => setLegalModal(null)} />
+            <div className="modal-sheet">
+              <div className="modal-head">
+                <div><span className="amber-pill-badge">SARAMATKA777.COM</span><h3>{info.title}</h3></div>
+                <button className="icon-close" onClick={() => setLegalModal(null)} type="button">&times;</button>
+              </div>
+              <div className="modal-body" style={{ display: 'flex', flexDirection: 'column', gap: 10, fontSize: 13.5, lineHeight: 1.55, color: 'var(--text)' }}>
+                {info.body.map((p, i) => <p key={i} style={{ margin: 0 }}>{p}</p>)}
+                <button className="btn-amber-pill full-width" style={{ marginTop: 8 }} onClick={() => setLegalModal(null)} type="button">Close</button>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
 
       {/* Market Timing Info Modal */}
       {infoMarket && (() => {
