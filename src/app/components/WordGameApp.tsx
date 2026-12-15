@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Award, Banknote, Bell, BookOpen, Gamepad2, History, Home as HomeIcon, Landmark, Lightbulb, LogOut, Percent, Phone, Play, ReceiptText, Share2, Star, Trophy, User as UserIcon, Wallet, Wrench } from "lucide-react";
+import { Award, Banknote, Bell, BookOpen, Gamepad2, Globe, History, Home as HomeIcon, Landmark, Lightbulb, LogOut, Percent, Phone, Play, ReceiptText, Share2, Star, Trophy, User as UserIcon, Wallet, Wrench } from "lucide-react";
 import { Share } from "@capacitor/share";
 import { QUIZ_LOGO, brandName, getCachedQuizMode, isQuizMode } from "../lib/brand";
 import { findUser } from "../lib/engine";
@@ -43,6 +43,7 @@ function Drawer({ nav, onClose }: { nav: Nav; onClose: () => void }) {
     [<BookOpen key="i" size={19} />, "How To Play", () => go({ name: "howto" })],
     [<Bell key="i" size={19} />, "Notifications", () => go({ name: "notices" })],
     [<Phone key="i" size={19} />, "Contact Us", () => go({ name: "contact" })],
+    [<Globe key="i" size={19} />, "Visit Website", () => { onClose(); window.open(shareUrl, "_blank", "noopener,noreferrer"); }],
     [<Share2 key="i" size={19} />, "Share App", async () => {
       onClose();
       try {
@@ -66,6 +67,7 @@ function Drawer({ nav, onClose }: { nav: Nav; onClose: () => void }) {
     [<UserIcon key="i" size={19} />, "My Profile", () => go({ name: "profile" })],
     [<Bell key="i" size={19} />, "Notifications", () => go({ name: "notices" })],
     [<Phone key="i" size={19} />, "Contact Us", () => go({ name: "contact" })],
+    [<Globe key="i" size={19} />, "Visit Website", () => { onClose(); window.open(shareUrl, "_blank", "noopener,noreferrer"); }],
     [<Share2 key="i" size={19} />, "Share App", async () => {
       onClose();
       try {
