@@ -19,14 +19,46 @@ import { QuizInstructions, QuizSection, SubmitIdea } from "./screens/Quiz";
 const SESSION_KEY = "wg_session";
 
 function Drawer({ nav, onClose }: { nav: Nav; onClose: () => void }) {
-  const { state } = useStore();
-  const { user: u } = useSession();
+  const { state, reloadFromCloud } = useStore();
+  const { user: u, toast } = useSession();
   const quizMode = isQuizMode(state, u);
   const appName = brandName(state, u);
   const go = (r: Route) => { onClose(); nav.push(r); };
 
-  const rawSite = (state.settings.website || "").trim();
-  const shareUrl = rawSite ? (/^https?:\/\//i.test(rawSite) ? rawSite : `https://${rawSite}`) : "https://saramatka777.com";
+  useEffect(() => {
+    reloadFromCloud().catch(() => {});
+  }, [reloadFromCloud]);
+
+  const resolveWebsiteUrl = async (): Promise<string | null> => {
+    const fresh = await Promise.race([
+      reloadFromCloud().catch(() => null),
+      new Promise<null>((r) => setTimeout(() => r(null), 1500)),
+    ]);
+    const raw = ((fresh || state).settings.website || "").trim();
+    if (!raw) return null;
+    return /^https?:\/\//i.test(raw) ? raw : `https://${raw}`;
+  };
+
+  const handleVisitWebsite = async () => {
+    onClose();
+    const url = await resolveWebsiteUrl();
+    if (!url) return toast("Website link not set in Admin Panel", "bad");
+    window.open(url, "_blank", "noopener,noreferrer");
+  };
+
+  const handleShareApp = async (quiz = false) => {
+    onClose();
+    const url = await resolveWebsiteUrl();
+    if (!url) return toast("Website link not set in Admin Panel", "bad");
+    try {
+      await Share.share({ title: appName, text: quiz ? `Play Quiz on ${appName}!` : `Play on ${appName}!`, url });
+    } catch {
+      if (navigator.clipboard) {
+        await navigator.clipboard.writeText(url).catch(() => {});
+        toast("Website link copied!", "ok");
+      }
+    }
+  };
 
   const bettingItems: [React.ReactNode, string, () => void][] = [
     [<HomeIcon key="i" size={19} />, "Home", () => { onClose(); nav.reset({ name: "home" }); }],
@@ -43,18 +75,8 @@ function Drawer({ nav, onClose }: { nav: Nav; onClose: () => void }) {
     [<BookOpen key="i" size={19} />, "How To Play", () => go({ name: "howto" })],
     [<Bell key="i" size={19} />, "Notifications", () => go({ name: "notices" })],
     [<Phone key="i" size={19} />, "Contact Us", () => go({ name: "contact" })],
-    [<Globe key="i" size={19} />, "Visit Website", () => { onClose(); window.open(shareUrl, "_blank", "noopener,noreferrer"); }],
-    [<Share2 key="i" size={19} />, "Share App", async () => {
-      onClose();
-      try {
-        await Share.share({ title: appName, text: `Play on ${appName}!`, url: shareUrl });
-      } catch (err) {
-        if (navigator.clipboard) {
-          navigator.clipboard.writeText(shareUrl);
-          alert("Link copied to clipboard!");
-        }
-      }
-    }],
+    [<Globe key="i" size={19} />, "Visit Website", handleVisitWebsite],
+    [<Share2 key="i" size={19} />, "Share App", () => handleShareApp(false)],
   ];
 
   const quizItems: [React.ReactNode, string, () => void][] = [
@@ -67,18 +89,8 @@ function Drawer({ nav, onClose }: { nav: Nav; onClose: () => void }) {
     [<UserIcon key="i" size={19} />, "My Profile", () => go({ name: "profile" })],
     [<Bell key="i" size={19} />, "Notifications", () => go({ name: "notices" })],
     [<Phone key="i" size={19} />, "Contact Us", () => go({ name: "contact" })],
-    [<Globe key="i" size={19} />, "Visit Website", () => { onClose(); window.open(shareUrl, "_blank", "noopener,noreferrer"); }],
-    [<Share2 key="i" size={19} />, "Share App", async () => {
-      onClose();
-      try {
-        await Share.share({ title: appName, text: `Play Quiz on ${appName}!`, url: shareUrl });
-      } catch (err) {
-        if (navigator.clipboard) {
-          navigator.clipboard.writeText(location.origin);
-          alert("Link copied to clipboard!");
-        }
-      }
-    }],
+    [<Globe key="i" size={19} />, "Visit Website", handleVisitWebsite],
+    [<Share2 key="i" size={19} />, "Share App", () => handleShareApp(true)],
   ];
 
   const items = quizMode ? quizItems : bettingItems;
