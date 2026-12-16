@@ -155,15 +155,44 @@ export default function HomePage() {
         for (const r of ws.results) {
           if (r.date === dayKey) resByGame.set(r.gameId, r);
         }
-        nextMarkets = m.markets.map((mk) => {
-          const g = ws.games.find((x) => x.cat === 'main' && normName(x.name) === normName(mk.name));
-          if (!g) return mk;
-          const r = resByGame.get(g.id);
-          const openPana = r?.openPana || '***';
-          const closePana = r?.closePana || '***';
-          const jodi = r?.openPana ? `${pDigit(r.openPana)}${r.closePana ? pDigit(r.closePana) : '*'}` : '**';
-          return { ...mk, openPanna: openPana, closePanna: closePana, jodi };
-        });
+        const fmt12 = (hhmm) => {
+          const [hStr, mStr] = String(hhmm || '00:00').split(':');
+          const h = Number(hStr);
+          const ampm = h >= 12 ? 'PM' : 'AM';
+          return `${String(h % 12 || 12).padStart(2, '0')}:${mStr || '00'} ${ampm}`;
+        };
+        const toMins = (hhmm) => {
+          const [h, m2] = String(hhmm || '00:00').split(':').map(Number);
+          return h * 60 + (m2 || 0);
+        };
+        const nowCur = new Date();
+        const curMin = nowCur.getHours() * 60 + nowCur.getMinutes();
+
+        nextMarkets = ws.games
+          .filter((g) => g.cat === 'main' && g.active)
+          .map((g) => {
+            const existing = m.markets.find((mk) => normName(mk.name) === normName(g.name));
+            const slug = existing?.slug || g.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+            const r = resByGame.get(g.id);
+            const openPana = r?.openPana || '***';
+            const closePana = r?.closePana || '***';
+            const jodi = r?.openPana ? `${pDigit(r.openPana)}${r.closePana ? pDigit(r.closePana) : '*'}` : '**';
+            const openOk = !r?.openPana && curMin < toMins(g.open);
+            const closeOk = !r?.closePana && curMin < toMins(g.close);
+            const windowState = openOk ? 'OPEN_RUNNING' : closeOk ? 'OPEN_CLOSED' : 'MARKET_CLOSED';
+            return {
+              id: g.id,
+              slug,
+              name: g.name,
+              openTime: fmt12(g.open),
+              closeTime: fmt12(g.close),
+              openPanna: openPana,
+              closePanna: closePana,
+              jodi,
+              windowState,
+              category: existing?.category || (toMins(g.open) < 720 ? 'MORNING' : toMins(g.open) < 1020 ? 'DAY' : 'NIGHT'),
+            };
+          });
         nextStarline = sl.slots.map((slot) => {
           const g = ws.games.find((x) => x.cat === 'starline' && normName(x.name) === normName(slot.time));
           const r = g ? resByGame.get(g.id) : null;

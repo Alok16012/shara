@@ -42,7 +42,7 @@ export function Dashboard({ go }: { go: (r: string) => void }) {
   const kpis = [
     { l: "Active Users", v: active, icon: <Users size={56} />, bg: "#0d6efd", to: "users" },
     { l: "Today Registration", v: s.users.filter((u) => u.joined.startsWith(t)).length, icon: <UserRound size={56} />, bg: "#1c8cf0", to: "users" },
-    { l: "Games", v: s.games.filter((g) => g.active).length, icon: <Dices size={56} />, bg: "#3fa4f5", to: "games/main" },
+    { l: "Games", v: s.games.filter((g) => g.active && g.cat === "main").length, icon: <Dices size={56} />, bg: "#3fa4f5", to: "games/main" },
     { l: "Inactive Users", v: s.users.length - active, icon: <UserRound size={56} />, bg: "#0b4ea2", to: "users" },
   ];
 
