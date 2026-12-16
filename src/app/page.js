@@ -910,7 +910,7 @@ export default function HomePage() {
                         ))
                       : chartWeeks.map((row) => (
                           <tr key={row.weekRange}>
-                            <td className="week-cell">{row.weekRange}</td>
+                            <td className="week-cell">{String(row.weekRange || '').replace(/\s*(?:-|to)\s*/i, '\nto\n')}</td>
                             {row.entries.map((e) => (
                               <td key={e.day}>
                                 {chartMode === 'jodi' ? (
