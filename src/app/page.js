@@ -256,7 +256,7 @@ export default function HomePage() {
       setChartMode(mode);
       if (mode !== 'starline') {
         const [d, cloud] = await Promise.all([
-          apiFetch(`/api/v1/charts/${encodeURIComponent(slug)}`),
+          apiFetch(`/api/v1/charts/${encodeURIComponent(slug)}`).catch(() => ({ weeks: [] })),
           adminState ? Promise.resolve({ ok: true, state: adminState }) : fetch('/api/state', { cache: 'no-store' }).then((r) => r.json()).catch(() => null),
         ]);
         let weeks = d.weeks || [];
@@ -298,6 +298,21 @@ export default function HomePage() {
                 .map(([, v]) => v);
               weeks = [...adminWeeks, ...weeks.filter((w) => !adminWeeks.some((aw) => aw.weekRange === w.weekRange))];
             }
+          }
+        }
+        if (weeks.length === 0) {
+          const dayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+          const fmt = (x) => `${String(x.getDate()).padStart(2, '0')}/${String(x.getMonth() + 1).padStart(2, '0')}/${x.getFullYear()}`;
+          for (let w = 0; w < 4; w++) {
+            const dt = new Date();
+            dt.setDate(dt.getDate() - w * 7);
+            const dow = (dt.getDay() + 6) % 7;
+            const mon = new Date(dt); mon.setDate(dt.getDate() - dow);
+            const sun = new Date(mon); sun.setDate(mon.getDate() + 6);
+            weeks.push({
+              weekRange: `${fmt(mon)} to ${fmt(sun)}`,
+              entries: dayNames.map((day) => ({ day, openPanna: '***', jodi: '**', closePanna: '***', isRed: false })),
+            });
           }
         }
         setChartWeeks(weeks);
