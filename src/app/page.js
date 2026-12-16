@@ -170,7 +170,7 @@ export default function HomePage() {
           return {
             ...slot,
             panna: r?.openPana || '***',
-            ank: r?.openPana ? pDigit(r.openPana) : '*',
+            digit: r?.openPana ? pDigit(r.openPana) : '*',
             status: r?.openPana ? 'DECLARED' : 'LIVE',
           };
         });
