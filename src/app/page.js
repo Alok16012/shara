@@ -166,18 +166,22 @@ export default function HomePage() {
         });
         nextStarline = sl.slots.map((slot) => {
           const g = ws.games.find((x) => x.cat === 'starline' && normName(x.name) === normName(slot.time));
-          if (!g) return slot;
-          const r = resByGame.get(g.id);
-          if (!r?.openPana) return slot;
-          return { ...slot, panna: r.openPana, ank: pDigit(r.openPana) };
+          const r = g ? resByGame.get(g.id) : null;
+          return {
+            ...slot,
+            panna: r?.openPana || '***',
+            ank: r?.openPana ? pDigit(r.openPana) : '*',
+            status: r?.openPana ? 'DECLARED' : 'LIVE',
+          };
         });
         nextJackpot = jp.slots.map((slot) => {
           const g = ws.games.find((x) => x.cat === 'gali' && normName(x.name) === normName(slot.time));
-          if (!g) return slot;
-          const r = resByGame.get(g.id);
-          if (r?.openPana) return { ...slot, jodi: `${r.openPana}-${pDigit(r.openPana)}` };
-          if (r?.jodi) return { ...slot, jodi: r.jodi };
-          return slot;
+          const r = g ? resByGame.get(g.id) : null;
+          return {
+            ...slot,
+            jodi: r?.openPana ? `${r.openPana}-${pDigit(r.openPana)}` : '***-*',
+            status: r?.openPana ? 'DECLARED' : 'LIVE',
+          };
         });
       }
 
