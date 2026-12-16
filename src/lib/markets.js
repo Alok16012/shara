@@ -238,12 +238,12 @@ const STARLINE_SLOTS = [
 ];
 
 const JACKPOT_SLOTS = [
-  { time: '10:30 AM', jodi: '42', status: 'DECLARED' },
-  { time: '12:30 PM', jodi: '87', status: 'DECLARED' },
-  { time: '02:30 PM', jodi: '19', status: 'DECLARED' },
-  { time: '04:30 PM', jodi: '63', status: 'LIVE' },
-  { time: '06:30 PM', jodi: '**', status: 'UPCOMING' },
-  { time: '08:30 PM', jodi: '**', status: 'UPCOMING' },
+  { time: '10:30 AM', jodi: '124-7', status: 'DECLARED' },
+  { time: '12:30 PM', jodi: '369-8', status: 'DECLARED' },
+  { time: '02:30 PM', jodi: '289-9', status: 'DECLARED' },
+  { time: '04:30 PM', jodi: '150-6', status: 'LIVE' },
+  { time: '06:30 PM', jodi: '***-*', status: 'UPCOMING' },
+  { time: '08:30 PM', jodi: '***-*', status: 'UPCOMING' },
 ];
 
 /**
