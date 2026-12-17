@@ -307,6 +307,33 @@ export default function HomePage() {
             }
           }
         }
+        const parseMon = (wr) => {
+          const m = String(wr || '').match(/^(\d{2})\/(\d{2})\/(\d{4})/);
+          return m ? new Date(`${m[3]}-${m[2]}-${m[1]}T00:00:00`) : null;
+        };
+        const fmtD = (x) => `${String(x.getDate()).padStart(2, '0')}/${String(x.getMonth() + 1).padStart(2, '0')}/${x.getFullYear()}`;
+        const dayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+        const nowDt = new Date();
+        const curDow = (nowDt.getDay() + 6) % 7;
+        const curMon = new Date(nowDt); curMon.setHours(0, 0, 0, 0); curMon.setDate(nowDt.getDate() - curDow);
+        const parsedMons = weeks.map((w) => parseMon(w.weekRange)).filter(Boolean);
+        if (parsedMons.length > 0) {
+          const minTime = Math.min(...parsedMons.map((d) => d.getTime()));
+          const maxTime = Math.max(curMon.getTime(), ...parsedMons.map((d) => d.getTime()));
+          const existingKeys = new Set(weeks.map((w) => w.weekRange));
+          for (let t = minTime; t <= maxTime; t += 7 * 86400000) {
+            const mon = new Date(t);
+            const sun = new Date(t + 6 * 86400000);
+            const wr = `${fmtD(mon)} to ${fmtD(sun)}`;
+            if (!existingKeys.has(wr)) {
+              weeks.push({
+                weekRange: wr,
+                entries: dayNames.map((day) => ({ day, openPanna: '***', jodi: '**', closePanna: '***', isRed: false })),
+              });
+              existingKeys.add(wr);
+            }
+          }
+        }
         const weekSortKey = (wr) => {
           const m = String(wr || '').match(/^(\d{2})\/(\d{2})\/(\d{4})/);
           return m ? `${m[3]}${m[2]}${m[1]}` : '';
