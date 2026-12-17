@@ -44,7 +44,7 @@ const NAV: Item[] = [
   { group: "Report Managment", icon: <FileText size={18} />, items: [{ id: "bids", label: "Bid History Report" }, { id: "sell", label: "Customer Sell Report" }] },
   { group: "Game Managment", icon: <Dices size={18} />, items: catItems("main") },
   { group: "Starline Management", icon: <Star size={18} />, items: catItems("starline") },
-  { group: "Galidesawar", icon: <Gamepad2 size={18} />, items: catItems("gali") },
+  { group: "Jackpot Management", icon: <Gamepad2 size={18} />, items: catItems("gali") },
 ];
 
 const CRUMB: Record<string, string> = {

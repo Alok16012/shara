@@ -3,7 +3,7 @@
 /** main = Matka markets (open + close session), starline = hourly single-result slots, gali = Gali/Desawar jodi markets */
 export type Cat = "main" | "starline" | "gali";
 export const CATS: Cat[] = ["main", "starline", "gali"];
-export const CAT_LABEL: Record<Cat, string> = { main: "Main Market", starline: "Starline", gali: "Galidesawar" };
+export const CAT_LABEL: Record<Cat, string> = { main: "Main Market", starline: "Starline", gali: "Jackpot" };
 
 export type GameType =
   | "single_ank" | "jodi" | "single_pana" | "double_pana" | "triple_pana" | "half_sangam" | "full_sangam"
