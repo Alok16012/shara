@@ -1263,6 +1263,9 @@ input, select {
   .trust-card strong { font-size: 11.5px; }
   .trust-card span { font-size: 10px; }
   .chart-table { min-width: 0; table-layout: fixed; }
+  .chart-table.starline-matrix { min-width: 660px; table-layout: auto; }
+  .chart-table.starline-matrix th:first-child { width: auto; }
+  .chart-table.starline-matrix th, .chart-table.starline-matrix td { padding: 6px 5px; font-size: 11px; white-space: nowrap; }
   .chart-table th, .chart-table td { padding: 4px 1px; font-size: 9.5px; overflow: hidden; }
   .chart-table th:first-child { width: 48px; }
   .week-cell { font-size: 7.5px; line-height: 1.15; }

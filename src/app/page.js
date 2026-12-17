@@ -882,7 +882,7 @@ export default function HomePage() {
               </div>
 
               <div className="card table-wrap">
-                <table className="chart-table">
+                <table className={`chart-table ${chartMode === 'starline' ? 'starline-matrix' : ''}`}>
                   <thead>
                     {chartMode === 'starline' ? (
                       <tr><th>Date</th>{starline.map((s) => <th key={s.time}>{s.time}</th>)}</tr>
