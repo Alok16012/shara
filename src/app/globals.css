@@ -627,7 +627,7 @@ body {
 .section-head h2, .section-head h3, .card h3 { margin: 0; }
 .muted { color: var(--muted); font-size: 12px; margin: 3px 0 0; }
 
-.seg-group { display: inline-flex; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.seg-group { display: inline-flex; flex-wrap: wrap; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
 .seg-btn { background: transparent; border: none; color: var(--muted); padding: 7px 12px; font-size: 12px; font-weight: 700; cursor: pointer; }
 .seg-btn.active { background: var(--amber); color: #111827; }
 

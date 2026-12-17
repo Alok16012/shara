@@ -254,7 +254,7 @@ export default function HomePage() {
     async (slug, mode) => {
       setChartSlug(slug);
       setChartMode(mode);
-      if (mode !== 'starline') {
+      if (mode !== 'starline' && mode !== 'jackpot') {
         const [d, cloud] = await Promise.all([
           apiFetch(`/api/v1/charts/${encodeURIComponent(slug)}`).catch(() => ({ weeks: [] })),
           adminState ? Promise.resolve({ ok: true, state: adminState }) : fetch('/api/state', { cache: 'no-store' }).then((r) => r.json()).catch(() => null),
@@ -742,7 +742,7 @@ export default function HomePage() {
                         </div>
                       </div>
                       <div className="sara-card-bottom">
-                        <button className="chart-pill-btn" onClick={() => loadChartDetail(chartSlug, 'starline')} type="button">Jackpot Chart</button>
+                        <button className="chart-pill-btn" onClick={() => loadChartDetail(chartSlug, 'jackpot')} type="button">Jackpot Chart</button>
                       </div>
                     </div>
                   );
@@ -845,7 +845,7 @@ export default function HomePage() {
                 <div className="rec-col"><div className="rec-head">Jodi Charts</div><div className="rec-list">{markets.map((m) => <button key={m.slug} className="rec-item" onClick={() => loadChartDetail(m.slug, 'jodi')} type="button">{m.name}</button>)}</div></div>
                 <div className="rec-col"><div className="rec-head">Pana Charts</div><div className="rec-list">{markets.map((m) => <button key={m.slug} className="rec-item" onClick={() => loadChartDetail(m.slug, 'panel')} type="button">{m.name}</button>)}</div></div>
                 <div className="rec-col"><div className="rec-head">Starline Charts</div><div className="rec-list"><button className="rec-item" onClick={() => loadChartDetail(chartSlug, 'starline')} type="button">ALL KING STARLINE</button>{starline.map((s) => <button key={s.time} className="rec-item" onClick={() => loadChartDetail(chartSlug, 'starline')} type="button">{s.time}</button>)}</div></div>
-                <div className="rec-col"><div className="rec-head">Jackpot Charts</div><div className="rec-list"><button className="rec-item" onClick={() => loadChartDetail(chartSlug, 'starline')} type="button">ALL KING JACKPOT</button>{jackpot.map((j) => <button key={j.time} className="rec-item" onClick={() => loadChartDetail(chartSlug, 'starline')} type="button">{j.time}</button>)}</div></div>
+                <div className="rec-col"><div className="rec-head">Jackpot Charts</div><div className="rec-list"><button className="rec-item" onClick={() => loadChartDetail(chartSlug, 'jackpot')} type="button">ALL KING JACKPOT</button>{jackpot.map((j) => <button key={j.time} className="rec-item" onClick={() => loadChartDetail(chartSlug, 'jackpot')} type="button">{j.time}</button>)}</div></div>
               </div>
               <div className="card">
                 <h3>All Satta Matka Chart | Jodi Chart | Pana Chart | King Starline &amp; Jackpot Chart</h3>
@@ -864,50 +864,79 @@ export default function HomePage() {
                 <div>
                   <h2>
                     {chartMode === 'starline'
-                      ? 'King Starline & Jackpot Matrix'
+                      ? 'King Starline Matrix'
+                      : chartMode === 'jackpot'
+                      ? '777 Jackpot Matrix'
                       : `${markets.find((m) => m.slug === chartSlug)?.name || chartSlug.toUpperCase()} — ${chartMode === 'panel' ? 'Pana Chart' : 'Jodi Chart'}`}
                   </h2>
                   <p className="muted">Historical records with Red Bracket highlights</p>
                 </div>
                 <div className="chart-controls">
-                  <select value={chartSlug} onChange={(e) => loadChartDetail(e.target.value, chartMode === 'starline' ? 'jodi' : chartMode)}>
+                  <select value={chartSlug} onChange={(e) => loadChartDetail(e.target.value, chartMode === 'starline' || chartMode === 'jackpot' ? 'jodi' : chartMode)}>
                     {markets.map((m) => <option key={m.slug} value={m.slug}>{m.name}</option>)}
                   </select>
                   <div className="seg-group">
                     <button className={`seg-btn ${chartMode === 'jodi' ? 'active' : ''}`} onClick={() => loadChartDetail(chartSlug, 'jodi')} type="button">Jodi Chart</button>
                     <button className={`seg-btn ${chartMode === 'panel' ? 'active' : ''}`} onClick={() => loadChartDetail(chartSlug, 'panel')} type="button">Pana Chart</button>
                     <button className={`seg-btn ${chartMode === 'starline' ? 'active' : ''}`} onClick={() => loadChartDetail(chartSlug, 'starline')} type="button">Starline Matrix</button>
+                    <button className={`seg-btn ${chartMode === 'jackpot' ? 'active' : ''}`} onClick={() => loadChartDetail(chartSlug, 'jackpot')} type="button">Jackpot Matrix</button>
                   </div>
                 </div>
               </div>
 
               <div className="card table-wrap">
-                <table className={`chart-table ${chartMode === 'starline' ? 'starline-matrix' : ''}`}>
+                <table className={`chart-table ${chartMode === 'starline' || chartMode === 'jackpot' ? 'starline-matrix' : ''}`}>
                   <thead>
                     {chartMode === 'starline' ? (
                       <tr><th>Date</th>{starline.map((s) => <th key={s.time}>{s.time}</th>)}</tr>
+                    ) : chartMode === 'jackpot' ? (
+                      <tr><th>Date</th>{jackpot.map((j) => <th key={j.time}>{j.time}</th>)}</tr>
                     ) : (
                       <tr><th>Week</th><th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th><th>Sat</th><th>Sun</th></tr>
                     )}
                   </thead>
                   <tbody>
-                    {chartMode === 'starline'
-                      ? [25, 26, 27, 28, 29, 30].map((d) => (
-                          <tr key={d}>
-                            <td className="week-cell">{d}/11/2026</td>
-                            {starline.map((s, idx) => {
-                              const p = s.panna === '***' ? `${120 + ((d * 7 + idx * 13) % 700)}` : s.panna;
-                              const ank = p.split('').reduce((a, c) => a + Number(c), 0) % 10;
-                              return (
-                                <td key={s.time}>
-                                  <div className={`star-cell ${(d + idx) % 4 === 0 ? 'red' : ''}`}>
-                                    <span>{p}</span><span>{ank}</span>
-                                  </div>
-                                </td>
-                              );
-                            })}
-                          </tr>
-                        ))
+                    {chartMode === 'starline' || chartMode === 'jackpot'
+                      ? (() => {
+                          const cat = chartMode === 'starline' ? 'starline' : 'gali';
+                          const slots = chartMode === 'starline' ? starline : jackpot;
+                          const wsGames = adminState?.games || [];
+                          const wsResults = adminState?.results || [];
+                          const normName = (s) => String(s || '').toUpperCase().replace(/\s+/g, ' ').trim();
+                          const pDigit = (p) => (p && /^\d{3}$/.test(p) ? String((Number(p[0]) + Number(p[1]) + Number(p[2])) % 10) : '*');
+                          const dateSet = new Set();
+                          for (let i = 0; i < 14; i++) {
+                            const dt = new Date();
+                            dt.setDate(dt.getDate() - i);
+                            dateSet.add(`${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`);
+                          }
+                          for (const r of wsResults) {
+                            const g = wsGames.find((x) => x.id === r.gameId && x.cat === cat);
+                            if (g && r.date) dateSet.add(r.date);
+                          }
+                          const dates = Array.from(dateSet).sort((a, b) => b.localeCompare(a));
+                          return dates.map((dStr) => {
+                            const [yy, mm, dd] = dStr.split('-');
+                            return (
+                              <tr key={dStr}>
+                                <td className="week-cell">{`${dd}/${mm}/${yy}`}</td>
+                                {slots.map((s) => {
+                                  const g = wsGames.find((x) => x.cat === cat && normName(x.name) === normName(s.time));
+                                  const r = g ? wsResults.find((x) => x.gameId === g.id && x.date === dStr) : null;
+                                  const p = r?.openPana || '***';
+                                  const ank = r?.openPana ? pDigit(r.openPana) : '*';
+                                  return (
+                                    <td key={s.time}>
+                                      <div className="star-cell">
+                                        <span>{p}</span><span>{ank}</span>
+                                      </div>
+                                    </td>
+                                  );
+                                })}
+                              </tr>
+                            );
+                          });
+                        })()
                       : chartWeeks.map((row) => (
                           <tr key={row.weekRange}>
                             <td className="week-cell">{String(row.weekRange || '').replace(/\/20(\d{2})/g, '/$1').replace(/\s*(?:-|to)\s*/i, '\nto\n')}</td>
