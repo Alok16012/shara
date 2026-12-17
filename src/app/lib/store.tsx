@@ -121,6 +121,13 @@ function normalize(s: State): State {
       ];
       if ((s.seq ?? 0) < maxId + JACKPOT_SLOTS.length + 1) s.seq = maxId + JACKPOT_SLOTS.length + 1;
     }
+    const posCounters: Record<string, number> = {};
+    for (const g of s.games) {
+      posCounters[g.cat] = (posCounters[g.cat] ?? 0) + 1;
+      if (g.position === undefined || g.position === null) {
+        g.position = posCounters[g.cat];
+      }
+    }
   }
   return s;
 }

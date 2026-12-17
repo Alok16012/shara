@@ -12,6 +12,8 @@ const fail = (msg: string): never => { throw new GameError(msg); };
 export const nid = (s: State) => ++s.seq;
 export const findUser = (s: State, id: number) => s.users.find((u) => u.id === id);
 export const findGame = (s: State, id: number) => s.games.find((g) => g.id === id);
+export const sortGames = (games: Game[]) =>
+  [...games].sort((a, b) => (a.position ?? 9999) - (b.position ?? 9999) || a.id - b.id);
 export const resultOf = (s: State, gameId: number, date: string) => s.results.find((r) => r.gameId === gameId && r.date === date);
 const round2 = (n: number) => Math.round(n * 100) / 100;
 

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { ArrowDownToLine, ArrowUpFromLine, BarChart3, Clock, MessageCircle, Phone, Play } from "lucide-react";
 import { brandName } from "../../lib/brand";
-import { displayResult, findGame, isOffDay, marketState, resultOf } from "../../lib/engine";
+import { displayResult, findGame, isOffDay, marketState, resultOf, sortGames } from "../../lib/engine";
 import { addDays, fmtDate, fmtTime, ymd } from "../../lib/format";
 import { resultText, panaDigit } from "../../lib/matka";
 import { useStore } from "../../lib/store";
@@ -123,7 +123,7 @@ export function Home({ nav, openMenu }: { nav: Nav; openMenu: () => void }) {
   const s = state.settings;
   const quizMode = user ? !user.betting : s.bettingDisabled;
 
-  const games = state.games.filter((g) => g.cat === cat && g.active);
+  const games = sortGames(state.games.filter((g) => g.cat === cat && g.active));
 
   return (
     <>
@@ -201,7 +201,7 @@ export function MarketList({ nav, cat }: { nav: Nav; cat: "starline" | "gali" })
         <div className="rounded-xl px-4 py-3 text-sm text-[#92400e] bg-[#fdf4d7] border border-[#f0d990] font-medium">
           {quizMode ? "Pick any slot to start an analytical quiz." : cat === "starline" ? "Hourly single-ank and pana games. Pick any slot to bid." : "Daily jackpot games: left digit, right digit and jodi."}
         </div>
-        {state.games.filter((g) => g.cat === cat && g.active).map((g) => <MarketCard key={g.id} g={g} nav={nav} now={now} />)}
+        {sortGames(state.games.filter((g) => g.cat === cat && g.active)).map((g) => <MarketCard key={g.id} g={g} nav={nav} now={now} />)}
       </div>
     </>
   );

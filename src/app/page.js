@@ -168,8 +168,9 @@ export default function HomePage() {
         const nowCur = new Date();
         const curMin = nowCur.getHours() * 60 + nowCur.getMinutes();
 
-        nextMarkets = ws.games
+        nextMarkets = [...ws.games]
           .filter((g) => g.cat === 'main' && g.active)
+          .sort((a, b) => (a.position ?? 9999) - (b.position ?? 9999) || a.id - b.id)
           .map((g) => {
             const existing = m.markets.find((mk) => normName(mk.name) === normName(g.name));
             const slug = existing?.slug || g.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -201,27 +202,33 @@ export default function HomePage() {
           return h * 60 + Number(m12[2]);
         };
 
-        nextStarline = sl.slots.map((slot) => {
-          const g = ws.games.find((x) => x.cat === 'starline' && normName(x.name) === normName(slot.time));
-          const r = g ? resByGame.get(g.id) : null;
-          const past = curMin >= toMins12(slot.time);
-          return {
-            ...slot,
-            panna: r?.openPana || '***',
-            digit: r?.openPana ? pDigit(r.openPana) : '*',
-            status: r?.openPana ? 'DECLARED' : past ? 'CLOSED' : 'LIVE',
-          };
-        });
-        nextJackpot = jp.slots.map((slot) => {
-          const g = ws.games.find((x) => x.cat === 'gali' && normName(x.name) === normName(slot.time));
-          const r = g ? resByGame.get(g.id) : null;
-          const past = curMin >= toMins12(slot.time);
-          return {
-            ...slot,
-            jodi: r?.openPana ? `${r.openPana}-${pDigit(r.openPana)}` : '***-*',
-            status: r?.openPana ? 'DECLARED' : past ? 'CLOSED' : 'LIVE',
-          };
-        });
+        nextStarline = sl.slots
+          .map((slot, idx) => {
+            const g = ws.games.find((x) => x.cat === 'starline' && normName(x.name) === normName(slot.time));
+            const r = g ? resByGame.get(g.id) : null;
+            const past = curMin >= toMins12(slot.time);
+            return {
+              ...slot,
+              _pos: g?.position ?? idx + 1,
+              panna: r?.openPana || '***',
+              digit: r?.openPana ? pDigit(r.openPana) : '*',
+              status: r?.openPana ? 'DECLARED' : past ? 'CLOSED' : 'LIVE',
+            };
+          })
+          .sort((a, b) => a._pos - b._pos);
+        nextJackpot = jp.slots
+          .map((slot, idx) => {
+            const g = ws.games.find((x) => x.cat === 'gali' && normName(x.name) === normName(slot.time));
+            const r = g ? resByGame.get(g.id) : null;
+            const past = curMin >= toMins12(slot.time);
+            return {
+              ...slot,
+              _pos: g?.position ?? idx + 1,
+              jodi: r?.openPana ? `${r.openPana}-${pDigit(r.openPana)}` : '***-*',
+              status: r?.openPana ? 'DECLARED' : past ? 'CLOSED' : 'LIVE',
+            };
+          })
+          .sort((a, b) => a._pos - b._pos);
       }
 
       setBootstrap(b);

@@ -53,6 +53,8 @@ export interface Game {
   open: string; // HH:MM
   close: string; // HH:MM
   active: boolean;
+  /** Display position/order on app and website home pages (1 = first). */
+  position?: number;
   /** Days (0 = Sunday … 6 = Saturday) the market stays closed, e.g. Mein Bazar on Sat + Sun. */
   offDays: number[];
 }

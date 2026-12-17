@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Pencil, Trash2 } from "lucide-react";
-import { deleteGame, deleteInactiveGames, log, nid } from "../../lib/engine";
+import { deleteGame, deleteInactiveGames, log, nid, sortGames } from "../../lib/engine";
 import { DAYS, fmtTime } from "../../lib/format";
 import { DIGITS, DOUBLE_PANA, JODIS, SINGLE_PANA, TRIPLE_PANA } from "../../lib/matka";
 import { useStore } from "../../lib/store";
@@ -13,10 +13,22 @@ export function GameNames({ cat }: { cat: Cat }) {
   const { state: s, attempt, update } = useStore();
   const { toast, confirm } = useAdmin();
   const two = cat === "main";
-  const blank: Game = { id: 0, cat, name: "", open: "10:00", close: "11:00", active: true, offDays: [] };
+  const games = sortGames(s.games.filter((g) => g.cat === cat));
+  const blank: Game = { id: 0, cat, name: "", open: "10:00", close: "11:00", active: true, position: games.length + 1, offDays: [] };
   const [edit, setEdit] = useState<Game | null>(null);
-  const games = s.games.filter((g) => g.cat === cat);
   const inactiveGames = games.filter((g) => !g.active);
+
+  const setPosition = (gameId: number, raw: string) => {
+    const pos = Number(raw.replace(/\D/g, ""));
+    if (!pos || pos < 1) return;
+    update((d) => {
+      const x = d.games.find((y) => y.id === gameId);
+      if (!x || x.position === pos) return;
+      x.position = pos;
+      log(d, "Game Position", `${x.name} → #${pos}`);
+    });
+    toast("Position updated", "ok");
+  };
 
   const removeGame = async (g: Game) => {
     if (
@@ -72,7 +84,8 @@ export function GameNames({ cat }: { cat: Cat }) {
     if (!name) return toast("Game name is required", "bad");
     if (two && edit.open >= edit.close) return toast("Close time must be after open time", "bad");
     if (s.games.some((g) => g.cat === cat && g.name === name && g.id !== edit.id)) return toast("Game name already exists", "bad");
-    const g: Game = { ...edit, name, open: two ? edit.open : edit.close };
+    const position = Math.max(1, Number(edit.position) || games.length + 1);
+    const g: Game = { ...edit, name, open: two ? edit.open : edit.close, position };
     update((d) => {
       if (g.id) d.games = d.games.map((x) => (x.id === g.id ? g : x));
       else d.games.push({ ...g, id: nid(d) });
@@ -96,8 +109,21 @@ export function GameNames({ cat }: { cat: Cat }) {
         </div>
       }
     >
-      <DataTable head={["Sr No", "Game Name", ...(two ? ["Open Time", "Close Time"] : ["Result Time"]), "Market Off Days", "Active", "Action"]}
-        rows={games.map((g, i) => [i + 1, <b key="n">{g.name}</b>, ...(two ? [fmtTime(g.open), fmtTime(g.close)] : [fmtTime(g.close)]),
+      <DataTable head={["Sr No", "Position", "Game Name", ...(two ? ["Open Time", "Close Time"] : ["Result Time"]), "Market Off Days", "Active", "Action"]}
+        rows={games.map((g, i) => [
+          i + 1,
+          <input
+            key={`pos-${g.id}-${g.position ?? i + 1}`}
+            type="number"
+            min={1}
+            defaultValue={g.position ?? i + 1}
+            onBlur={(e) => setPosition(g.id, e.target.value)}
+            onKeyDown={(e) => { if (e.key === "Enter") (e.target as HTMLInputElement).blur(); }}
+            className="w-16 rounded border border-slate-300 px-2 py-1 text-center text-sm font-semibold text-slate-800 focus:border-[#0d6efd] focus:outline-none"
+            aria-label={`Position for ${g.name}`}
+          />,
+          <b key="n">{g.name}</b>,
+          ...(two ? [fmtTime(g.open), fmtTime(g.close)] : [fmtTime(g.close)]),
           g.offDays?.length ? <span key="o" className="text-rose-600 font-medium">{g.offDays.map((d) => DAYS[d]).join(", ")}</span> : <span key="o" className="text-slate-400">Open all days</span>,
           <YesNo key="a" on={g.active} onChange={() => update((d) => { const x = d.games.find((y) => y.id === g.id)!; x.active = !x.active; log(d, "Game Status", `${x.name} → ${x.active ? "active" : "inactive"}`); })} />,
           <div key="act" className="flex items-center gap-1">
@@ -108,7 +134,10 @@ export function GameNames({ cat }: { cat: Cat }) {
       {edit && (
         <Modal title={edit.id ? "Edit Game" : "Add Game"} onClose={() => setEdit(null)} footer={<><Btn variant="ghost" onClick={() => setEdit(null)}>Close</Btn><Btn onClick={save}>Submit</Btn></>}>
           <div className="space-y-3">
-            <Field label="Game Name"><input className="admin-input uppercase" value={edit.name} onChange={(e) => setEdit({ ...edit, name: e.target.value })} /></Field>
+            <div className="grid grid-cols-[1fr_110px] gap-3">
+              <Field label="Game Name"><input className="admin-input uppercase" value={edit.name} onChange={(e) => setEdit({ ...edit, name: e.target.value })} /></Field>
+              <Field label="Position"><input type="number" min={1} className="admin-input text-center font-semibold" value={edit.position ?? ""} onChange={(e) => setEdit({ ...edit, position: Number(e.target.value) || undefined })} /></Field>
+            </div>
             {two && <Field label="Open Time"><input type="time" className="admin-input" value={edit.open} onChange={(e) => setEdit({ ...edit, open: e.target.value })} /></Field>}
             <Field label={two ? "Close Time" : "Result Time"}><input type="time" className="admin-input" value={edit.close} onChange={(e) => setEdit({ ...edit, close: e.target.value })} /></Field>
             <div>
