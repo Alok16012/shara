@@ -211,7 +211,6 @@ export function declareResult(s: State, gameId: number, date: string, session: S
   const by: "open" | "close" = g.cat === "main" && session === "close" ? "close" : "open";
   if (by === "open") r.openAt = stamp; else r.closeAt = stamp;
   const out = settle(s, g, date, by, at);
-  s.notices.push({ id: nid(s), title: `${g.name} result`, msg: `${g.name} (${fmtDate(date)}): ${resultText(g.cat, r)}`, target: "All Users", date: at.date, time: at.time });
   log(s, "Declare Result", `${g.name} ${fmtDate(date)} ${g.cat === "main" ? session : ""} → ${value} · ${out.winners} winners · ${inr(out.payout)}`);
   return out;
 }

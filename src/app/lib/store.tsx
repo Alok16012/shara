@@ -129,6 +129,9 @@ function normalize(s: State): State {
       }
     }
   }
+  if (s.notices && Array.isArray(s.notices)) {
+    s.notices = s.notices.filter((n) => !(n.title?.endsWith(" result") && n.target === "All Users"));
+  }
   return s;
 }
 
