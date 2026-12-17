@@ -229,9 +229,11 @@ export function StoreProvider({ children, fallback = null }: { children: React.R
     };
     window.addEventListener("storage", onStorage);
 
-    // 2. If Supabase configured, load and subscribe to Realtime
+    // 2. Always reload latest cloud state via /api/state
+    reloadFromCloud();
+
+    // 3. If Supabase Realtime is configured, subscribe to updates
     if (isSupabaseConfigured()) {
-      reloadFromCloud();
 
       const channel = supabase
         .channel("wordgame_realtime_sync")

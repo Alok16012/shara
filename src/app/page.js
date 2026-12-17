@@ -202,33 +202,33 @@ export default function HomePage() {
           return h * 60 + Number(m12[2]);
         };
 
-        nextStarline = sl.slots
-          .map((slot, idx) => {
-            const g = ws.games.find((x) => x.cat === 'starline' && normName(x.name) === normName(slot.time));
-            const r = g ? resByGame.get(g.id) : null;
-            const past = curMin >= toMins12(slot.time);
+        nextStarline = [...ws.games]
+          .filter((g) => g.cat === 'starline' && g.active)
+          .sort((a, b) => (a.position ?? 9999) - (b.position ?? 9999) || a.id - b.id)
+          .map((g) => {
+            const r = resByGame.get(g.id);
+            const past = curMin >= toMins(g.close);
             return {
-              ...slot,
-              _pos: g?.position ?? idx + 1,
+              id: g.id,
+              time: g.name || fmt12(g.close),
               panna: r?.openPana || '***',
               digit: r?.openPana ? pDigit(r.openPana) : '*',
               status: r?.openPana ? 'DECLARED' : past ? 'CLOSED' : 'LIVE',
             };
-          })
-          .sort((a, b) => a._pos - b._pos);
-        nextJackpot = jp.slots
-          .map((slot, idx) => {
-            const g = ws.games.find((x) => x.cat === 'gali' && normName(x.name) === normName(slot.time));
-            const r = g ? resByGame.get(g.id) : null;
-            const past = curMin >= toMins12(slot.time);
+          });
+        nextJackpot = [...ws.games]
+          .filter((g) => g.cat === 'gali' && g.active)
+          .sort((a, b) => (a.position ?? 9999) - (b.position ?? 9999) || a.id - b.id)
+          .map((g) => {
+            const r = resByGame.get(g.id);
+            const past = curMin >= toMins(g.close);
             return {
-              ...slot,
-              _pos: g?.position ?? idx + 1,
+              id: g.id,
+              time: g.name || fmt12(g.close),
               jodi: r?.openPana ? `${r.openPana}-${pDigit(r.openPana)}` : '***-*',
               status: r?.openPana ? 'DECLARED' : past ? 'CLOSED' : 'LIVE',
             };
-          })
-          .sort((a, b) => a._pos - b._pos);
+          });
       }
 
       setBootstrap(b);
@@ -928,7 +928,7 @@ export default function HomePage() {
                               <tr key={dStr}>
                                 <td className="week-cell">{`${dd}/${mm}/${yy}`}</td>
                                 {slots.map((s) => {
-                                  const g = wsGames.find((x) => x.cat === cat && normName(x.name) === normName(s.time));
+                                  const g = wsGames.find((x) => (s.id ? x.id === s.id : x.cat === cat && normName(x.name) === normName(s.time)));
                                   const r = g ? wsResults.find((x) => x.gameId === g.id && x.date === dStr) : null;
                                   const p = r?.openPana || '***';
                                   const ank = r?.openPana ? pDigit(r.openPana) : '*';
