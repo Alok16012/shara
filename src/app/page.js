@@ -307,6 +307,11 @@ export default function HomePage() {
             }
           }
         }
+        const weekSortKey = (wr) => {
+          const m = String(wr || '').match(/^(\d{2})\/(\d{2})\/(\d{4})/);
+          return m ? `${m[3]}${m[2]}${m[1]}` : '';
+        };
+        weeks = [...weeks].sort((a, b) => weekSortKey(b.weekRange).localeCompare(weekSortKey(a.weekRange)));
         if (weeks.length === 0) {
           const dayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
           const fmt = (x) => `${String(x.getDate()).padStart(2, '0')}/${String(x.getMonth() + 1).padStart(2, '0')}/${x.getFullYear()}`;
