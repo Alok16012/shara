@@ -4,7 +4,7 @@
   "description": "Online Matka Platform (Sara777 Model) - Next.js",
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "next build --webpack",
     "start": "next start"
   },
   "keywords": [],
