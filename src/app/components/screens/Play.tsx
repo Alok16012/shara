@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { ArrowLeft, ArrowRight, ChevronsRight, CircleDot, Club, Coins, Dices, Diamond, Layers, Plus, Spade, Trash2 } from "lucide-react";
-import { findGame, marketState, placeBids, validValue, type BidInput } from "../../lib/engine";
+import { findGame, marketState, validValue, type BidInput } from "../../lib/engine";
 import { ymd } from "../../lib/format";
 import { byAnk, isPana, normalizePana, numbersFor } from "../../lib/matka";
 import { useStore } from "../../lib/store";
@@ -99,13 +99,13 @@ function Review({ gameName, items, onRemove, onCancel, onSubmit }: { gameName: s
 
 /** Shared submit flow: review → place bids → success or the "Error!" box. */
 function useBidFlow(gameId: number) {
-  const { attempt } = useStore();
+  const { act } = useStore();
   const { user, toast } = useSession();
   const [review, setReview] = useState<BidInput[] | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const submit = (onDone: () => void) => {
+  const submit = async (onDone: () => void) => {
     if (!review) return;
-    const r = attempt((d) => placeBids(d, user.id, gameId, review));
+    const r = await act("placeBids", { gameId, items: review });
     if (!r.ok) return setError(r.error.startsWith("Insufficient") ? "Something Went Wrong! Insufficient Balance" : r.error);
     setReview(null);
     toast("Bid placed successfully!");

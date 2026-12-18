@@ -144,7 +144,7 @@ export function Notices({ nav }: { nav: Nav }) {
 }
 
 export function Profile({ nav }: { nav: Nav }) {
-  const { update } = useStore();
+  const { act } = useStore();
   const { user, toast } = useSession();
   const [name, setName] = useState(user.name);
   const [email, setEmail] = useState(user.email);
@@ -156,14 +156,15 @@ export function Profile({ nav }: { nav: Nav }) {
         <div className="ybox p-4 text-center"><div className="w-16 h-16 mx-auto rounded-full bg-[#b45309] text-white text-3xl font-bold grid place-items-center">{user.name[0]}</div><div className="font-bold text-lg mt-2">{user.name}</div><div className="text-slate-500">{user.mobile}</div></div>
         <IconField icon={<User size={18} />} placeholder="Full Name" value={name} onChange={(e) => setName(e.target.value)} />
         <IconField icon={<Mail size={18} />} placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} />
-        <button className="ybtn w-full py-3 rounded-xl" onClick={() => { if (!name.trim()) return toast("Enter your name", "bad"); update((d) => updateUser(d, user.id, { name: name.trim(), email: email.trim() })); toast("Profile Updated Successfully!"); }}>Update Profile</button>
+        <button className="ybtn w-full py-3 rounded-xl" onClick={async () => { if (!name.trim()) return toast("Enter your name", "bad"); const r = await act("updateProfile", { patch: { name: name.trim(), email: email.trim() } }); if (!r.ok) return toast(r.error, "bad"); toast("Profile Updated Successfully!"); }}>Update Profile</button>
         <div className="font-bold text-slate-700 pt-2">Change mPIN</div>
         <IconField icon={<Lock size={18} />} type="password" inputMode="numeric" maxLength={4} placeholder="Old 4-Digit mPIN" value={pw.old} onChange={(e) => setPw({ ...pw, old: e.target.value.replace(/\D/g, "").slice(0, 4) })} />
         <IconField icon={<Lock size={18} />} type="password" inputMode="numeric" maxLength={4} placeholder="New 4-Digit mPIN" value={pw.next} onChange={(e) => setPw({ ...pw, next: e.target.value.replace(/\D/g, "").slice(0, 4) })} />
-        <button className="ybtn w-full py-3 rounded-xl" onClick={() => {
+        <button className="ybtn w-full py-3 rounded-xl" onClick={async () => {
           if (pw.old !== user.password) return toast("Old mPIN is incorrect", "bad");
           if (!/^\d{4}$/.test(pw.next)) return toast("New mPIN must be 4 digits", "bad");
-          update((d) => updateUser(d, user.id, { password: pw.next }));
+          const r = await act("changeMpin", { old: pw.old, next: pw.next });
+          if (!r.ok) return toast(r.error, "bad");
           setPw({ old: "", next: "" });
           toast("mPIN changed successfully!");
         }}>Change mPIN</button>

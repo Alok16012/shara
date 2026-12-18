@@ -380,7 +380,7 @@ export function QuizSection({
 }
 
 export function SubmitIdea({ nav }: { nav: Nav }) {
-  const { update } = useStore();
+  const { act } = useStore();
   const { user, toast } = useSession();
   const [note, setNote] = useState("");
   const [category, setCategory] = useState("Quiz Topic");
@@ -394,25 +394,15 @@ export function SubmitIdea({ nav }: { nav: Nav }) {
     "Other",
   ];
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!note.trim()) {
       toast("Please enter your note or suggestion", "bad");
       return;
     }
 
-    update((d) => {
-      d.ideas.push({
-        id: nid(d),
-        userId: user.id,
-        userName: user.name || "Student / User",
-        userMobile: user.mobile || "",
-        note: note.trim(),
-        category,
-        date: ymd(),
-        time: hhmm(),
-      });
-    });
+    const r = await act("submitIdea", { note: note.trim(), category });
+    if (!r.ok) return toast(r.error, "bad");
 
     setSubmitted(true);
     setNote("");

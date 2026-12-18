@@ -2,9 +2,9 @@
 
 import React, { Component, useEffect, useState, type ErrorInfo, type ReactNode } from "react";
 import { BarChart3, ChevronDown, ChevronUp, FileText, Gamepad2, Home, KeyRound, LogOut, Megaphone, Menu, Settings as SettingsIcon, Smartphone, Star, Target, Users, Wallet, Dices } from "lucide-react";
-import { StoreProvider, useStore } from "../lib/store";
+import { ADMIN_TOKEN_KEY, StoreProvider, useStore } from "../lib/store";
 import type { AdminUser, Cat } from "../lib/types";
-import { changeAdminPassword, loginAdmin } from "../lib/engine";
+import { changeAdminPassword } from "../lib/engine";
 import { AdminProvider, Btn, Field, Modal, useAdmin } from "./ui";
 import { Dashboard } from "./sections/Dashboard";
 import { DeclareResult } from "./sections/Declare";
@@ -278,7 +278,7 @@ function ChangePasswordModal({ adminUser, onClose }: { adminUser: AdminUser; onC
 }
 
 function AdminLogin({ onLogin }: { onLogin: (user: AdminUser) => void }) {
-  const { state, attempt, reloadFromCloud } = useStore();
+  const { state, act } = useStore();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -289,17 +289,13 @@ function AdminLogin({ onLogin }: { onLogin: (user: AdminUser) => void }) {
     setError(null);
     setLoading(true);
     try {
-      await Promise.race([
-        reloadFromCloud().catch(() => null),
-        new Promise((resolve) => setTimeout(resolve, 2500)),
-      ]);
-      const res = attempt((d) => loginAdmin(d, username, password));
+      const res = await act<null>("adminLogin", { username, password });
       setLoading(false);
       if (!res.ok) {
         setError(res.error);
         return;
       }
-      onLogin(res.value);
+      onLogin(res.admin as AdminUser);
     } catch (err: any) {
       setLoading(false);
       setError(err?.message || "Login failed");
@@ -364,6 +360,8 @@ function AdminLogin({ onLogin }: { onLogin: (user: AdminUser) => void }) {
 function getStoredAdmin(): AdminUser | null {
   if (typeof window === "undefined") return null;
   try {
+    // A saved admin without a server login token (older sessions) must sign in again.
+    if (!localStorage.getItem(ADMIN_TOKEN_KEY)) return null;
     const raw = localStorage.getItem("wg_admin_user") || sessionStorage.getItem("wg_admin_user");
     if (raw) {
       const u = JSON.parse(raw);
@@ -401,12 +399,20 @@ function AdminContent() {
     try {
       localStorage.removeItem("wg_admin_user");
       localStorage.removeItem("wg_admin");
+      localStorage.removeItem(ADMIN_TOKEN_KEY);
       sessionStorage.removeItem("wg_admin_user");
       sessionStorage.removeItem("wg_admin");
       document.cookie = "wg_admin=; path=/; max-age=0";
     } catch {}
     setAdminUser(null);
   };
+
+  // If the server no longer accepts this admin's login (expired or deactivated), sign out.
+  const { role, isCloudSynced } = useStore();
+  useEffect(() => {
+    if (adminUser && isCloudSynced && role !== "admin") handleLogout();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [adminUser, isCloudSynced, role]);
 
   if (!mounted) {
     return <div className="min-h-dvh bg-[#f4f6f9]" />;
@@ -423,7 +429,7 @@ function AdminContent() {
 
 export default function AdminApp() {
   return (
-    <StoreProvider fallback={<div className="min-h-dvh bg-[#f4f6f9]" />}>
+    <StoreProvider admin fallback={<div className="min-h-dvh bg-[#f4f6f9]" />}>
       <AdminContent />
     </StoreProvider>
   );

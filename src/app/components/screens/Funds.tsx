@@ -25,7 +25,7 @@ function upiLink(scheme: string, vpa: string, name: string, amount: number) {
 }
 
 export function Deposit({ nav }: { nav: Nav }) {
-  const { state, attempt } = useStore();
+  const { state, act } = useStore();
   const { user, toast } = useSession();
   const s = state.settings;
   const [amount, setAmount] = useState("");
@@ -46,7 +46,7 @@ export function Deposit({ nav }: { nav: Nav }) {
       const res = await payWithUpiIntent({ vpa: s.upiId, payeeName: s.appName, amount: amt, txnRef: `SK${user.id}T${Date.now()}`, pkg: app.pkg });
       setBusy(false);
       if (res.status === "success") {
-        const r = attempt((d) => autoUpiDeposit(d, user.id, amt, app.id, res.txnId));
+        const r = await act("autoUpiDeposit", { amount: amt, app: app.id, txnId: res.txnId });
         if (!r.ok) return setAlert(r.error);
         toast(`₹${amt} wallet mein add ho gaye!`, "ok");
         setAmount("");
@@ -55,7 +55,7 @@ export function Deposit({ nav }: { nav: Nav }) {
       return setAlert(res.message);
     }
     // No payment result available here: log a pending request for the admin to verify, then open the app.
-    const r = attempt((d) => requestFund(d, user.id, amt, app.id));
+    const r = await act("requestFund", { amount: amt, mode: app.id });
     if (!r.ok) return setAlert(r.error);
     toast(`₹${amt} ka request admin ko bhej diya. Payment verify hone par wallet credit hoga.`, "ok");
     setAmount("");
@@ -198,7 +198,7 @@ export function Deposit({ nav }: { nav: Nav }) {
 const FIELD: Record<PayMethod, "phonepe" | "gpay" | "paytm" | "upi"> = { PhonePe: "phonepe", "Google Pay": "gpay", Paytm: "paytm", "UPI ID": "upi" };
 
 export function Withdraw({ nav }: { nav: Nav }) {
-  const { state, attempt } = useStore();
+  const { state, act } = useStore();
   const { user, toast } = useSession();
   const s = state.settings;
   const first = PAY_METHODS.find((m) => user[FIELD[m]]) ?? "PhonePe";
@@ -214,8 +214,8 @@ export function Withdraw({ nav }: { nav: Nav }) {
     setAccount(user[FIELD[m]] || (m === "UPI ID" ? "" : user.mobile));
     setPick(false);
   };
-  const submit = () => {
-    const r = attempt((d) => requestWithdraw(d, user.id, Number(amount) || 0, method, account));
+  const submit = async () => {
+    const r = await act("requestWithdraw", { amount: Number(amount) || 0, method, account });
     if (!r.ok) return setAlert(r.error);
     toast("Withdraw request submitted successfully!");
     setAmount("");
@@ -270,14 +270,15 @@ export function Withdraw({ nav }: { nav: Nav }) {
 }
 
 export function BankDetails({ nav }: { nav: Nav }) {
-  const { update } = useStore();
+  const { act } = useStore();
   const { user, toast } = useSession();
   const [bank, setBank] = useState<Bank>(user.bank);
   const [edit, setEdit] = useState<null | { key: "paytm" | "phonepe" | "gpay"; label: string; value: string }>(null);
 
-  const save = () => {
+  const save = async () => {
     if (!bank.holder.trim() || !bank.bank.trim() || !/^\d{9,18}$/.test(bank.account) || !/^[A-Za-z]{4}0[A-Za-z0-9]{6}$/.test(bank.ifsc)) return toast("Enter valid holder name, bank, account number and IFSC", "bad");
-    update((d) => updateUser(d, user.id, { bank: { ...bank, ifsc: bank.ifsc.toUpperCase() } }));
+    const r = await act("updateProfile", { patch: { bank: { ...bank, ifsc: bank.ifsc.toUpperCase() } } });
+    if (!r.ok) return toast(r.error, "bad");
     toast("Profile Updated Successfully!");
   };
   const upi: { key: "paytm" | "phonepe" | "gpay"; label: string }[] = [{ key: "paytm", label: "Paytm" }, { key: "phonepe", label: "PhonePe" }, { key: "gpay", label: "Google Pay" }];
@@ -301,10 +302,11 @@ export function BankDetails({ nav }: { nav: Nav }) {
       </div>
       <Popup open={!!edit} onClose={() => setEdit(null)} title={`Update ${edit?.label} Number`}>
         <IconField icon={<Hash size={18} />} placeholder={`Enter ${edit?.label} Number`} inputMode="numeric" maxLength={10} value={edit?.value ?? ""} onChange={(e) => edit && setEdit({ ...edit, value: e.target.value.replace(/\D/g, "") })} />
-        <button className="ybtn w-full py-3 rounded-xl mt-4" onClick={() => {
+        <button className="ybtn w-full py-3 rounded-xl mt-4" onClick={async () => {
           if (!edit) return;
           if (!/^[6-9]\d{9}$/.test(edit.value)) return toast("Enter a valid 10-digit number", "bad");
-          update((d) => updateUser(d, user.id, { [edit.key]: edit.value }));
+          const r = await act("updateProfile", { patch: { [edit.key]: edit.value } });
+          if (!r.ok) return toast(r.error, "bad");
           setEdit(null);
           toast("Profile Updated Successfully!");
         }}>UPDATE</button>

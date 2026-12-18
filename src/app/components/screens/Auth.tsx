@@ -2,8 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, Lock, RotateCcw, ShieldCheck } from "lucide-react";
-import { loginUser, registerUser, resetUserPassword } from "../../lib/engine";
-import { send4DigitOtp, verify4DigitOtp } from "../../lib/otp";
 import { brandName, isQuizMode } from "../../lib/brand";
 import { useStore } from "../../lib/store";
 import { Logo, Wordmark } from "../Logo";
@@ -34,7 +32,7 @@ export function Splash({ onDone, quiz }: { onDone: () => void; quiz?: boolean })
 type AuthStep = "phone" | "otp" | "mpin_login" | "mpin_setup";
 
 export function Auth({ onSignedIn, toast }: { onSignedIn: (uid: number) => void; toast: (m: string, tone?: "ok" | "bad") => void }) {
-  const { state, attempt, reloadFromCloud } = useStore();
+  const { state, act } = useStore();
   const [step, setStep] = useState<AuthStep>("phone");
   const [mobile, setMobile] = useState("");
   const [mpin, setMpin] = useState("");
@@ -65,113 +63,73 @@ export function Auth({ onSignedIn, toast }: { onSignedIn: (uid: number) => void;
 
   const cleanMobile = mobile.replace(/\D/g, "");
 
+  // OTP is sent and checked on the server; the app never sees the code.
+  const [otpTicket, setOtpTicket] = useState("");
+
   const handleSendOtp = async (forceForgot = false) => {
     if (!/^[6-9]\d{9}$/.test(cleanMobile)) {
       return toast("Please enter a valid 10-digit mobile number", "bad");
     }
 
     setIsSending(true);
-    const fresh = await reloadFromCloud();
-    const currentUsers = fresh?.users || state.users;
-    const exists = currentUsers.some((u) => u.mobile === cleanMobile);
+    const res = await act<null>("sendOtp", { mobile: cleanMobile, forgot: forceForgot });
+    setIsSending(false);
+    if (!res.ok) return toast(res.error || "Failed to send OTP. Please try again.", "bad");
+
+    const exists = Boolean(res.exists);
     setIsExistingUser(exists);
 
-    if (forceForgot && !exists) {
-      setIsSending(false);
-      return toast("Mobile number is not registered", "bad");
-    }
-
-    if (state.settings.otpEnabled === false) {
-      setIsSending(false);
+    if (res.otpEnabled === false) {
       setMpin("");
       setConfirmMpin("");
       setStep(exists && !forceForgot ? "mpin_login" : "mpin_setup");
       return;
     }
 
-    const res = await send4DigitOtp(cleanMobile, {
-      apiKey: state.settings.otpApiKey,
-      username: state.settings.smsUsername,
-      senderName: state.settings.smsSenderName,
-      peid: state.settings.smsPeid,
-      templateId: state.settings.smsTemplateId,
-      messageTemplate: state.settings.smsMessageTemplate,
-    });
-    setIsSending(false);
-
-    if (!res.ok) {
-      return toast(res.message || "Failed to send OTP. Please try again.", "bad");
-    }
-
-    setExpectedOtp(res.otp || "");
-    setSessionId(res.sessionId || "");
-    setIsTestFallback(!!res.isTestFallback);
+    setExpectedOtp("");
+    setSessionId("");
+    setIsTestFallback(false);
     setOtpValue("");
     setCountdown(30);
     setStep("otp");
-
-    if (res.isTestFallback) {
-      toast(`Test Mode: 4-digit OTP is ${res.otp}`, "ok");
-    } else {
-      toast(`4-digit OTP sent to +91 ${cleanMobile}`, "ok");
-    }
+    toast(`4-digit OTP sent to +91 ${cleanMobile}`, "ok");
   };
 
   const handleResendOtp = async () => {
     if (countdown > 0 || isSending) return;
     setIsSending(true);
-    const res = await send4DigitOtp(cleanMobile, {
-      apiKey: state.settings.otpApiKey,
-      username: state.settings.smsUsername,
-      senderName: state.settings.smsSenderName,
-      peid: state.settings.smsPeid,
-      templateId: state.settings.smsTemplateId,
-      messageTemplate: state.settings.smsMessageTemplate,
-    });
+    const res = await act<null>("sendOtp", { mobile: cleanMobile });
     setIsSending(false);
-
-    if (!res.ok) return toast(res.message || "Failed to resend OTP", "bad");
-
-    setExpectedOtp(res.otp || "");
-    setSessionId(res.sessionId || "");
-    setIsTestFallback(!!res.isTestFallback);
+    if (!res.ok) return toast(res.error || "Failed to resend OTP", "bad");
     setOtpValue("");
     setCountdown(30);
-    toast(res.isTestFallback ? `New Test OTP: ${res.otp}` : `New OTP sent to +91 ${cleanMobile}`, "ok");
+    toast(`New OTP sent to +91 ${cleanMobile}`, "ok");
   };
 
   const handleVerifyOtp = async () => {
     if (otpValue.length !== 4) return toast("Please enter the 4-digit verification code", "bad");
     setIsVerifying(true);
-    const vResult = await verify4DigitOtp(otpValue, expectedOtp, sessionId);
+    const res = await act<null>("verifyOtp", { mobile: cleanMobile, otp: otpValue });
     setIsVerifying(false);
+    if (!res.ok) return toast(res.error || "Invalid OTP! Please try again.", "bad");
 
-    if (!vResult.ok) return toast(vResult.message || "Invalid OTP! Please try again.", "bad");
-
+    setOtpTicket(String(res.ticket || ""));
     setMpin("");
     setConfirmMpin("");
     setStep("mpin_setup");
     toast("OTP verified! Set your 4-digit mPIN.", "ok");
   };
 
-  const handleMpinSetup = () => {
+  const handleMpinSetup = async () => {
     if (!/^\d{4}$/.test(mpin)) return toast("Please enter a 4-digit numeric mPIN", "bad");
     if (mpin !== confirmMpin) return toast("mPIN and Re-mPIN do not match", "bad");
 
-    if (!isExistingUser) {
-      const autoName = `Player ${cleanMobile.slice(-4)}`;
-      const r = attempt((d) => registerUser(d, autoName, cleanMobile, mpin));
-      if (!r.ok) return toast(r.error, "bad");
-      toast(`Welcome to ${brandName(state)}!`, "ok");
-      onSignedIn(r.value);
-    } else {
-      const r = attempt((d) => resetUserPassword(d, cleanMobile, mpin));
-      if (!r.ok) return toast(r.error, "bad");
-      const l = attempt((d) => loginUser(d, cleanMobile, mpin));
-      if (!l.ok) return toast(l.error, "bad");
-      toast("mPIN saved & logged in!", "ok");
-      onSignedIn(l.value);
-    }
+    setIsSending(true);
+    const r = await act<null>("setMpin", { mobile: cleanMobile, mpin, ticket: otpTicket });
+    setIsSending(false);
+    if (!r.ok) return toast(r.error, "bad");
+    toast(r.isNew ? `Welcome to ${brandName(state)}!` : "mPIN saved & logged in!", "ok");
+    onSignedIn(Number(r.uid));
   };
 
   const handleMpinLogin = async () => {
@@ -179,30 +137,13 @@ export function Auth({ onSignedIn, toast }: { onSignedIn: (uid: number) => void;
     if (!/^\d{4}$/.test(mpin)) return toast("Please enter your 4-digit mPIN", "bad");
 
     setIsSending(true);
-    try {
-      const fresh = await reloadFromCloud();
-      const currentUsers = fresh?.users || state.users;
-      const u = currentUsers.find((x) => x.mobile === cleanMobile);
-      if (!u) {
-        setIsSending(false);
-        return toast("Number not registered. Use Send OTP to register.", "bad");
-      }
-      if (u.password !== mpin) {
-        setIsSending(false);
-        return toast("Incorrect mPIN", "bad");
-      }
-      if (u.status !== "active") {
-        setIsSending(false);
-        return toast("Your account is blocked. Contact support.", "bad");
-      }
-      const r = attempt((d) => loginUser(d, cleanMobile, mpin));
-      setIsSending(false);
-      if (!r.ok) return toast(r.error, "bad");
-      onSignedIn(r.value);
-    } catch (e: any) {
-      setIsSending(false);
-      toast(e?.message || "Login failed. Please check internet connection.", "bad");
+    const r = await act<null>("login", { mobile: cleanMobile, mpin });
+    setIsSending(false);
+    if (!r.ok) {
+      const msg = r.error === "Mobile number is not registered" ? "Number not registered. Use Send OTP to register." : r.error === "Password is incorrect" ? "Incorrect mPIN" : r.error;
+      return toast(msg, "bad");
     }
+    onSignedIn(Number(r.uid));
   };
 
   return (

@@ -5,7 +5,7 @@ import { Award, Banknote, Bell, BookOpen, Gamepad2, Globe, History, Home as Home
 import { Share } from "@capacitor/share";
 import { QUIZ_LOGO, brandName, getCachedQuizMode, isQuizMode } from "../lib/brand";
 import { findUser } from "../lib/engine";
-import { StoreProvider, useStore } from "../lib/store";
+import { StoreProvider, USER_TOKEN_KEY, useStore } from "../lib/store";
 import { SessionCtx, Toast, useSession } from "./ui";
 import { Logo } from "./Logo";
 import type { Nav, Route } from "./nav";
@@ -125,7 +125,7 @@ function Drawer({ nav, onClose }: { nav: Nav; onClose: () => void }) {
 }
 
 function Shell() {
-  const { state, update, isCloudSynced } = useStore();
+  const { state, act, isCloudSynced } = useStore();
   const [uid, setUid] = useState<number | null>(() => {
     if (typeof window === "undefined") return null;
     try {
@@ -159,7 +159,10 @@ function Shell() {
   }, []);
 
   const signIn = useCallback((id: number | null) => {
-    try { if (id) localStorage.setItem(SESSION_KEY, String(id)); else localStorage.removeItem(SESSION_KEY); } catch {}
+    try {
+      if (id) localStorage.setItem(SESSION_KEY, String(id));
+      else { localStorage.removeItem(SESSION_KEY); localStorage.removeItem(USER_TOKEN_KEY); }
+    } catch {}
     setUid(id);
     setStack([{ name: "home" }]);
   }, []);
@@ -179,10 +182,10 @@ function Shell() {
       window.scrollTo(0, 0);
     },
     logout: () => {
-      if (uid) update((d) => { const u = d.users.find((x) => x.id === uid); if (u) u.loggedIn = false; });
+      if (uid) void act("logout");
       signIn(null);
     },
-  }), [uid, update, signIn]);
+  }), [uid, act, signIn]);
 
   // Native Android hardware back button and web popstate support
   useEffect(() => {
