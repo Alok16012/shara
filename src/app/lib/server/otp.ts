@@ -11,7 +11,7 @@ const mask = (m: string) => `${m.slice(0, 2)}******${m.slice(-2)}`;
 
 function masterOtp() {
   const v = String(process.env.MASTER_OTP || "").trim();
-  return /^\d{4}$/.test(v) ? v : "";
+  return /^\d{4,6}$/.test(v) ? v : "";
 }
 
 /** Gateway settings: what the admin saved in Settings, else the server environment. */
@@ -30,21 +30,22 @@ function gateway(settings: Settings) {
 async function sendSms(mobile: string, otp: string, settings: Settings) {
   const g = gateway(settings);
   if (!g.username || !g.apikey) throw new Error("SMS gateway is not configured");
-  const params = new URLSearchParams({
-    username: g.username,
-    message: g.template.replace(/{OTP}/g, otp),
-    smstype: "TRANS",
-    numbers: mobile,
-    apikey: g.apikey,
-  });
-  if (g.sender) params.append("sendername", g.sender);
-  let endpoint = "https://login.aquasms.com/sendSMS";
+  // Same order and encoding as the gateway's working link. Spaces must be %20, not "+":
+  // a "+" reaches the gateway literally and the text no longer matches the DLT template.
+  const params: [string, string][] = [
+    ["username", g.username],
+    ["message", g.template.replace(/{OTP}/g, otp)],
+  ];
+  if (g.sender) params.push(["sendername", g.sender]);
+  params.push(["smstype", "TRANS"], ["numbers", mobile], ["apikey", g.apikey]);
+  // The gateway delivers only through the plain http endpoint (https submits but never delivers).
+  let endpoint = "http://login.aquasms.com/sendSMS";
   if (g.peid && g.templateId) {
-    endpoint = "https://login.aquasms.com/v2/sendSMS";
-    params.append("peid", g.peid);
-    params.append("templateid", g.templateId);
+    endpoint = "http://login.aquasms.com/v2/sendSMS";
+    params.push(["peid", g.peid], ["templateid", g.templateId]);
   }
-  const res = await fetch(`${endpoint}?${params}`, { method: "GET", signal: AbortSignal.timeout(15000) });
+  const query = params.map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join("&");
+  const res = await fetch(`${endpoint}?${query}`, { method: "GET", signal: AbortSignal.timeout(15000) });
   const text = (await res.text()).trim();
   const code = text.toLowerCase();
   if (!res.ok || !/success|sent|submitted/.test(code) || /insufficient|invalid|error|fail/.test(code)) {
@@ -61,7 +62,8 @@ export async function sendOtp(mobile: string, settings: Settings) {
     const wait = Math.ceil((RESEND_MS - (now - new Date(prev.last_sent_at).getTime())) / 1000);
     throw new Error(`Please wait ${wait}s before requesting another OTP`);
   }
-  const otp = String(crypto.randomInt(1000, 10000));
+  // 6 digits: the registered SMS template only delivers 6-digit codes.
+  const otp = String(crypto.randomInt(100000, 1000000));
   try {
     const gw = await sendSms(mobile, otp, settings);
     console.log(`[OTP] sent to ${mask(mobile)}: ${gw}`);
@@ -81,7 +83,7 @@ export async function sendOtp(mobile: string, settings: Settings) {
 
 /** Throws if the OTP is wrong; on success the stored code is used up. */
 export async function checkOtp(mobile: string, otp: string) {
-  if (!/^\d{4}$/.test(otp)) throw new Error("Please enter the 4-digit OTP");
+  if (!/^\d{4,6}$/.test(otp)) throw new Error("Please enter the 6-digit OTP");
   const master = masterOtp();
   if (master && otp === master) {
     console.warn(`[OTP] MASTER_OTP used for ${mask(mobile)}`);

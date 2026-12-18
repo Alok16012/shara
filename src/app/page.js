@@ -303,7 +303,10 @@ export default function HomePage() {
               const adminWeeks = Array.from(weekMap.entries())
                 .sort((a, b) => b[0].localeCompare(a[0]))
                 .map(([, v]) => v);
-              weeks = [...adminWeeks, ...weeks.filter((w) => !adminWeeks.some((aw) => aw.weekRange === w.weekRange))];
+              // Compare weeks by their Monday date: chart labels use " - ", admin labels use " to ".
+              const monKey = (wr) => { const m = String(wr || '').match(/^(\d{2})\/(\d{2})\/(\d{4})/); return m ? `${m[3]}${m[2]}${m[1]}` : wr; };
+              const adminKeys = new Set(adminWeeks.map((aw) => monKey(aw.weekRange)));
+              weeks = [...adminWeeks, ...weeks.filter((w) => !adminKeys.has(monKey(w.weekRange)))];
             }
           }
         }
@@ -320,17 +323,19 @@ export default function HomePage() {
         if (parsedMons.length > 0) {
           const minTime = Math.min(...parsedMons.map((d) => d.getTime()));
           const maxTime = Math.max(curMon.getTime(), ...parsedMons.map((d) => d.getTime()));
-          const existingKeys = new Set(weeks.map((w) => w.weekRange));
+          // Key by Monday date so "dd/mm/yyyy - …" and "dd/mm/yyyy to …" count as the same week.
+          const dayKey = (d) => `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
+          const existingKeys = new Set(parsedMons.map(dayKey));
           for (let t = minTime; t <= maxTime; t += 7 * 86400000) {
             const mon = new Date(t);
             const sun = new Date(t + 6 * 86400000);
             const wr = `${fmtD(mon)} to ${fmtD(sun)}`;
-            if (!existingKeys.has(wr)) {
+            if (!existingKeys.has(dayKey(mon))) {
               weeks.push({
                 weekRange: wr,
                 entries: dayNames.map((day) => ({ day, openPanna: '***', jodi: '**', closePanna: '***', isRed: false })),
               });
-              existingKeys.add(wr);
+              existingKeys.add(dayKey(mon));
             }
           }
         }

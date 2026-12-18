@@ -39,7 +39,7 @@ export function Auth({ onSignedIn, toast }: { onSignedIn: (uid: number) => void;
   const [confirmMpin, setConfirmMpin] = useState("");
   const [isExistingUser, setIsExistingUser] = useState(false);
 
-  // 4-Digit OTP state
+  // OTP state (the SMS code is 6 digits; the master test OTP is 4)
   const [otpValue, setOtpValue] = useState("");
   const [expectedOtp, setExpectedOtp] = useState("");
   const [sessionId, setSessionId] = useState("");
@@ -92,7 +92,7 @@ export function Auth({ onSignedIn, toast }: { onSignedIn: (uid: number) => void;
     setOtpValue("");
     setCountdown(30);
     setStep("otp");
-    toast(`4-digit OTP sent to +91 ${cleanMobile}`, "ok");
+    toast(`6-digit OTP sent to +91 ${cleanMobile}`, "ok");
   };
 
   const handleResendOtp = async () => {
@@ -107,7 +107,7 @@ export function Auth({ onSignedIn, toast }: { onSignedIn: (uid: number) => void;
   };
 
   const handleVerifyOtp = async () => {
-    if (otpValue.length !== 4) return toast("Please enter the 4-digit verification code", "bad");
+    if (otpValue.length !== 6 && otpValue.length !== 4) return toast("Please enter the 6-digit verification code", "bad");
     setIsVerifying(true);
     const res = await act<null>("verifyOtp", { mobile: cleanMobile, otp: otpValue });
     setIsVerifying(false);
@@ -221,13 +221,13 @@ export function Auth({ onSignedIn, toast }: { onSignedIn: (uid: number) => void;
         </div>
       )}
 
-      {/* STEP 2: 4-DIGIT OTP VERIFICATION */}
+      {/* STEP 2: 6-DIGIT OTP VERIFICATION */}
       {step === "otp" && (
         <div className="mt-3">
           <h1 className="text-[24px] font-black tracking-tight text-[#111827] leading-tight uppercase" style={{ fontFamily: "Georgia, serif" }}>
             ENTER YOUR VERIFICATION CODE
           </h1>
-          <p className="text-sm text-slate-600 mt-1.5">4-digit code we sent to your number</p>
+          <p className="text-sm text-slate-600 mt-1.5">6-digit code we sent to your number</p>
           <div className="flex items-center gap-2.5 mt-1">
             <span className="text-[#b45309] font-bold text-sm">+91 {cleanMobile}</span>
             <button type="button" onClick={() => setStep("phone")} className="text-xs font-bold text-[#b45309] underline">
@@ -235,14 +235,14 @@ export function Auth({ onSignedIn, toast }: { onSignedIn: (uid: number) => void;
             </button>
           </div>
 
-          <div className="relative flex justify-center gap-3 my-7">
-            {[0, 1, 2, 3].map((i) => {
+          <div className="relative flex justify-center gap-2 my-7">
+            {[0, 1, 2, 3, 4, 5].map((i) => {
               const digit = otpValue[i] || "";
               const isActive = otpValue.length === i;
               return (
                 <div
                   key={i}
-                  className={`w-14 h-14 rounded-xl border-2 grid place-items-center text-2xl font-bold font-mono bg-white transition-all ${
+                  className={`w-11 h-12 rounded-xl border-2 grid place-items-center text-2xl font-bold font-mono bg-white transition-all ${
                     digit
                       ? "border-[#d4a017] text-[#111827] shadow-sm"
                       : isActive
@@ -259,9 +259,9 @@ export function Auth({ onSignedIn, toast }: { onSignedIn: (uid: number) => void;
               type="text"
               inputMode="numeric"
               pattern="[0-9]*"
-              maxLength={4}
+              maxLength={6}
               value={otpValue}
-              onChange={(e) => setOtpValue(e.target.value.replace(/\D/g, "").slice(0, 4))}
+              onChange={(e) => setOtpValue(e.target.value.replace(/\D/g, "").slice(0, 6))}
               className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
               autoComplete="one-time-code"
             />
@@ -290,7 +290,7 @@ export function Auth({ onSignedIn, toast }: { onSignedIn: (uid: number) => void;
 
           <button
             onClick={handleVerifyOtp}
-            disabled={isVerifying || otpValue.length !== 4}
+            disabled={isVerifying || (otpValue.length !== 6 && otpValue.length !== 4)}
             className="gbtn w-full py-3.5 rounded-xl text-base font-bold disabled:opacity-50"
           >
             {isVerifying ? "Verifying..." : "Continue"}
