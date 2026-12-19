@@ -274,11 +274,9 @@ export default function HomePage() {
         setChartSlot(slotId ?? slots[0]?.id ?? null);
       }
       if (mode !== 'starline' && mode !== 'jackpot') {
-        const [d, cloud] = await Promise.all([
-          apiFetch(`/api/v1/charts/${encodeURIComponent(slug)}`).catch(() => ({ weeks: [] })),
-          adminState ? Promise.resolve({ ok: true, state: adminState }) : fetch('/api/state', { cache: 'no-store' }).then((r) => r.json()).catch(() => null),
-        ]);
-        let weeks = d.weeks || [];
+        // Only results the admin actually declared, same as the app.
+        const cloud = adminState ? { ok: true, state: adminState } : await fetch('/api/state', { cache: 'no-store' }).then((r) => r.json()).catch(() => null);
+        let weeks = [];
         const ws = cloud?.ok && cloud?.state ? cloud.state : null;
         const mkt = markets.find((m) => m.slug === slug);
         if (ws?.games && ws?.results && mkt) {
@@ -315,10 +313,7 @@ export default function HomePage() {
               const adminWeeks = Array.from(weekMap.entries())
                 .sort((a, b) => b[0].localeCompare(a[0]))
                 .map(([, v]) => v);
-              // Compare weeks by their Monday date: chart labels use " - ", admin labels use " to ".
-              const monKey = (wr) => { const m = String(wr || '').match(/^(\d{2})\/(\d{2})\/(\d{4})/); return m ? `${m[3]}${m[2]}${m[1]}` : wr; };
-              const adminKeys = new Set(adminWeeks.map((aw) => monKey(aw.weekRange)));
-              weeks = [...adminWeeks, ...weeks.filter((w) => !adminKeys.has(monKey(w.weekRange)))];
+              weeks = adminWeeks;
             }
           }
         }

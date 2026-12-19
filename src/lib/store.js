@@ -2,7 +2,6 @@ import {
   MARKETS,
   STARLINE_SLOTS,
   JACKPOT_SLOTS,
-  generateMarketCharts,
 } from './markets';
 import {
   DEFAULT_GAME_RATES,
@@ -102,7 +101,8 @@ class PlatformStore {
 
     this.charts = new Map();
     this.markets.forEach((m) => {
-      this.charts.set(m.slug, generateMarketCharts(m.slug, 12));
+      // No made-up history: charts show only results the admin declares.
+      this.charts.set(m.slug, []);
     });
 
     this.bets = [
