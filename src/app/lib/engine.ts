@@ -429,6 +429,8 @@ export function registerUser(s: State, name: string, mobile: string, password: s
   if (!/^[6-9]\d{9}$/.test(mobile)) fail("Please enter a valid 10-digit mobile number");
   if (password.length < 4) fail("Password must be at least 4 characters");
   if (s.users.some((u) => u.mobile === mobile)) fail("Mobile number already registered. Please login.");
+  const key = (n: string) => n.trim().toLowerCase().replace(/\s+/g, " ");
+  if (s.users.some((u) => key(u.name || "") === key(name))) fail("This name is already registered. Please use a different name.");
   const now = `${ymd()} ${hhmm()}`;
   // Newly registered users inherit whatever mode the app is in at registration time
   // If system bettingDisabled is true (Quiz mode), user starts in Quiz mode (betting: false).

@@ -125,4 +125,10 @@ export function UserCard() {
   );
 }
 
-export const whatsappLink = (n: string) => `https://wa.me/${n.replace(/\D/g, "")}`;
+/** Support WhatsApp number in wa.me form; falls back when the setting is empty or the seed placeholder. */
+export const waNumber = (n: string) => {
+  let d = String(n || "").replace(/\D/g, "");
+  if (d.length === 10) d = `91${d}`;
+  return d.length < 11 || d === "919876543210" ? "918442017014" : d;
+};
+export const whatsappLink = (n: string) => `https://wa.me/${waNumber(n)}`;

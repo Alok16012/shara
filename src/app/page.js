@@ -126,6 +126,13 @@ export default function HomePage() {
   );
 
   const [adminState, setAdminState] = useState(null);
+  // WhatsApp support link: the number the admin saved in Settings > Contact.
+  const waDigits = (() => {
+    const d = String(adminState?.settings?.contact?.whatsapp || '').replace(/\D/g, '');
+    const n = d.length === 10 ? `91${d}` : d;
+    return n.length < 11 || n === '919876543210' ? '918442017014' : n;
+  })();
+  const waHref = `https://wa.me/${waDigits}`;
 
   const loadAll = useCallback(
     async (overrideTok) => {
@@ -604,14 +611,9 @@ export default function HomePage() {
 
               <div className="contact-strip">
                 <a href="tel:+919876500777" className="contact-btn call">📞 CALL NOW</a>
-                <button
-                  className="contact-btn wa"
-                  style={{ border: 'none', cursor: 'pointer' }}
-                  onClick={() => notify(`WhatsApp Support: ${bootstrap?.settings?.whatsappSupport || '+91-98765-00777'}`)}
-                  type="button"
-                >
+                <a className="contact-btn wa" href={waHref} target="_blank" rel="noopener noreferrer">
                   💬 WHATSAPP
-                </button>
+                </a>
               </div>
 
               <div className="centered-head">
@@ -1677,13 +1679,9 @@ export default function HomePage() {
             <a className="float-apk-btn" href="/sara777.apk" download="SARA777.apk" onClick={() => notify('Downloading SARA777.apk...')}>
               ⬇ APK
             </a>
-            <button
-              className="float-wa-btn"
-              onClick={() => notify(`WhatsApp Support: ${bootstrap?.settings?.whatsappSupport || '+91-98765-00777'}`)}
-              type="button"
-            >
+            <a className="float-wa-btn" href={waHref} target="_blank" rel="noopener noreferrer">
               💬 WhatsApp
-            </button>
+            </a>
           </div>
           <button
             className="float-top-btn"

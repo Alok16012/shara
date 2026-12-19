@@ -157,17 +157,17 @@ export function Profile({ nav }: { nav: Nav }) {
         <IconField icon={<User size={18} />} placeholder="Full Name" value={name} onChange={(e) => setName(e.target.value)} />
         <IconField icon={<Mail size={18} />} placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} />
         <button className="ybtn w-full py-3 rounded-xl" onClick={async () => { if (!name.trim()) return toast("Enter your name", "bad"); const r = await act("updateProfile", { patch: { name: name.trim(), email: email.trim() } }); if (!r.ok) return toast(r.error, "bad"); toast("Profile Updated Successfully!"); }}>Update Profile</button>
-        <div className="font-bold text-slate-700 pt-2">Change mPIN</div>
-        <IconField icon={<Lock size={18} />} type="password" inputMode="numeric" maxLength={4} placeholder="Old 4-Digit mPIN" value={pw.old} onChange={(e) => setPw({ ...pw, old: e.target.value.replace(/\D/g, "").slice(0, 4) })} />
-        <IconField icon={<Lock size={18} />} type="password" inputMode="numeric" maxLength={4} placeholder="New 4-Digit mPIN" value={pw.next} onChange={(e) => setPw({ ...pw, next: e.target.value.replace(/\D/g, "").slice(0, 4) })} />
+        <div className="font-bold text-slate-700 pt-2">Change Password</div>
+        <IconField icon={<Lock size={18} />} type="password" placeholder="Old Password" value={pw.old} onChange={(e) => setPw({ ...pw, old: e.target.value })} />
+        <IconField icon={<Lock size={18} />} type="password" placeholder="New Password (min 4 characters)" value={pw.next} onChange={(e) => setPw({ ...pw, next: e.target.value })} />
         <button className="ybtn w-full py-3 rounded-xl" onClick={async () => {
-          if (pw.old !== user.password) return toast("Old mPIN is incorrect", "bad");
-          if (!/^\d{4}$/.test(pw.next)) return toast("New mPIN must be 4 digits", "bad");
+          if (pw.old !== user.password) return toast("Old password is incorrect", "bad");
+          if (pw.next.length < 4) return toast("New password must be at least 4 characters", "bad");
           const r = await act("changeMpin", { old: pw.old, next: pw.next });
           if (!r.ok) return toast(r.error, "bad");
           setPw({ old: "", next: "" });
-          toast("mPIN changed successfully!");
-        }}>Change mPIN</button>
+          toast("Password changed successfully!");
+        }}>Change Password</button>
       </div>
     </>
   );

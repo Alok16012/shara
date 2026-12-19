@@ -1216,6 +1216,9 @@ input, select {
 .float-wa-btn {
   background: #16a34a;
   color: #fff;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
   border: none;
   padding: 9px 14px;
   border-radius: 999px;

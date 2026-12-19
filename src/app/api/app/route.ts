@@ -84,16 +84,25 @@ export async function POST(req: Request) {
       return ok({ ticket: signToken("otp", 0, mobile) });
     }
 
+    if (action === "register") {
+      // Registration without OTP: name, mobile and password. The same mobile or the same
+      // name cannot be registered twice (registerUser checks both).
+      const mobile = cleanMobile(body.mobile);
+      const name = str(body.name).trim();
+      const password = str(body.password);
+      if (name.length < 3) return bad("Please enter your full name");
+      if (password.length < 4) return bad("Password must be at least 4 characters");
+      const out = await mutate((d) => registerUser(d, name, mobile, password));
+      return ok({ uid: out.result, isNew: true, token: signToken("user", out.result), state: playerView(out.state, out.result), version: out.version });
+    }
+
     if (action === "setMpin") {
-      // Register a new number, or reset the mPIN of an existing one. Needs a verified OTP
-      // unless the admin has switched OTP off.
+      // Reset the password of an existing number (or register one) after a verified OTP.
+      // Always needs the OTP ticket: without it anyone could take over an account.
       const mobile = cleanMobile(body.mobile);
       const mpin = str(body.mpin);
-      const { state } = await readState();
-      if (state.settings.otpEnabled !== false) {
-        const t = readToken(str(body.ticket), "otp");
-        if (!t || t.m !== mobile) return bad("OTP verification expired. Please verify OTP again.");
-      }
+      const t = readToken(str(body.ticket), "otp");
+      if (!t || t.m !== mobile) return bad("OTP verification expired. Please verify OTP again.");
       const out = await mutate((d) => {
         const existing = d.users.some((u) => u.mobile === mobile);
         if (!existing) return { id: registerUser(d, `Player ${mobile.slice(-4)}`, mobile, mpin), isNew: true };
@@ -163,13 +172,21 @@ export async function POST(req: Request) {
         const patch: Partial<User> = {};
         const src = (body.patch || {}) as Partial<User>;
         for (const k of SELF_FIELDS) if (src[k] !== undefined) (patch as Record<string, unknown>)[k] = src[k];
-        return await run((d) => updateUser(d, uid, patch));
+        return await run((d) => {
+          if (typeof patch.name === "string") {
+            const key = (n: string) => n.trim().toLowerCase().replace(/\s+/g, " ");
+            if (!patch.name.trim()) throw new GameError("Please enter your name");
+            if (d.users.some((u) => u.id !== uid && key(u.name || "") === key(patch.name as string))) throw new GameError("This name is already registered. Please use a different name.");
+            patch.name = patch.name.trim();
+          }
+          updateUser(d, uid, patch);
+        });
       }
       case "changeMpin":
         return await run((d) => {
           const u = d.users.find((x) => x.id === uid)!;
-          if (str(body.old) !== u.password) throw new GameError("Old mPIN is incorrect");
-          if (!/^\d{4}$/.test(str(body.next))) throw new GameError("New mPIN must be 4 digits");
+          if (str(body.old) !== u.password) throw new GameError("Old password is incorrect");
+          if (str(body.next).length < 4) throw new GameError("New password must be at least 4 characters");
           updateUser(d, uid, { password: str(body.next) });
         });
       case "submitIdea":
