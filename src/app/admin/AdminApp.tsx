@@ -357,11 +357,32 @@ function AdminLogin({ onLogin }: { onLogin: (user: AdminUser) => void }) {
   );
 }
 
+/** The admin is signed out after this long with no clicks, typing, scrolling or touches. */
+const ADMIN_IDLE_MS = 60 * 60 * 1000;
+const LAST_ACTIVE_KEY = "wg_admin_last_active";
+
+const markActive = () => {
+  try {
+    localStorage.setItem(LAST_ACTIVE_KEY, String(Date.now()));
+  } catch {}
+};
+
+/** True when the admin has been idle for an hour (across all open admin tabs). */
+function idleTooLong() {
+  try {
+    const last = Number(localStorage.getItem(LAST_ACTIVE_KEY) || 0);
+    return !last || Date.now() - last > ADMIN_IDLE_MS;
+  } catch {
+    return false;
+  }
+}
+
 function getStoredAdmin(): AdminUser | null {
   if (typeof window === "undefined") return null;
   try {
     // A saved admin without a server login token (older sessions) must sign in again.
     if (!localStorage.getItem(ADMIN_TOKEN_KEY)) return null;
+    if (idleTooLong()) return null;
     const raw = localStorage.getItem("wg_admin_user") || sessionStorage.getItem("wg_admin_user");
     if (raw) {
       const u = JSON.parse(raw);
@@ -374,12 +395,17 @@ function getStoredAdmin(): AdminUser | null {
 function AdminContent() {
   const [adminUser, setAdminUser] = useState<AdminUser | null>(() => getStoredAdmin());
   const [mounted, setMounted] = useState(false);
+  const [idleNotice, setIdleNotice] = useState(false);
 
   useEffect(() => {
     setMounted(true);
     const u = getStoredAdmin();
     if (u) {
       setAdminUser(u);
+    } else if (localStorage.getItem(ADMIN_TOKEN_KEY) && idleTooLong()) {
+      // Came back after more than an hour: clear the old login completely.
+      handleLogout();
+      setIdleNotice(true);
     }
   }, []);
 
@@ -392,6 +418,8 @@ function AdminContent() {
       sessionStorage.setItem("wg_admin", "1");
       document.cookie = `wg_admin=1; path=/; max-age=${60 * 60 * 24 * 30}`;
     } catch {}
+    markActive();
+    setIdleNotice(false);
     setAdminUser(user);
   };
 
@@ -403,9 +431,39 @@ function AdminContent() {
       sessionStorage.removeItem("wg_admin_user");
       sessionStorage.removeItem("wg_admin");
       document.cookie = "wg_admin=; path=/; max-age=0";
+      localStorage.removeItem(LAST_ACTIVE_KEY);
     } catch {}
     setAdminUser(null);
   };
+
+  // Auto logout after 1 hour without any activity in the admin panel.
+  useEffect(() => {
+    if (!adminUser) return;
+    let lastWrite = 0;
+    const onActivity = () => {
+      const now = Date.now();
+      if (now - lastWrite < 15000) return; // write at most every 15 s
+      lastWrite = now;
+      markActive();
+    };
+    const check = () => {
+      if (idleTooLong()) {
+        handleLogout();
+        setIdleNotice(true);
+      }
+    };
+    check();
+    const events = ["mousemove", "mousedown", "keydown", "scroll", "touchstart", "wheel"] as const;
+    events.forEach((e) => window.addEventListener(e, onActivity, { passive: true }));
+    document.addEventListener("visibilitychange", check);
+    const timer = window.setInterval(check, 30000);
+    return () => {
+      events.forEach((e) => window.removeEventListener(e, onActivity));
+      document.removeEventListener("visibilitychange", check);
+      window.clearInterval(timer);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [adminUser]);
 
   // If the server no longer accepts this admin's login (expired or deactivated), sign out.
   const { role, isCloudSynced } = useStore();
@@ -419,7 +477,14 @@ function AdminContent() {
   }
 
   return !adminUser ? (
-    <AdminLogin onLogin={handleLogin} />
+    <>
+      {idleNotice && (
+        <div className="fixed top-3 left-1/2 -translate-x-1/2 z-50 bg-amber-100 border border-amber-300 text-amber-900 text-sm font-semibold px-4 py-2 rounded-lg shadow">
+          You were logged out after 1 hour of no activity. Please login again.
+        </div>
+      )}
+      <AdminLogin onLogin={handleLogin} />
+    </>
   ) : (
     <AdminProvider>
       <Console adminUser={adminUser} onLogout={handleLogout} />
