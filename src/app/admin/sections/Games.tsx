@@ -83,6 +83,11 @@ export function GameNames({ cat }: { cat: Cat }) {
     const name = edit.name.trim().toUpperCase();
     if (!name) return toast("Game name is required", "bad");
     if (two && edit.open >= edit.close) return toast("Close time must be after open time", "bad");
+    if (two) {
+      // Markets close 1–2 hours after they open; a much longer gap is almost always AM picked instead of PM.
+      const m = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
+      if (m(edit.close) - m(edit.open) > 6 * 60) return toast("Open time is more than 6 hours before close time. Please check AM/PM.", "bad");
+    }
     if (s.games.some((g) => g.cat === cat && g.name === name && g.id !== edit.id)) return toast("Game name already exists", "bad");
     const position = Math.max(1, Number(edit.position) || games.length + 1);
     const g: Game = { ...edit, name, open: two ? edit.open : edit.close, position };
