@@ -175,6 +175,8 @@ export default function HomePage() {
         };
         const nowCur = new Date();
         const curMin = nowCur.getHours() * 60 + nowCur.getMinutes();
+        // Market holiday set by the admin (e.g. Saturday/Sunday off), same rule as the app.
+        const isOff = (g) => (g.offDays || []).includes(nowCur.getDay());
 
         nextMarkets = [...ws.games]
           .filter((g) => g.cat === 'main' && g.active)
@@ -188,7 +190,8 @@ export default function HomePage() {
             const jodi = r?.openPana ? `${pDigit(r.openPana)}${r.closePana ? pDigit(r.closePana) : '*'}` : '**';
             const openOk = !r?.openPana && curMin < toMins(g.open);
             const closeOk = !r?.closePana && curMin < toMins(g.close);
-            const windowState = openOk ? 'OPEN_RUNNING' : closeOk ? 'OPEN_CLOSED' : 'MARKET_CLOSED';
+            const holiday = isOff(g);
+            const windowState = holiday ? 'MARKET_CLOSED' : openOk ? 'OPEN_RUNNING' : closeOk ? 'OPEN_CLOSED' : 'MARKET_CLOSED';
             return {
               id: g.id,
               slug,
@@ -199,6 +202,7 @@ export default function HomePage() {
               closePanna: closePana,
               jodi,
               windowState,
+              holiday,
               category: existing?.category || (toMins(g.open) < 720 ? 'MORNING' : toMins(g.open) < 1020 ? 'DAY' : 'NIGHT'),
             };
           });
@@ -221,7 +225,7 @@ export default function HomePage() {
               time: g.name || fmt12(g.close),
               panna: r?.openPana || '***',
               digit: r?.openPana ? pDigit(r.openPana) : '*',
-              status: r?.openPana ? 'DECLARED' : past ? 'CLOSED' : 'LIVE',
+              status: r?.openPana ? 'DECLARED' : past || isOff(g) ? 'CLOSED' : 'LIVE',
             };
           });
         nextJackpot = [...ws.games]
@@ -234,7 +238,7 @@ export default function HomePage() {
               id: g.id,
               time: g.name || fmt12(g.close),
               jodi: r?.openPana ? `${r.openPana}-${pDigit(r.openPana)}` : '***-*',
-              status: r?.openPana ? 'DECLARED' : past ? 'CLOSED' : 'LIVE',
+              status: r?.openPana ? 'DECLARED' : past || isOff(g) ? 'CLOSED' : 'LIVE',
             };
           });
       }
@@ -684,7 +688,7 @@ export default function HomePage() {
                         </div>
                         <div style={{ textAlign: 'right' }}>
                           <div className={`sara-status ${m.windowState === 'OPEN_CLOSED' ? 'close' : m.windowState === 'MARKET_CLOSED' ? 'closed' : ''}`}>
-                            {m.windowState === 'OPEN_RUNNING' ? 'Running for open' : m.windowState === 'OPEN_CLOSED' ? 'Running for close' : 'Closed'}
+                            {m.holiday ? 'Holiday' : m.windowState === 'OPEN_RUNNING' ? 'Running for open' : m.windowState === 'OPEN_CLOSED' ? 'Running for close' : 'Closed'}
                           </div>
                           <button className="play-pill" disabled={!canPlay} onClick={() => openPlay(m.slug)} type="button">
                             ▶ {canPlay ? 'Play' : 'Closed'}
