@@ -27,19 +27,23 @@ export function QuizSection({
   nav,
   gameId,
   title,
+  topic,
+  count,
 }: {
   nav: Nav;
   gameId?: number;
   title?: string;
+  topic?: string;
+  count?: number;
 }) {
   const { state } = useStore();
   const { toast } = useSession();
   const game = gameId ? findGame(state, gameId) : undefined;
-  const quizTitle = title || (game ? `${game.name} Quiz` : state.settings.quizTitle || "Educational Quiz");
+  const quizTitle = title || (game ? `${game.name} Quiz` : state.settings.quizTitle || "Daily GK & Brain Quiz");
 
   const totalTime = state.settings.quizTimeLimit || 90;
   const [questions, setQuestions] = useState<QuizQuestion[]>(() =>
-    getQuizForMarket(game?.name, 10)
+    getQuizForMarket(topic || game?.name || "all", count || 10)
   );
   const [currentIdx, setCurrentIdx] = useState(0);
   const [answers, setAnswers] = useState<Record<number, number>>({});
@@ -99,7 +103,7 @@ export function QuizSection({
   };
 
   const restartQuiz = () => {
-    setQuestions(getQuizForMarket(game?.name, 10));
+    setQuestions(getQuizForMarket(topic || game?.name || "all", count || 10));
     setAnswers({});
     setCurrentIdx(0);
     setTimeLeft(totalTime);
@@ -368,7 +372,7 @@ export function QuizSection({
                 className="p-3 bg-white rounded-2xl border border-slate-200 text-center shadow-sm hover:bg-slate-50 active:scale-95 transition"
               >
                 <Award size={20} className="mx-auto text-blue-600 mb-1" />
-                <div className="text-xs font-bold text-slate-800">Explore Markets</div>
+                <div className="text-xs font-bold text-slate-800">All Quizzes</div>
                 <div className="text-[10px] text-slate-500">More quiz categories</div>
               </button>
             </div>
@@ -389,7 +393,7 @@ export function SubmitIdea({ nav }: { nav: Nav }) {
   const categories = [
     "Quiz Topic",
     "New Question Suggestion",
-    "Market Timing Accuracy",
+    "General Knowledge",
     "App Feedback",
     "Other",
   ];

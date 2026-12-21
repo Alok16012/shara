@@ -17,13 +17,17 @@ export function Dashboard({ go }: { go: (r: string) => void }) {
   const quizMode = s.settings.bettingDisabled;
 
   const toggleBettingMode = () => {
+    const nextQuiz = !quizMode;
     update((d) => {
-      d.settings.bettingDisabled = !d.settings.bettingDisabled;
+      d.settings.bettingDisabled = nextQuiz;
+      d.users.forEach((u) => {
+        u.betting = !nextQuiz;
+      });
     });
     toast(
-      !quizMode
-        ? "New users will default to Educational Quiz Safe Mode (Existing users unchanged)"
-        : "New users will default to Betting Mode (Existing users unchanged)",
+      nextQuiz
+        ? "Quiz Mode ON — All players & new registrations now see only General Knowledge Quizzes"
+        : "Normal Player Mode ON — All players & new registrations now see the normal player interface",
       "ok"
     );
   };
@@ -64,7 +68,7 @@ export function Dashboard({ go }: { go: (r: string) => void }) {
           <p className="text-[11px] text-slate-500 mt-0.5">Control system defaults and manage user accounts</p>
         </div>
         <div className="flex items-center gap-2">
-          <span className="text-xs text-slate-500 font-medium">New User Default:</span>
+          <span className="text-xs text-slate-500 font-medium">App Mode Switch:</span>
           <button
             onClick={toggleBettingMode}
             className={`px-3 py-1.5 rounded-lg text-xs font-bold shadow-sm transition active:scale-95 flex items-center gap-1.5 ${
@@ -72,26 +76,28 @@ export function Dashboard({ go }: { go: (r: string) => void }) {
                 ? "bg-amber-100 text-amber-900 border border-amber-300 hover:bg-amber-200"
                 : "bg-emerald-100 text-emerald-900 border border-emerald-300 hover:bg-emerald-200"
             }`}
-            title="Sets default mode for new incoming registrations (Existing users stay in their current mode)"
+            title="Switch entire app between Quiz Mode and Normal Player Mode"
           >
             <span className={`w-2 h-2 rounded-full ${quizMode ? "bg-amber-500" : "bg-emerald-500"}`} />
-            {quizMode ? "Quiz Mode (Safe)" : "Betting Mode (Active)"}
+            {quizMode ? "Quiz Mode: ON" : "Normal Mode: ON"}
           </button>
         </div>
       </div>
 
       <div className={`mb-4 p-3 rounded-xl border text-xs flex items-center justify-between gap-3 ${quizMode ? "bg-amber-50 border-amber-200 text-amber-900" : "bg-emerald-50 border-emerald-200 text-emerald-900"}`}>
         <div>
-          <b>System Default Mode: {quizMode ? "🟡 Educational Quiz Safe Mode" : "🟢 Betting Mode (Active)"}</b>
+          <b>Active App Mode: {quizMode ? "🟡 Quiz Mode ON (GK Quiz Interface Only)" : "🟢 Normal Player Mode ON"}</b>
           <span className="ml-1 opacity-85">
-            — New users will register in {quizMode ? "Quiz Safe Mode (no betting/wallet)" : "Betting Mode"}. Existing users keep their individually set mode.
+            — {quizMode
+              ? "All players and new registrations see only General Knowledge Quizzes (Play Store Safe). Turn OFF to restore normal player mode."
+              : "All players and new registrations see the normal player interface. Turn ON to switch everyone to GK Quiz Mode."}
           </span>
         </div>
         <button
           onClick={toggleBettingMode}
-          className={`px-3 py-1 text-white rounded-lg font-bold shrink-0 shadow-sm text-xs ${quizMode ? "bg-emerald-600 hover:bg-emerald-700" : "bg-amber-600 hover:bg-amber-700"}`}
+          className={`px-3 py-1.5 text-white rounded-lg font-bold shrink-0 shadow-sm text-xs ${quizMode ? "bg-emerald-600 hover:bg-emerald-700" : "bg-amber-600 hover:bg-amber-700"}`}
         >
-          {quizMode ? "Switch Default to Betting" : "Switch Default to Quiz Safe"}
+          {quizMode ? "Turn Quiz Mode OFF" : "Turn Quiz Mode ON"}
         </button>
       </div>
 

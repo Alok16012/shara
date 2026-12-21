@@ -80,11 +80,10 @@ function Drawer({ nav, onClose }: { nav: Nav; onClose: () => void }) {
   ];
 
   const quizItems: [React.ReactNode, string, () => void][] = [
-    [<HomeIcon key="i" size={19} />, "Home", () => { onClose(); nav.reset({ name: "home" }); }],
-    [<Play key="i" size={19} />, "Play Daily Quiz", () => go({ name: "quiz", title: "Daily Market Quiz" })],
-    [<Lightbulb key="i" size={19} />, "Submit Idea", () => go({ name: "submitIdea" })],
-    [<Star key="i" size={19} />, "Starline Quiz", () => go({ name: "list", cat: "starline" })],
-    [<Gamepad2 key="i" size={19} />, "Jackpot Quiz", () => go({ name: "list", cat: "gali" })],
+    [<HomeIcon key="i" size={19} />, "Quiz Home", () => { onClose(); nav.reset({ name: "home" }); }],
+    [<Play key="i" size={19} />, "Daily Mega GK Quiz", () => go({ name: "quiz", title: "Daily Mega GK Quiz", topic: "all", count: 10 })],
+    [<Award key="i" size={19} />, "Science & Tech Quiz", () => go({ name: "quiz", title: "Science & Technology", topic: "science", count: 8 })],
+    [<Lightbulb key="i" size={19} />, "Submit Question Idea", () => go({ name: "submitIdea" })],
     [<BookOpen key="i" size={19} />, "Quiz Guidelines", () => go({ name: "quizRules" })],
     [<UserIcon key="i" size={19} />, "My Profile", () => go({ name: "profile" })],
     [<Bell key="i" size={19} />, "Notifications", () => go({ name: "notices" })],
@@ -278,7 +277,7 @@ function Shell() {
   switch (route.name) {
     case "home": screen = <Home nav={nav} openMenu={() => setDrawer(true)} />; break;
     case "list": screen = <MarketList nav={nav} cat={route.cat} />; break;
-    case "quiz": screen = <QuizSection nav={nav} gameId={route.gameId} title={route.title} />; break;
+    case "quiz": screen = <QuizSection nav={nav} gameId={route.gameId} title={route.title} topic={route.topic} count={route.count} />; break;
     case "submitIdea": screen = <SubmitIdea nav={nav} />; break;
     case "quizRules": screen = <QuizInstructions nav={nav} />; break;
     case "chart": screen = <Chart nav={nav} gameId={route.gameId} />; break;
@@ -319,29 +318,49 @@ function Shell() {
     default: screen = <Home nav={nav} openMenu={() => setDrawer(true)} />; break;
   }
 
-  const showBottomNav = ["home", "list", "bids", "statement", "deposit", "withdraw", "contact"].includes(route.name);
+  const showBottomNav = ["home", "list", "bids", "statement", "deposit", "withdraw", "contact", "quiz", "quizRules", "profile"].includes(route.name);
 
   return (
     <SessionCtx.Provider value={{ uid, toast: showToast }}>
       <div key={stack.length + route.name} className={`fadein ${showBottomNav ? "pb-14" : "pb-6"} ${route.name === "home" || route.name === "list" ? "page-blue" : "page-light"}`}>{screen}</div>
       {showBottomNav && (
-        <nav className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] z-30 bg-white border-t border-[#e5dec9] px-2 pt-1.5 pb-2 flex items-end justify-around shadow-[0_-4px_18px_rgba(0,0,0,0.06)]">
-          <button onClick={() => nav.reset({ name: "bids" })} className={`flex flex-col items-center gap-0.5 px-2 py-1 text-[11px] font-semibold ${route.name === "bids" ? "text-[#b45309]" : "text-slate-600"}`}>
-            <History size={20} /><span>My Bids</span>
-          </button>
-          <button onClick={() => nav.reset({ name: "statement" })} className={`flex flex-col items-center gap-0.5 px-2 py-1 text-[11px] font-semibold ${route.name === "statement" ? "text-[#b45309]" : "text-slate-600"}`}>
-            <BookOpen size={20} /><span>Passbook</span>
-          </button>
-          <button onClick={() => nav.reset({ name: "home" })} className="-mt-5 w-14 h-14 rounded-full bg-gradient-to-br from-[#e5a922] to-[#c88a0a] text-[#111827] grid place-items-center shadow-lg border-4 border-[#f7f3e8] active:scale-95 transition" aria-label="Home">
-            <HomeIcon size={24} />
-          </button>
-          <button onClick={() => nav.reset({ name: "deposit" })} className={`flex flex-col items-center gap-0.5 px-2 py-1 text-[11px] font-semibold ${route.name === "deposit" || route.name === "withdraw" ? "text-[#b45309]" : "text-slate-600"}`}>
-            <Wallet size={20} /><span>Funds</span>
-          </button>
-          <button onClick={() => nav.reset({ name: "contact" })} className={`flex flex-col items-center gap-0.5 px-2 py-1 text-[11px] font-semibold ${route.name === "contact" ? "text-[#b45309]" : "text-slate-600"}`}>
-            <Phone size={20} /><span>Support</span>
-          </button>
-        </nav>
+        quizMode ? (
+          <nav className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] z-30 bg-white border-t border-[#e5dec9] px-2 pt-1.5 pb-2 flex items-end justify-around shadow-[0_-4px_18px_rgba(0,0,0,0.06)]">
+            <button onClick={() => nav.reset({ name: "quiz", title: "Daily Mega GK Quiz", topic: "all", count: 10 })} className={`flex flex-col items-center gap-0.5 px-2 py-1 text-[11px] font-semibold ${route.name === "quiz" ? "text-[#b45309]" : "text-slate-600"}`}>
+              <Play size={20} /><span>Play Quiz</span>
+            </button>
+            <button onClick={() => nav.reset({ name: "quizRules" })} className={`flex flex-col items-center gap-0.5 px-2 py-1 text-[11px] font-semibold ${route.name === "quizRules" ? "text-[#b45309]" : "text-slate-600"}`}>
+              <BookOpen size={20} /><span>Rules</span>
+            </button>
+            <button onClick={() => nav.reset({ name: "home" })} className="-mt-5 w-14 h-14 rounded-full bg-gradient-to-br from-[#e5a922] to-[#c88a0a] text-[#111827] grid place-items-center shadow-lg border-4 border-[#f7f3e8] active:scale-95 transition" aria-label="Home">
+              <HomeIcon size={24} />
+            </button>
+            <button onClick={() => nav.reset({ name: "profile" })} className={`flex flex-col items-center gap-0.5 px-2 py-1 text-[11px] font-semibold ${route.name === "profile" ? "text-[#b45309]" : "text-slate-600"}`}>
+              <UserIcon size={20} /><span>Profile</span>
+            </button>
+            <button onClick={() => nav.reset({ name: "contact" })} className={`flex flex-col items-center gap-0.5 px-2 py-1 text-[11px] font-semibold ${route.name === "contact" ? "text-[#b45309]" : "text-slate-600"}`}>
+              <Phone size={20} /><span>Support</span>
+            </button>
+          </nav>
+        ) : (
+          <nav className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] z-30 bg-white border-t border-[#e5dec9] px-2 pt-1.5 pb-2 flex items-end justify-around shadow-[0_-4px_18px_rgba(0,0,0,0.06)]">
+            <button onClick={() => nav.reset({ name: "bids" })} className={`flex flex-col items-center gap-0.5 px-2 py-1 text-[11px] font-semibold ${route.name === "bids" ? "text-[#b45309]" : "text-slate-600"}`}>
+              <History size={20} /><span>My Bids</span>
+            </button>
+            <button onClick={() => nav.reset({ name: "statement" })} className={`flex flex-col items-center gap-0.5 px-2 py-1 text-[11px] font-semibold ${route.name === "statement" ? "text-[#b45309]" : "text-slate-600"}`}>
+              <BookOpen size={20} /><span>Passbook</span>
+            </button>
+            <button onClick={() => nav.reset({ name: "home" })} className="-mt-5 w-14 h-14 rounded-full bg-gradient-to-br from-[#e5a922] to-[#c88a0a] text-[#111827] grid place-items-center shadow-lg border-4 border-[#f7f3e8] active:scale-95 transition" aria-label="Home">
+              <HomeIcon size={24} />
+            </button>
+            <button onClick={() => nav.reset({ name: "deposit" })} className={`flex flex-col items-center gap-0.5 px-2 py-1 text-[11px] font-semibold ${route.name === "deposit" || route.name === "withdraw" ? "text-[#b45309]" : "text-slate-600"}`}>
+              <Wallet size={20} /><span>Funds</span>
+            </button>
+            <button onClick={() => nav.reset({ name: "contact" })} className={`flex flex-col items-center gap-0.5 px-2 py-1 text-[11px] font-semibold ${route.name === "contact" ? "text-[#b45309]" : "text-slate-600"}`}>
+              <Phone size={20} /><span>Support</span>
+            </button>
+          </nav>
+        )
       )}
       {drawer && <Drawer nav={nav} onClose={() => setDrawer(false)} />}
       <Toast msg={toast} />

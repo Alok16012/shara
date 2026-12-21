@@ -1,7 +1,7 @@
 import type { State, User } from "./types";
 
 /** Name + logo shown when the app runs in Educational Quiz mode (Play Store safe build). */
-export const QUIZ_APP_NAME = "SARA777";
+export const QUIZ_APP_NAME = "Sayra 567";
 export const QUIZ_LOGO = "/sara-icon.jpg";
 export const QUIZ_CACHE_KEY = "wg_quiz_mode";
 
@@ -37,8 +37,13 @@ export function setCachedQuizMode(quiz: boolean) {
   } catch {}
 }
 
-/** Quiz mode for a player: their own flag wins, otherwise active session user, otherwise system default. */
+/** Quiz mode for a player: global Admin Quiz Mode switch wins first; otherwise per-user flag. */
 export function isQuizMode(state?: (Pick<State, "settings"> & { users?: User[] }) | null, user?: Pick<User, "betting"> | null): boolean {
+  if (state?.settings?.bettingDisabled) {
+    setCachedQuizMode(true);
+    return true;
+  }
+
   if (user && user.betting !== undefined) {
     const q = !user.betting;
     setCachedQuizMode(q);

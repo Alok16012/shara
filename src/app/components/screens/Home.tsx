@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ArrowDownToLine, ArrowUpFromLine, BarChart3, Clock, MessageCircle, Phone, Play } from "lucide-react";
-import { brandName } from "../../lib/brand";
+import { ArrowDownToLine, ArrowUpFromLine, Award, BarChart3, BookOpen, Brain, Clock, Lightbulb, MessageCircle, Phone, Play, Sparkles, Trophy } from "lucide-react";
+import { brandName, isQuizMode } from "../../lib/brand";
 import { displayResult, findGame, isOffDay, marketState, resultOf, sortGames } from "../../lib/engine";
 import { addDays, fmtDate, fmtTime, ymd } from "../../lib/format";
 import { resultText, panaDigit } from "../../lib/matka";
+import { QUIZ_CATEGORIES, QUIZ_QUESTIONS } from "../../lib/quizData";
 import { useStore } from "../../lib/store";
 import type { Cat, Game } from "../../lib/types";
 import type { Nav } from "../nav";
@@ -115,13 +116,134 @@ function QuickTile({ icon, label, onClick, href }: { icon: React.ReactNode; labe
   );
 }
 
+function QuizHubHome({ nav, openMenu }: { nav: Nav; openMenu: () => void }) {
+  const { state } = useStore();
+  const { user } = useSession();
+
+  return (
+    <>
+      <div className="sticky top-0 z-20 bg-[#f7f3e8] shadow-xs">
+        <Header
+          title={brandName(state, user)}
+          onMenu={openMenu}
+          onBell={() => nav.push({ name: "notices" })}
+          brand
+        />
+
+        <div className="flex items-center gap-2 px-3 py-1.5 bg-[#f0ead8] border-b border-[#e5dec9]">
+          <span className="shrink-0 px-2 py-0.5 rounded-full bg-white text-[10px] font-extrabold text-[#111827] flex items-center gap-1 shadow-xs">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" /> LIVE QUIZ
+          </span>
+          <div className="marquee overflow-hidden whitespace-nowrap text-[#111827] font-semibold text-xs flex-1">
+            <span>WELCOME TO SAYRA 567 QUIZ HUB • Daily General Knowledge, Science &amp; Brain Challenges!</span>
+          </div>
+        </div>
+      </div>
+
+      <div className="px-3 pt-3 pb-4 space-y-3">
+        {/* Hero Daily Challenge Card */}
+        <div className="rounded-2xl bg-gradient-to-br from-[#d97706] via-[#f59e0b] to-[#fbbf24] text-[#111827] p-4 shadow-md border border-[#f0d990]">
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/90 text-[10px] font-extrabold text-[#b45309]">
+                <Sparkles size={11} /> DAILY GK CHALLENGE
+              </span>
+              <h2 className="text-lg font-extrabold mt-1.5 leading-tight">Test Your Knowledge!</h2>
+              <p className="text-xs font-medium text-[#111827]/80 mt-0.5">
+                {QUIZ_QUESTIONS.length}+ curated GK, Science, History &amp; Logic questions.
+              </p>
+            </div>
+            <div className="w-14 h-14 rounded-2xl bg-white/85 grid place-items-center shrink-0 shadow-sm">
+              <Brain size={30} className="text-[#b45309]" />
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => nav.push({ name: "quiz", title: "Daily Mega GK Quiz", topic: "all", count: 10 })}
+            className="mt-3 w-full py-2.5 rounded-xl bg-[#111827] text-white text-xs font-extrabold flex items-center justify-center gap-1.5 shadow active:scale-[0.99] transition"
+          >
+            <Play size={14} fill="currentColor" /> Start Quick Quiz (10 Questions)
+          </button>
+        </div>
+
+        {/* Quick Quiz Tools */}
+        <div className="grid grid-cols-3 gap-2">
+          <button
+            type="button"
+            onClick={() => nav.push({ name: "quiz", title: "Speed GK Round", topic: "gk", count: 8 })}
+            className="ybox p-2.5 flex flex-col items-center text-center gap-1 active:scale-95 transition"
+          >
+            <Trophy size={18} className="text-[#b45309]" />
+            <span className="text-[11px] font-bold text-slate-800">Daily GK</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => nav.push({ name: "quizRules" })}
+            className="ybox p-2.5 flex flex-col items-center text-center gap-1 active:scale-95 transition"
+          >
+            <BookOpen size={18} className="text-[#b45309]" />
+            <span className="text-[11px] font-bold text-slate-800">Quiz Rules</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => nav.push({ name: "submitIdea" })}
+            className="ybox p-2.5 flex flex-col items-center text-center gap-1 active:scale-95 transition"
+          >
+            <Lightbulb size={18} className="text-[#b45309]" />
+            <span className="text-[11px] font-bold text-slate-800">Submit Q&amp;A</span>
+          </button>
+        </div>
+
+        {/* Quiz Categories */}
+        <div className="pt-1">
+          <div className="flex items-center justify-between mb-2">
+            <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-600">Choose a Quiz Category</h3>
+            <span className="text-[11px] font-semibold text-[#b45309]">{QUIZ_CATEGORIES.length} Topics</span>
+          </div>
+          <div className="space-y-2.5">
+            {QUIZ_CATEGORIES.map((c) => (
+              <div
+                key={c.id}
+                className="rounded-2xl bg-white border border-[#e5dec9] p-3.5 shadow-xs flex items-center justify-between gap-3"
+              >
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-2">
+                    <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-100 text-[#b45309]">
+                      {c.badge}
+                    </span>
+                    <span className="text-[11px] font-semibold text-slate-400">{c.count} Qs</span>
+                  </div>
+                  <div className="text-[15px] font-extrabold text-slate-900 mt-1 truncate">{c.title}</div>
+                  <div className="text-xs text-slate-500 mt-0.5 line-clamp-1">{c.subtitle}</div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => nav.push({ name: "quiz", title: c.title, topic: c.id, count: c.count })}
+                  className="shrink-0 px-3.5 py-2 rounded-full bg-gradient-to-r from-[#d4a017] to-[#f3c64f] text-[#111827] text-xs font-extrabold flex items-center gap-1 shadow-xs active:scale-95 transition"
+                >
+                  <Play size={12} fill="currentColor" /> Play
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </>
+  );
+}
+
 export function Home({ nav, openMenu }: { nav: Nav; openMenu: () => void }) {
   const { state } = useStore();
   const { user } = useSession();
   const now = useClock();
   const [cat, setCat] = useState<Cat>("main");
   const s = state.settings;
-  const quizMode = user ? !user.betting : s.bettingDisabled;
+  const quizMode = isQuizMode(state, user);
+
+  if (quizMode) {
+    return <QuizHubHome nav={nav} openMenu={openMenu} />;
+  }
 
   const games = sortGames(state.games.filter((g) => g.cat === cat && g.active));
 

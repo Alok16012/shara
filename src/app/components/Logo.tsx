@@ -1,45 +1,47 @@
-// Brand logo for SARA777: yellow circle + black top bar + "Sara" + "777"
+// Brand logo for Sayra 567: yellow circle + black top bar + "Sayra" + "567"
 
-/** Crisp vector Sara777 logo matching the brand mark. */
+/** Crisp vector Sayra 567 logo matching the brand mark. */
 export function SaraLogoSvg({ width = 120 }: { width?: number }) {
   const height = Math.round(width * 0.72);
   return (
     <svg
       width={width}
       height={height}
-      viewBox="0 0 220 158"
+      viewBox="0 0 240 164"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       className="select-none shrink-0"
-      aria-label="Sara 777"
+      aria-label="Sayra 567"
     >
-      {/* Yellow-gold circle behind "Sa" */}
-      <circle cx="64" cy="72" r="56" fill="#F5A800" />
-      {/* Top black horizontal bar */}
-      <rect x="42" y="34" width="166" height="6.5" rx="3.25" fill="#111111" />
-      {/* "Sara" wordmark */}
+      {/* Yellow-gold circle behind brand */}
+      <circle cx="120" cy="82" r="76" fill="#F5B700" />
+      {/* "Sayra" wordmark */}
       <text
-        x="40"
-        y="99"
+        x="120"
+        y="80"
+        textAnchor="middle"
         fill="#111111"
         fontFamily="Inter, system-ui, -apple-system, sans-serif"
-        fontWeight="600"
-        fontSize="66"
-        letterSpacing="-1.5"
+        fontWeight="700"
+        fontSize="48"
+        letterSpacing="-1"
       >
-        Sara
+        Sayra
       </text>
-      {/* "777" below right */}
+      {/* Middle black divider bar */}
+      <rect x="64" y="92" width="112" height="5.5" rx="2.75" fill="#111111" />
+      {/* "567" below bar */}
       <text
-        x="128"
-        y="148"
+        x="120"
+        y="138"
+        textAnchor="middle"
         fill="#111111"
         fontFamily="Inter, system-ui, -apple-system, sans-serif"
         fontWeight="900"
         fontSize="42"
-        letterSpacing="1"
+        letterSpacing="1.5"
       >
-        777
+        567
       </text>
     </svg>
   );

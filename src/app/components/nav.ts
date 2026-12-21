@@ -18,7 +18,7 @@ export type Route =
   | { name: "notices" }
   | { name: "profile" }
   | { name: "contact" }
-  | { name: "quiz"; gameId?: number; title?: string }
+  | { name: "quiz"; gameId?: number; title?: string; topic?: string; count?: number }
   | { name: "submitIdea" }
   | { name: "quizRules" };
 

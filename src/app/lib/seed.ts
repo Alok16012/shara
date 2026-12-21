@@ -71,8 +71,8 @@ export function seedState(): State {
     audit: [],
     ideas: [],
     settings: {
-      appName: "SARA777",
-      marquee: "WELCOME TO SARA777 • Fast Results • 24x7 Instant Deposit & Withdrawal",
+      appName: "Sayra 567",
+      marquee: "WELCOME TO SAYRA 567 • Fast Results • 24x7 Instant Deposit & Withdrawal",
       website: "",
       minDeposit: 100,
       maxDeposit: 100000,
@@ -91,8 +91,8 @@ export function seedState(): State {
       smsMessageTemplate: "{OTP} is the OTP for TatVivah Do not share it with anyone -YENEKALPACS",
       otpEnabled: true,
       bettingDisabled: false,
-      quizTitle: "Market Educational Quiz",
-      quizAppName: "SARA777",
+      quizTitle: "Daily GK & Brain Quiz",
+      quizAppName: "Sayra 567",
       quizTimeLimit: 90,
       demoMode: false, // Real live mode
       maintenance: false,

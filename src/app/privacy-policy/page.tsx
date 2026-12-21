@@ -1,28 +1,36 @@
 import { LegalPage } from "../components/LegalPage";
 
-export const metadata = { title: "Privacy Policy — SARA777" };
+export const metadata = { title: "Privacy Policy — Sayra 567 - Online play App" };
 
 export default function PrivacyPolicyPage() {
   return (
-    <LegalPage title="Privacy Policy — SARA777 (saramatka777.com)">
+    <LegalPage title="Privacy Policy — Sayra 567 - Online play App">
       <p>
-        At <strong>SARA777 (saramatka777.com)</strong>, we respect your privacy and are committed to protecting the personal information you share while using our website and Android application.
+        At <strong>Sayra 567 - Online play App</strong> (<code>com.sara777.app</code> / <code>saramatka777.com</code>), we respect your privacy and are committed to protecting the personal information you share while using our mobile application and web services.
       </p>
-      <h2 className="text-lg font-bold text-white pt-2">1. Information We Collect</h2>
+      <h2>1. Information We Collect</h2>
       <p>
-        We collect only the information required to operate your player account: your 10-digit mobile number (for OTP verification and mPIN login), optional display name, and payout details (UPI ID or bank account) that you choose to save for withdrawals.
+        We collect only the minimal information required to create and secure your account: your 10-digit mobile number (used for OTP verification and 4-digit mPIN authentication), your chosen display name, optional email address, and your in-app quiz scores or activity preferences.
       </p>
-      <h2 className="text-lg font-bold text-white pt-2">2. How We Use Information</h2>
+      <h2>2. How We Use Your Information</h2>
       <p>
-        Your mobile number is used strictly for account authentication, OTP delivery, wallet ledger tracking, and customer support. We never sell or rent your personal details to third-party marketers.
+        Your information is used solely for account login, OTP verification, saving your quiz progress and scores, delivering important app notifications, and providing customer support. We do <strong>not</strong> sell, rent, or trade your personal information to any third-party advertisers or data brokers.
       </p>
-      <h2 className="text-lg font-bold text-white pt-2">3. Data Security &amp; Retention</h2>
+      <h2>3. Data Security &amp; Encryption</h2>
       <p>
-        All account, bid, and wallet records are stored over encrypted HTTPS connections. You may request permanent deletion of your account and associated data at any time via our <a href="/delete-account" className="underline text-[#f5c542]">Data Deletion</a> page.
+        All data transmitted between the Sayra 567 app and our servers is encrypted in transit using HTTPS/TLS. Access to user records is strictly restricted and protected.
       </p>
-      <h2 className="text-lg font-bold text-white pt-2">4. Age Restriction (18+)</h2>
+      <h2>4. Account &amp; Data Deletion</h2>
       <p>
-        SARA777 is strictly restricted to users aged 18 years and older. Underage registration or participation is strictly prohibited.
+        You may request permanent deletion of your account and all associated personal data at any time by visiting our <a href="/delete-account">Account &amp; Data Deletion</a> page or contacting support inside the app.
+      </p>
+      <h2>5. Children&apos;s Privacy</h2>
+      <p>
+        Sayra 567 is intended for general audiences aged 13 and older (or 18+ where applicable). We do not knowingly collect personal data from children under 13. If you believe a child has provided personal data, please contact us for immediate removal.
+      </p>
+      <h2>6. Contact Us</h2>
+      <p>
+        For any privacy-related questions, reach out via the in-app <strong>Contact Us</strong> section or email us at <a href="mailto:support@saramatka777.com">support@saramatka777.com</a>.
       </p>
     </LegalPage>
   );
