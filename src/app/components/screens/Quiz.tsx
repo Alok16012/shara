@@ -150,7 +150,7 @@ export function QuizSection({
               <div className="flex items-center justify-between">
                 <div>
                   <h2 className="text-sm font-bold text-[#b45309]">{quizTitle}</h2>
-                  <div className="text-xs text-slate-500 mt-0.5">Test your market analysis & logic</div>
+                  <div className="text-xs text-slate-500 mt-0.5">Test your general knowledge &amp; logic</div>
                 </div>
                 {/* Red Timer badge as shown in reference */}
                 <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-rose-50 border border-rose-200 text-rose-600 font-bold text-xs tracking-wider shadow-sm animate-pulse">
@@ -481,7 +481,7 @@ export function SubmitIdea({ nav }: { nav: Nav }) {
                   rows={5}
                   value={note}
                   onChange={(e) => setNote(e.target.value)}
-                  placeholder="Type your feedback, quiz questions, market calculation ideas here..."
+                  placeholder="Type your feedback, quiz questions, or GK topic suggestions here..."
                   className="w-full px-4 py-3 rounded-2xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-blue-500 outline-none text-sm text-slate-800 placeholder-slate-400 transition"
                 />
               </div>
@@ -510,13 +510,13 @@ export function QuizInstructions({ nav }: { nav: Nav }) {
             <BookOpen size={18} /> How To Play Quizzes
           </div>
           <p className="leading-relaxed text-slate-600">
-            Welcome to the Educational Quiz Platform! Our goal is to test and improve your understanding of market math, analytical indicators, timing schedules, and chart evaluations.
+            Welcome to Sayra 567 Educational Quiz! Our goal is to test and improve your General Knowledge, Science, History, Math, and Logical Reasoning skills.
           </p>
 
           <div className="space-y-2.5 pt-2">
             <div className="flex gap-2.5 items-start">
               <span className="w-5 h-5 rounded-full bg-blue-100 text-blue-800 font-bold flex items-center justify-center shrink-0 text-[11px]">1</span>
-              <span>Select any market or category to start a 10-question educational test.</span>
+              <span>Choose any quiz category (General Knowledge, Science, History, Math, or Sports) to start a timed test.</span>
             </div>
             <div className="flex gap-2.5 items-start">
               <span className="w-5 h-5 rounded-full bg-blue-100 text-blue-800 font-bold flex items-center justify-center shrink-0 text-[11px]">2</span>
@@ -538,7 +538,7 @@ export function QuizInstructions({ nav }: { nav: Nav }) {
             <AlertCircle size={15} className="text-amber-600" /> Educational Disclaimer
           </div>
           <p className="text-[11px] text-amber-800/90 leading-relaxed">
-            This quiz application is strictly designed for educational, knowledge testing, and mathematical analysis purposes only. No real money gambling or bidding is supported in Quiz Mode.
+            Sayra 567 is an educational quiz and knowledge-testing application designed purely for learning and brain-training purposes.
           </p>
         </div>
       </div>

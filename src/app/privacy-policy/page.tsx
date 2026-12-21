@@ -6,7 +6,7 @@ export default function PrivacyPolicyPage() {
   return (
     <LegalPage title="Privacy Policy — Sayra 567 - Online play App">
       <p>
-        This Privacy Policy explains how <strong>Sayra 567 - Online play App</strong> (Android Package: <code>com.sara777.app</code>, Website: <code>https://saramatka777.com</code>) collects, uses, stores, and protects your information when you use our mobile application and web services.
+        This Privacy Policy explains how <strong>Sayra 567 - Online play App</strong> — an educational quiz-based application for General Knowledge, Science, History, and Logical Reasoning (Android Package: <code>com.sara777.app</code>, Website: <code>https://saramatka777.com</code>) — collects, uses, stores, and protects your information when you use our mobile application and web services.
       </p>
 
       <h2>1. Developer &amp; Contact Information</h2>
