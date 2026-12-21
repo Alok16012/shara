@@ -88,8 +88,6 @@ function Drawer({ nav, onClose }: { nav: Nav; onClose: () => void }) {
     [<UserIcon key="i" size={19} />, "My Profile", () => go({ name: "profile" })],
     [<Bell key="i" size={19} />, "Notifications", () => go({ name: "notices" })],
     [<Phone key="i" size={19} />, "Contact Us", () => go({ name: "contact" })],
-    [<Globe key="i" size={19} />, "Visit Website", handleVisitWebsite],
-    [<Share2 key="i" size={19} />, "Share App", () => handleShareApp(true)],
   ];
 
   const items = quizMode ? quizItems : bettingItems;
