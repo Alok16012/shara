@@ -4,7 +4,7 @@ android {
     namespace = "com.superquizshop.app"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "com.sara777.app"
+        applicationId "com.sayra567.quizapp"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 15

@@ -2,6 +2,6 @@
 <resources>
     <string name="app_name">Sayra 567</string>
     <string name="title_activity_main">Sayra 567</string>
-    <string name="package_name">com.sara777.app</string>
-    <string name="custom_url_scheme">com.sara777.app</string>
+    <string name="package_name">com.sayra567.quizapp</string>
+    <string name="custom_url_scheme">com.sayra567.quizapp</string>
 </resources>

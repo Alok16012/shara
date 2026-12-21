@@ -6,7 +6,7 @@ export default function DeleteAccountPage() {
   return (
     <LegalPage title="Account & Data Deletion — Sayra 567">
       <p>
-        Registered users on <strong>Sayra 567 - Online play App</strong> (<code>com.sara777.app</code> / <code>saramatka777.com</code>) have full control over their personal data and may request permanent account and data deletion at any time.
+        Registered users on <strong>Sayra 567 - Online play App</strong> (<code>com.sayra567.quizapp</code> / <code>saramatka777.com</code>) have full control over their personal data and may request permanent account and data deletion at any time.
       </p>
       <h2>How to Request Account Deletion</h2>
       <ul className="list-disc pl-5 space-y-1.5">
